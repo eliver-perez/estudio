@@ -33,15 +33,15 @@ npx playwright install chromium
 
 ## 6. Prueba que todo funciona
 ```bash
-npm run episodio -- la-fila-40
+npm run episodio -- obra/la-fila-40
 ```
-Al terminar tendrás `salida/la-fila-40.mp4`. Para verlo:
+Al terminar tendrás `salida/obra/la-fila-40.mp4`. Para verlo:
 ```bash
-open salida/la-fila-40.mp4
+open salida/obra/la-fila-40.mp4
 ```
 Para revisarlo en tiempo real con audio, con un botón de reproducir y una barra de tiempo:
 ```bash
-npm run vista-previa -- la-fila-40
+npm run vista-previa -- obra/la-fila-40
 ```
 
 ## 7. Trabaja con Claude Code
@@ -51,12 +51,13 @@ claude
 ```
 La primera vez te pide iniciar sesión. Claude Code lee `CLAUDE.md` y ya sabe cómo está armado el proyecto. Ejemplos de lo que le puedes pedir:
 
-- «Crea el episodio *el-cable* con este guion: … Las voces ya están en episodios/el-cable/voces.»
+- «Dame ideas para un episodio del mundo obra.»
+- «Crea el episodio *el-cable* con este guion: … Las voces ya están en mundos/obra/episodios/el-cable/voces.»
 - «En la-fila-40 haz que el jefe se tape la cara cuando Claude dice "nos vemos en marzo".»
-- «Saca imágenes de prueba de cada plano de el-cable y dime si algo se ve mal encuadrado.»
-- «Renderiza el-cable.»
+- «Saca imágenes de prueba de cada plano de obra/el-cable y dime si algo se ve mal encuadrado.»
+- «Renderiza obra/el-cable.»
 
 ## Si algo falla
 - **`ffmpeg: command not found`**: repite el paso 3.
 - **Error de Playwright o Chromium**: corre `npx playwright install chromium`.
-- **El render se ve negro o muy lento**: prueba con menos navegadores en paralelo, por ejemplo `npm run render -- la-fila-40 --hilos=2`.
+- **El render se ve negro o muy lento**: prueba con menos navegadores en paralelo, por ejemplo `npm run render -- obra/la-fila-40 --hilos=2`.

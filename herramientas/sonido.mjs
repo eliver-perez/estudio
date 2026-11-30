@@ -1,9 +1,9 @@
 // Paso 2: genera por código el ambiente, los efectos y la música (sin derechos de terceros)
-// y mezcla todo con las voces en build/<episodio>/mezcla.wav. La música baja sola cuando alguien habla.
+// y mezcla todo con las voces en build/<mundo>/<episodio>/mezcla.wav. La música baja sola cuando alguien habla.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { episodioDesdeArgs, ffmpeg, escribirWav, SR, RAIZ } from './comun.mjs';
+import { episodioDesdeArgs, ffmpeg, escribirWav, SR, RAIZ, rel } from './comun.mjs';
 
 // ---------- síntesis básica ----------
 function rngSeed(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -76,11 +76,19 @@ function musica(N, DUR, dips = []) {
   return out;
 }
 
-export async function sonido({ ep, dir, build }) {
+export async function sonido({ dir, build }) {
   const TL = JSON.parse(fs.readFileSync(path.join(build, 'timeline.json'), 'utf8'));
   const DUR = TL.dur, N = Math.ceil(DUR * SR), T = id => TL.lines.find(l => l.id === id);
   const plan = (await import(pathToFileURL(path.join(dir, 'sonidos.mjs')).href)).default(T, DUR, TL.lines);
-  const amb = plan.ambiente === 'obra' ? ambienteObra(N, DUR, plan) : new Float32Array(N);
+  // ambiente: 'obra' (viento, maquinaria, pájaros, pitidos de reversa) o 'ninguno'
+  const AMBIENTES = {
+    obra: () => ambienteObra(N, DUR, plan),
+    ninguno: () => new Float32Array(N),
+    // aquí se agregan ambientes de otros mundos, por ejemplo 'oficina'
+  };
+  const ambiente = plan.ambiente ?? 'ninguno';
+  if (!AMBIENTES[ambiente]) throw new Error(`Ambiente desconocido: «${ambiente}». Opciones: ${Object.keys(AMBIENTES).join(', ')}`);
+  const amb = AMBIENTES[ambiente]();
   const sfx = new Float32Array(N);
   for (const c of plan.efectos || []) {
     if (c.tipo === 'pasos') for (let t = c.desde; t < c.hasta; t += c.cada ?? 0.42) poner(sfx, EFECTOS.paso(c.gain ?? 0.35), t);
@@ -108,6 +116,6 @@ export async function sonido({ ep, dir, build }) {
   fl.push(`[${k + 2}][key]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[md]`);
   fl.push(`[vo][${k}][${k + 1}][md]amix=inputs=4:normalize=0,alimiter=limit=0.92[a]`);
   await ffmpeg([...inp, '-filter_complex', fl.join(';'), '-map', '[a]', '-ar', String(SR), path.join(build, 'mezcla.wav')]);
-  console.log('Audio listo: build/' + ep + '/mezcla.wav');
+  console.log('Audio listo: ' + rel(path.join(build, 'mezcla.wav')));
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) sonido(episodioDesdeArgs()).catch(e => { console.error(e.message); process.exit(1); });

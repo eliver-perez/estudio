@@ -1,0 +1,53 @@
+{
+  "id": "obra",
+  "nombre": "La obra",
+  "descripcion": "Parque solar en construcción al aire libre, en el norte de México. Humor de obra: el jefe con prisa, el empleado bien intencionado y Claude, el asistente que siempre dice la verdad incómoda con toda amabilidad.",
+  "escenario": {
+    "elementos": [
+      "40 filas de paneles solares sobre estructuras metálicas (la fila más cercana es la 40)",
+      "manipuladora telescópica amarilla con tarima de paneles",
+      "camión plataforma con tarimas",
+      "caseta de obra con letrero PARQUE SOLAR",
+      "carretes de cable",
+      "tarimas de paneles en el piso",
+      "conos y cinta de precaución",
+      "caja de herramientas",
+      "sierra al fondo, cielo de tarde"
+    ],
+    "chistesVisualesPosibles": [
+      "toma aérea que revela un error en todas las filas",
+      "objetos que salen volando con el viento",
+      "plano de detalle de un panel o una fila",
+      "maquinaria que se mueve o pita en reversa",
+      "Claude volando entre las filas"
+    ]
+  },
+  "personajes": {
+    "jefe": {
+      "rol": "Supervisor de obra",
+      "personalidad": "Seguro de sí mismo, con prisa, quiere ahorrar y presumir; se desinfla cuando le sale mal. Se tapa la cara cuando ya no puede más.",
+      "voz": "Masculina madura y grave (ElevenLabs: Alberto, Asgard o Enrique Mondragón)"
+    },
+    "emp": {
+      "rol": "Empleado de obra",
+      "personalidad": "Joven, trabajador y bien intencionado, pero distraído. Responde con orgullo antes de darse cuenta del error.",
+      "voz": "Masculina joven (ElevenLabs: Antonio, Lucas o Carlos)"
+    },
+    "claude": {
+      "rol": "Asistente (robot de pantalla que flota)",
+      "personalidad": "Educado, servicial, calcula todo al instante y suelta verdades incómodas con toda amabilidad. Es expresivo con su pantalla: feliz, emocionado, serio, sorprendido, pensando, apenado u orgulloso.",
+      "voz": "Simpática y tranquila (el proyecto le agrega un tinte electrónico)"
+    }
+  },
+  "capacidades": [
+    "caminar",
+    "girar",
+    "apuntar",
+    "levantar los puños",
+    "taparse la cara",
+    "Claude vuela, brinca y mueve sus bracitos",
+    "toma aérea",
+    "subtítulos",
+    "título y moraleja al final"
+  ]
+}

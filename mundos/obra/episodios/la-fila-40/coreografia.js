@@ -4,7 +4,7 @@ export default function coreografia(ctx) {
   const { THREE, LN, LINES, DUR, anim, kit, cast } = ctx;
   const { ease, clamp, lerp, sp, SP, kf, animHuman, envAt, mouthShape, blinkAt } = anim;
   const { drawClaudeFace } = kit;
-  const { jefe, emp, cl } = cast;
+  const { jefe, emp, claude: cl } = cast;
   const V3 = (a) => new THREE.Vector3(...a);
 const T = (k) => LN[k];
 const REV0 = T('07').t1, REV1 = T('08').t0;

@@ -1,6 +1,23 @@
-// Set: parque solar en construcción (filas de paneles, maquinaria, caseta, sierra al fondo).
+// Set del mundo «obra»: parque solar en construcción (filas de paneles, maquinaria, caseta, sierra al fondo),
+// con su propia luz de tarde (cielo, mapa de entorno, niebla, sol con sombras y luz hemisférica).
 // Convención: +z es el SUR (de donde viene el sol). La fila i=0 es la "fila 40" (la más cercana) y es la única bien orientada.
-export function construirSet({ THREE, RoundedBoxGeometry, scene }) {
+export function construirSet({ THREE, RoundedBoxGeometry, Sky, scene, renderer }) {
+// ---------- luz y ambiente ----------
+renderer.toneMappingExposure = 0.55;
+const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 24), THREE.MathUtils.degToRad(25));
+const sky = new Sky(); sky.scale.setScalar(1000); scene.add(sky);
+const su = sky.material.uniforms;
+su.turbidity.value = 4; su.rayleigh.value = 1.6; su.mieCoefficient.value = 0.004; su.mieDirectionalG.value = 0.85; su.sunPosition.value.copy(sunDir);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene(); const sky2 = new Sky(); sky2.scale.setScalar(1000);
+for (const k in su) sky2.material.uniforms[k].value = su[k].value; envScene.add(sky2);
+scene.environment = pmrem.fromScene(envScene).texture; scene.environmentIntensity = 0.9;
+scene.fog = new THREE.Fog(0xd3d9df, 120, 650);
+const sun = new THREE.DirectionalLight(0xffe2b8, 4.2);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02; sun.shadow.camera.near = 1;
+scene.add(sun, sun.target);
+scene.add(new THREE.HemisphereLight(0xbcd3f0, 0x8a6a4a, 0.9));
+
 // ---------- helpers ----------
 const M = (color, rough = 0.7, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
 function add(geo, mat, parent, pos = [0, 0, 0], rot = [0, 0, 0], scl = [1, 1, 1]) {
@@ -189,5 +206,14 @@ for (const [cx, cz] of [[-6, 10.2], [-3, 10.2], [3, 10.2], [6, 10.2], [12, 10.2]
 tapeLine([-13, 1.6], [-13, 9.0]); tapeLine([13, 1.6], [13, 9.0]);
 // toolbox + hard hats on the pallet area
 add(rbox(0.6, 0.3, 0.3, 0.05), M(0xd62828, 0.4, { metalness: 0.3 }), scene, [2.6, 0.15, 8.6], [0, 0.4, 0]);
-  return { rowZ: window.rowZ };
+  return {
+    rowZ: window.rowZ,
+    // Cada cuadro: centra la cámara de sombras del sol en lo que se ve. En la toma aérea (cámara alta) cubre todo el parque.
+    actualizarLuz(posCamara, puntoMirado) {
+      const far = posCamara.y > 8;
+      sun.target.position.set(far ? 0 : puntoMirado.x, 0, far ? -20 : puntoMirado.z);
+      Object.assign(sun.shadow.camera, far ? { left: -80, right: 80, top: 80, bottom: -80, far: 300 } : { left: -10, right: 10, top: 10, bottom: -10, far: 160 });
+      sun.position.copy(sunDir).multiplyScalar(far ? 150 : 60).add(sun.target.position); sun.shadow.camera.updateProjectionMatrix();
+    },
+  };
 }

@@ -8,7 +8,8 @@
     "sonido": "node herramientas/sonido.mjs",
     "render": "node herramientas/render.mjs",
     "vista-previa": "node herramientas/vista-previa.mjs",
-    "episodio": "node herramientas/episodio.mjs"
+    "episodio": "node herramientas/episodio.mjs",
+    "mundos": "node herramientas/mundos.mjs"
   },
   "dependencies": {
     "three": "0.170.0",

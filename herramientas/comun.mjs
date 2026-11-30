@@ -1,4 +1,4 @@
-// Utilidades compartidas: rutas, ffmpeg, servidor local y lectura/escritura de WAV.
+// Utilidades compartidas: rutas (mundo/episodio), ffmpeg, servidor local y lectura/escritura de WAV.
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -8,14 +8,27 @@ import { fileURLToPath } from 'node:url';
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SR = 44100;
 
+export const MUNDOS = path.join(RAIZ, 'mundos');
+const FORMATO = 'Indica mundo/episodio, por ejemplo:  npm run episodio -- obra/la-fila-40\n(para ver los mundos y sus episodios:  npm run mundos)';
+
+// Lee "mundo/episodio" de la línea de comandos -> { mundo, ep, dir, build, datos }
 export function episodioDesdeArgs() {
-  const ep = process.argv.slice(2).find(a => !a.startsWith('--'));
-  if (!ep) { console.error('Indica el episodio, por ejemplo:  npm run episodio -- la-fila-40'); process.exit(1); }
-  const dir = path.join(RAIZ, 'episodios', ep);
-  if (!fs.existsSync(path.join(dir, 'episodio.json'))) { console.error(`No encuentro episodios/${ep}/episodio.json`); process.exit(1); }
-  const build = path.join(RAIZ, 'build', ep); fs.mkdirSync(build, { recursive: true });
-  return { ep, dir, build, datos: JSON.parse(fs.readFileSync(path.join(dir, 'episodio.json'), 'utf8')) };
+  const arg = process.argv.slice(2).find(a => !a.startsWith('--'));
+  if (!arg) { console.error(FORMATO); process.exit(1); }
+  const partes = arg.replace(/\/+$/, '').split('/');
+  if (partes.length !== 2 || !partes[0] || !partes[1]) {
+    const donde = fs.existsSync(MUNDOS) ? fs.readdirSync(MUNDOS).filter(m => fs.existsSync(path.join(MUNDOS, m, 'episodios', arg, 'episodio.json'))) : [];
+    console.error(`Falta el mundo en «${arg}». ${FORMATO}` + (donde.length ? `\n¿Quisiste decir:  ${donde.map(m => m + '/' + arg).join('  o  ')} ?` : ''));
+    process.exit(1);
+  }
+  const [mundo, ep] = partes;
+  if (!fs.existsSync(path.join(MUNDOS, mundo))) { console.error(`No existe el mundo «${mundo}» (mundos/${mundo}/). Corre  npm run mundos  para ver los que hay.`); process.exit(1); }
+  const dir = path.join(MUNDOS, mundo, 'episodios', ep);
+  if (!fs.existsSync(path.join(dir, 'episodio.json'))) { console.error(`No encuentro mundos/${mundo}/episodios/${ep}/episodio.json`); process.exit(1); }
+  const build = path.join(RAIZ, 'build', mundo, ep); fs.mkdirSync(build, { recursive: true });
+  return { mundo, ep, dir, build, datos: JSON.parse(fs.readFileSync(path.join(dir, 'episodio.json'), 'utf8')) };
 }
+export const rel = (p) => path.relative(RAIZ, p);
 export const opcion = (nombre, def) => { const a = process.argv.find(x => x.startsWith(`--${nombre}=`)); return a ? a.split('=').slice(1).join('=') : (process.argv.includes(`--${nombre}`) ? true : def); };
 
 export function ffmpeg(args, { capturar = false } = {}) {

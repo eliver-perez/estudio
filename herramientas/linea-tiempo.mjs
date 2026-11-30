@@ -1,23 +1,23 @@
 // Paso 1: lee las voces del episodio, les quita el silencio, mide su duración y volumen (para mover la boca)
-// y arma build/<episodio>/timeline.json con los tiempos de cada línea.
+// y arma build/<mundo>/<episodio>/timeline.json con los tiempos de cada línea.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { episodioDesdeArgs, ffmpeg, leerPCM, SR } from './comun.mjs';
+import { episodioDesdeArgs, ffmpeg, leerPCM, SR, rel } from './comun.mjs';
 
-export async function lineaTiempo({ ep, dir, build, datos }) {
+export async function lineaTiempo({ dir, build, datos }) {
   const vozDir = path.join(build, 'voces'); fs.mkdirSync(vozDir, { recursive: true });
   let t = datos.inicio ?? 2.4; const lines = [];
   for (const l of datos.lineas) {
     const src = path.join(dir, 'voces', l.archivo);
-    if (!fs.existsSync(src)) throw new Error(`Falta la voz ${l.archivo} en episodios/${ep}/voces/`);
+    if (!fs.existsSync(src)) throw new Error(`Falta la voz ${l.archivo} en ${rel(dir)}/voces/`);
     const wav = path.join(vozDir, `${l.id}.wav`);
     await ffmpeg(['-i', src, '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse', '-ar', String(SR), '-ac', '1', wav]);
     const a = await leerPCM(wav); const hop = Math.floor(SR / 30); const env = [];
     for (let i = 0; i < a.length; i += hop) { let s = 0; const e = Math.min(a.length, i + hop); for (let j = i; j < e; j++) s += a[j] * a[j]; env.push(Math.sqrt(s / (e - i))); }
     const mx = Math.max(...env) || 1; const d = a.length / SR;
     const t0 = t, aud = t0 + (l.pausaAntes ?? 0) + 0.15, end = aud + d, t1 = end + 0.35;
-    lines.push({ id: l.id, who: l.quien, txt: l.texto, wav: `build/${ep}/voces/${l.id}.wav`, t0: +t0.toFixed(3), aud: +aud.toFixed(3), end: +end.toFixed(3), t1: +t1.toFixed(3), env: env.map(v => +(v / mx).toFixed(3)) });
+    lines.push({ id: l.id, who: l.quien, txt: l.texto, wav: `${rel(vozDir).split(path.sep).join('/')}/${l.id}.wav`, t0: +t0.toFixed(3), aud: +aud.toFixed(3), end: +end.toFixed(3), t1: +t1.toFixed(3), env: env.map(v => +(v / mx).toFixed(3)) });
     t = t1 + (l.pausaDespues ?? 0);
   }
   const dur = +(t + (datos.colaFinal ?? 3.2)).toFixed(2);

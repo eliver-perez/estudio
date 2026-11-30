@@ -1,4 +1,4 @@
-// Todo en uno: línea de tiempo → sonido → render.   npm run episodio -- la-fila-40
+// Todo en uno: línea de tiempo → sonido → render.   npm run episodio -- obra/la-fila-40
 import { episodioDesdeArgs } from './comun.mjs';
 import { lineaTiempo } from './linea-tiempo.mjs';
 import { sonido } from './sonido.mjs';
