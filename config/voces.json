@@ -1,0 +1,14 @@
+{
+  "notas": "Ajustes generales de ElevenLabs para npm run voces. Cada personaje puede sobrescribir «ajustes» en su vozElevenLabs (mundo.json). Eleven v4 solo usa stability y similarity_boost: no tiene style ni speed.",
+  "modelo": "eleven_v4",
+  "formato": "mp3_44100_128",
+  "idioma": "es",
+  "ajustes": {
+    "stability": 0.5,
+    "similarity_boost": 0.75
+  },
+  "claude": {
+    "nombre": "Rodrigo Zabú - Latin Spanish",
+    "id": "1p905cdbJ1e1JQxhFTGJ"
+  }
+}

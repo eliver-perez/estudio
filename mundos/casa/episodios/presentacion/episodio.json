@@ -2,13 +2,13 @@
   "titulo": "Conoce a la familia",
   "inicio": 2.4,
   "colaFinal": 3.2,
-  "notas": "Episodio de prueba del mundo casa. Las voces son marcadores (tonos generados con ffmpeg), no voces reales. quien: papa | mama | nino | nina | alexia | claude.",
+  "notas": "Episodio de prueba del mundo casa. Voces generadas con npm run voces (ElevenLabs). quien: papa | mama | nino | nina | alexia | claude.",
   "lineas": [
-    { "id": "01", "quien": "papa", "archivo": "01_papa.mp3", "texto": "Soy el papá." },
-    { "id": "02", "quien": "mama", "archivo": "02_mama.mp3", "texto": "Yo soy la mamá." },
-    { "id": "03", "quien": "nino", "archivo": "03_nino.mp3", "texto": "¡Yo soy el más grande!" },
-    { "id": "04", "quien": "nina", "archivo": "04_nina.mp3", "texto": "Y yo la más chiquita.", "pausaAntes": 0.3 },
-    { "id": "05", "quien": "alexia", "archivo": "05_alexia.mp3", "texto": "Hola, soy Alexia. ¿Desea hacer un pedido?", "pausaAntes": 1.5, "pausaDespues": 0.9 },
-    { "id": "06", "quien": "claude", "archivo": "06_claude.mp3", "texto": "Por favor, no.", "pausaAntes": 0.2, "pausaDespues": 4.6 }
+    { "id": "01", "quien": "papa", "archivo": "01_papa.mp3", "texto": "Soy el papá.", "textoVoz": "[cheerful] Soy el papá." },
+    { "id": "02", "quien": "mama", "archivo": "02_mama.mp3", "texto": "Yo soy la mamá.", "textoVoz": "[confident] Yo soy la mamá." },
+    { "id": "03", "quien": "nino", "archivo": "03_nino.mp3", "texto": "¡Yo soy el más grande!", "textoVoz": "[excited] ¡Yo soy el más grande!" },
+    { "id": "04", "quien": "nina", "archivo": "04_nina.mp3", "texto": "Y yo la más chiquita.", "textoVoz": "[shy] Y yo la más chiquita.", "pausaAntes": 0.3 },
+    { "id": "05", "quien": "alexia", "archivo": "05_alexia.mp3", "texto": "Hola, soy Alexia. ¿Desea hacer un pedido?", "textoVoz": "[cheerful] Hola, soy Alexia. ¿Desea hacer un pedido?", "pausaAntes": 1.5, "pausaDespues": 0.9 },
+    { "id": "06", "quien": "claude", "archivo": "06_claude.mp3", "texto": "Por favor, no.", "textoVoz": "[deadpan] Por favor, no.", "pausaAntes": 0.2, "pausaDespues": 4.6 }
   ]
 }

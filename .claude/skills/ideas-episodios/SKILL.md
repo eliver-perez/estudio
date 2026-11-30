@@ -5,7 +5,7 @@ description: Proponer ideas y escribir guiones de episodios cortos para un mundo
 
 # Ideas y guiones de episodios
 
-Este skill va de la idea al guion aprobado y deja listo el `episodio.json` y la lista de voces. **No** hace coreografía, sonido ni render: eso se hace después, cuando las voces ya estén en la carpeta (ver `CLAUDE.md`).
+Este skill va de la idea al guion aprobado y deja listo el `episodio.json` (con el `textoVoz` de cada línea) y la lista de voces para revisar. **No** genera voces ni hace coreografía, sonido o render: eso se hace después (ver `CLAUDE.md`).
 
 ## 1. Elegir el mundo
 
@@ -65,17 +65,21 @@ Indica dónde hace falta una pausa (antes de una voz para una reacción, o despu
 1. Crea `mundos/<mundo>/episodios/<id-episodio>/` (id en minúsculas con guiones, por ejemplo `el-ahorro`) con:
    - `episodio.json`, con el mismo formato que `mundos/obra/episodios/la-fila-40/episodio.json`:
      - `titulo`, `moraleja` opcional (`["Moraleja:", "frase corta."]`), `inicio: 2.4`, `colaFinal: 3.2`.
-     - `lineas`: una entrada por línea con `id` (`"01"`), `quien` (llave del elenco), `archivo` (`01_jefe.mp3`), `texto` (exactamente lo que se dice; será el subtítulo) y `pausaAntes` / `pausaDespues` donde haga falta.
+     - `lineas`: una entrada por línea con `id` (`"01"`), `quien` (llave del elenco), `archivo` (`01_jefe.mp3`), `texto` (exactamente lo que se dice; será el subtítulo, sin tags), `textoVoz` (el mismo texto con los *audio tags* de emoción en inglés entre corchetes, por ejemplo `"[proud] ¡Eso! Así se trabaja."`; es lo que se manda a ElevenLabs) y `pausaAntes` / `pausaDespues` donde haga falta.
+     - Fuera de los tags, `textoVoz` dice exactamente lo mismo que `texto`. Pon de uno a dos tags por línea, al principio o justo antes de la parte que cambia de emoción (`[sighs]`, `[excited]`, `[whispers]`, `[laughs]`, `[confused]`, `[proud]`…). Si una línea no necesita emoción, `textoVoz` puede omitirse y se usa `texto`.
      - No pongas campo `set`: el escenario lo define el mundo.
    - La carpeta `voces/` vacía (agrega un `.gitkeep` para que exista en git).
-2. Entrega la lista de líneas para ElevenLabs, agrupada por personaje o en orden, con: nombre de archivo, personaje, voz sugerida (de `mundo.json`) y el texto con tags de emoción en inglés entre corchetes. Ejemplo:
+2. Muestra la lista de líneas para que el usuario revise las emociones antes de generar, en orden, con: nombre de archivo, personaje, voz asignada (`vozElevenLabs.nombre` de `mundo.json`; la de Claude está en `config/voces.json`) y el `textoVoz`. Ejemplo:
 
    ```
    03_jefe.mp3 — jefe (Alberto) — [proud] ¡Eso! Así se trabaja.
    ```
 
-   El texto con tags es solo para generar la voz; el `texto` de `episodio.json` va sin tags.
-3. **No** escribas `coreografia.js` ni `sonidos.mjs` todavía. Dile al usuario que, cuando tenga las voces en `voces/`, siga con `npm run linea-tiempo -- <mundo>/<id-episodio>` y el flujo de `CLAUDE.md`.
+   Si un personaje del guion todavía no tiene `vozElevenLabs`, avísalo: hay que elegirla antes de generar (ver «Voces» en `CLAUDE.md`).
+3. **No** escribas `coreografia.js` ni `sonidos.mjs` todavía. Dile al usuario que siga con:
+   - `npm run voces -- <mundo>/<id-episodio>` para generar las voces con ElevenLabs,
+   - `npm run voces -- <mundo>/<id-episodio> --escuchar` para oírlas, y `--linea=05` para regenerar las que no le gusten (ajustando su `textoVoz` si hace falta),
+   - y después `npm run linea-tiempo -- <mundo>/<id-episodio>` y el resto del flujo de `CLAUDE.md`.
 
 ## 7. Actualizar `ideas.md`
 

@@ -2,3 +2,4 @@ node_modules/
 build/
 salida/
 .DS_Store
+.env

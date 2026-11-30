@@ -9,7 +9,8 @@
     "render": "node herramientas/render.mjs",
     "vista-previa": "node herramientas/vista-previa.mjs",
     "episodio": "node herramientas/episodio.mjs",
-    "mundos": "node herramientas/mundos.mjs"
+    "mundos": "node herramientas/mundos.mjs",
+    "voces": "node herramientas/voces.mjs"
   },
   "dependencies": {
     "three": "0.170.0",

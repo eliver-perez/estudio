@@ -26,12 +26,20 @@
     "jefe": {
       "rol": "Supervisor de obra",
       "personalidad": "Seguro de sí mismo, con prisa, quiere ahorrar y presumir; se desinfla cuando le sale mal. Se tapa la cara cuando ya no puede más.",
-      "voz": "Masculina madura y grave (ElevenLabs: Alberto, Asgard o Enrique Mondragón)"
+      "voz": "Masculina madura y grave (ElevenLabs: Alberto, Asgard o Enrique Mondragón)",
+      "vozElevenLabs": {
+        "nombre": "Alberto - Warm, Deep and Friendly",
+        "id": "WKDJNxJxUdjcUKZ43p6w"
+      }
     },
     "emp": {
       "rol": "Empleado de obra",
       "personalidad": "Joven, trabajador y bien intencionado, pero distraído. Responde con orgullo antes de darse cuenta del error.",
-      "voz": "Masculina joven (ElevenLabs: Antonio, Lucas o Carlos)"
+      "voz": "Masculina joven (ElevenLabs: Antonio, Lucas o Carlos)",
+      "vozElevenLabs": {
+        "nombre": "Carlos - young, gentle and calm",
+        "id": "aJqL7tojuRDeY7JPS5DQ"
+      }
     },
     "claude": {
       "rol": "Asistente (robot de pantalla que flota)",
