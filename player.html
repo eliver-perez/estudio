@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Estudio de reels</title>
+<style>
+  html, body { margin: 0; background: #111; color: #eee; font-family: -apple-system, system-ui, sans-serif; }
+  #ui { position: fixed; top: 8px; left: 8px; z-index: 2; display: none; gap: 8px; align-items: center; background: rgba(0,0,0,.6); padding: 8px 12px; border-radius: 10px; }
+  #ui button { font-size: 16px; padding: 6px 14px; border-radius: 8px; border: 0; cursor: pointer; }
+  #ui input { width: 340px; }
+  canvas#out { display: block; }
+  body.preview canvas#out { height: 100vh; width: auto; margin: 0 auto; }
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<div id="ui"><button id="play">▶︎ Reproducir</button><input id="seek" type="range" min="0" max="1000" value="0"><span id="time">0.0 s</span></div>
+<canvas id="out"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { Sky } from 'three/addons/objects/Sky.js';
+import { crearKitPersonajes } from './motor/personajes.js';
+import { crearKitAnimacion } from './motor/animacion.js';
+import { ELENCO } from './motor/elenco.js';
+
+const params = new URLSearchParams(location.search);
+const EP = params.get('ep') || 'la-fila-40';
+const PREVIEW = params.has('preview');
+const W = +(params.get('w') || 1080), H = +(params.get('h') || 1920);
+const FPS = 30;
+
+// ---------- episode data ----------
+const EPI = await (await fetch(`./episodios/${EP}/episodio.json`)).json();
+const TL = await (await fetch(`./build/${EP}/timeline.json`)).json();
+const LINES = TL.lines, DUR = TL.dur;
+const LN = Object.fromEntries(LINES.map(l => [l.id, l]));
+
+// ---------- stage: renderer, sky, sun ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.55;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(36, W / H, 0.1, 1200);
+const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 24), THREE.MathUtils.degToRad(25));
+const sky = new Sky(); sky.scale.setScalar(1000); scene.add(sky);
+const su = sky.material.uniforms;
+su.turbidity.value = 4; su.rayleigh.value = 1.6; su.mieCoefficient.value = 0.004; su.mieDirectionalG.value = 0.85; su.sunPosition.value.copy(sunDir);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene(); const sky2 = new Sky(); sky2.scale.setScalar(1000);
+for (const k in su) sky2.material.uniforms[k].value = su[k].value; envScene.add(sky2);
+scene.environment = pmrem.fromScene(envScene).texture; scene.environmentIntensity = 0.9;
+scene.fog = new THREE.Fog(0xd3d9df, 120, 650);
+const sun = new THREE.DirectionalLight(0xffe2b8, 4.2);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02; sun.shadow.camera.near = 1;
+scene.add(sun, sun.target);
+scene.add(new THREE.HemisphereLight(0xbcd3f0, 0x8a6a4a, 0.9));
+
+// ---------- set + cast ----------
+const ctxBase = { THREE, RoundedBoxGeometry, scene };
+const { construirSet } = await import(`./motor/sets/${EPI.set}.js`);
+construirSet(ctxBase);
+const kit = crearKitPersonajes(ctxBase);
+const cast = { jefe: kit.makeHuman(ELENCO.jefe), emp: kit.makeHuman(ELENCO.emp), cl: kit.makeClaude() };
+const { default: coreografia } = await import(`./episodios/${EP}/coreografia.js`);
+
+let anim, ep, simT, frameNo;
+function reset() {
+  anim = crearKitAnimacion({ LINES, drawHumanFace: kit.drawHumanFace });
+  ep = coreografia({ THREE, LN, LINES, DUR, anim, kit, cast });
+  simT = -1;
+}
+reset();
+
+// ---------- overlay (subtitles, title, moraleja, fades) ----------
+const out = document.getElementById('out'); out.width = W; out.height = H; const octx = out.getContext('2d'); const S = W / 1080;
+const FONT = '"Arial Rounded MT Bold", "Helvetica Neue", "DejaVu Sans", Arial, sans-serif';
+function text(txt, y, size, color, alpha, maxW = 900) {
+  octx.save(); octx.globalAlpha = alpha; octx.font = `bold ${size * S}px ${FONT}`; octx.textAlign = 'center'; octx.textBaseline = 'middle';
+  const words = txt.split(' '); const rows = []; let cur = '';
+  for (const w of words) { const tt = cur ? cur + ' ' + w : w; if (octx.measureText(tt).width > maxW * S && cur) { rows.push(cur); cur = w; } else cur = tt; } rows.push(cur);
+  rows.forEach((r, i) => { const yy = (y + i * size * 1.25) * S; octx.lineWidth = 10 * S; octx.lineJoin = 'round'; octx.strokeStyle = 'rgba(0,0,0,0.8)'; octx.strokeText(r, W / 2, yy); octx.fillStyle = color; octx.fillText(r, W / 2, yy); });
+  octx.restore();
+}
+
+function draw(t) {
+  const dt = 1 / FPS;
+  if (t < simT - 1e-6) reset();
+  while (simT + dt * 0.5 < t) { simT = simT < 0 ? 0 : simT + dt; ep.simulate(simT, dt); }
+  const s = ep.shots.find(x => t >= x.a && t < x.b) || ep.shots[ep.shots.length - 1];
+  const [pos, look] = s.f(Math.max(0, Math.min(1, (t - s.a) / (s.b - s.a))), t);
+  pos.x += Math.sin(t * 0.6) * 0.01; pos.y += Math.sin(t * 0.8) * 0.008;   // handheld drift
+  camera.position.copy(pos); camera.fov = s.fov || 36; camera.updateProjectionMatrix(); camera.lookAt(look);
+  const far = pos.y > 8;
+  sun.target.position.set(far ? 0 : look.x, 0, far ? -20 : look.z);
+  Object.assign(sun.shadow.camera, far ? { left: -80, right: 80, top: 80, bottom: -80, far: 300 } : { left: -10, right: 10, top: 10, bottom: -10, far: 160 });
+  sun.position.copy(sunDir).multiplyScalar(far ? 150 : 60).add(sun.target.position); sun.shadow.camera.updateProjectionMatrix();
+  renderer.render(scene, camera); octx.drawImage(renderer.domElement, 0, 0);
+  const l = LINES.find(x => t >= x.t0 + 0.05 && t < x.t1);
+  if (l) text(l.txt, 1460, 54, '#ffffff', Math.min(1, (t - l.t0) / 0.15));
+  const t0 = LINES[0].t0;
+  if (EPI.titulo && t < t0) text(EPI.titulo, 520, 96, '#ffd166', Math.min(1, t / 0.5) * Math.min(1, (t0 - t) / 0.4));
+  const last = LINES[LINES.length - 1];
+  if (EPI.moraleja && t > last.t1 + 0.6) { const a = Math.min(1, (t - last.t1 - 0.6) / 0.5); text(EPI.moraleja[0], 470, 58, '#ffffff', a); if (EPI.moraleja[1]) text(EPI.moraleja[1], 545, 58, '#ffd166', a); }
+  const fade = t < 0.4 ? 1 - t / 0.4 : t > DUR - 0.6 ? (t - (DUR - 0.6)) / 0.6 : 0;
+  if (fade > 0) { octx.fillStyle = `rgba(0,0,0,${Math.min(1, fade)})`; octx.fillRect(0, 0, W, H); }
+}
+
+// ---------- API for the renderer ----------
+window.DURATION = DUR; window.FPS = FPS;
+window.renderFrame = (t) => { draw(t); return out.toDataURL('image/jpeg', 0.92); };
+
+// ---------- live preview with audio ----------
+if (PREVIEW) {
+  document.body.classList.add('preview'); const ui = document.getElementById('ui'); ui.style.display = 'flex';
+  const audio = new Audio(`./build/${EP}/mezcla.wav`);
+  const btn = document.getElementById('play'), seek = document.getElementById('seek'), lab = document.getElementById('time');
+  btn.onclick = () => { if (audio.paused) { audio.play(); btn.textContent = '❚❚ Pausa'; } else { audio.pause(); btn.textContent = '▶︎ Reproducir'; } };
+  seek.oninput = () => { audio.currentTime = seek.value / 1000 * DUR; draw(audio.currentTime); };
+  const loop = () => { const t = Math.min(audio.currentTime, DUR - 0.01); if (!audio.paused) { draw(t); seek.value = t / DUR * 1000; } lab.textContent = t.toFixed(1) + ' s'; requestAnimationFrame(loop); };
+  draw(0); loop();
+}
+window.ready = true;
+</script></body></html>

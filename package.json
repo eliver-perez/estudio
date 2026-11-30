@@ -1,0 +1,17 @@
+{
+  "name": "estudio-reels",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "linea-tiempo": "node herramientas/linea-tiempo.mjs",
+    "sonido": "node herramientas/sonido.mjs",
+    "render": "node herramientas/render.mjs",
+    "vista-previa": "node herramientas/vista-previa.mjs",
+    "episodio": "node herramientas/episodio.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0",
+    "playwright": "^1.49.0"
+  }
+}

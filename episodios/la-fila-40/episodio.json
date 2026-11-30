@@ -1,0 +1,96 @@
+{
+  "titulo": "La fila 40",
+  "set": "parque-solar",
+  "inicio": 2.4,
+  "colaFinal": 3.2,
+  "moraleja": [
+    "Moraleja:",
+    "pregunta antes, no después."
+  ],
+  "notas": "quien: jefe | emp | claude. pausaAntes = silencio antes de la voz (s). pausaDespues = tiempo extra después del plano (s), p. ej. para la toma aérea.",
+  "lineas": [
+    {
+      "id": "01",
+      "quien": "jefe",
+      "archivo": "01_jefe.mp3",
+      "texto": "Quiero las cuarenta filas instaladas antes de las seis."
+    },
+    {
+      "id": "02",
+      "quien": "emp",
+      "archivo": "02_empleado.mp3",
+      "texto": "Ya van treinta y nueve, jefe."
+    },
+    {
+      "id": "03",
+      "quien": "jefe",
+      "archivo": "03_jefe.mp3",
+      "texto": "¡Eso! Así se trabaja."
+    },
+    {
+      "id": "04",
+      "quien": "claude",
+      "archivo": "04_claude.mp3",
+      "texto": "Pregunta rápida… ¿hacia dónde queda el sur?"
+    },
+    {
+      "id": "05",
+      "quien": "emp",
+      "archivo": "05_empleado.mp3",
+      "texto": "Para allá.",
+      "pausaAntes": 0.2
+    },
+    {
+      "id": "06",
+      "quien": "claude",
+      "archivo": "06_claude.mp3",
+      "texto": "¿Y hacia dónde apuntan los paneles?"
+    },
+    {
+      "id": "07",
+      "quien": "emp",
+      "archivo": "07_empleado.mp3",
+      "texto": "…Para acá.",
+      "pausaAntes": 1.1,
+      "pausaDespues": 3.4
+    },
+    {
+      "id": "08",
+      "quien": "jefe",
+      "archivo": "08_jefe.mp3",
+      "texto": "¿Y cuánto producen así?"
+    },
+    {
+      "id": "09",
+      "quien": "claude",
+      "archivo": "09_claude.mp3",
+      "texto": "Lo mismo de día que de noche: nada."
+    },
+    {
+      "id": "10",
+      "quien": "jefe",
+      "archivo": "10_jefe.mp3",
+      "texto": "¿Y la fila cuarenta?",
+      "pausaAntes": 0.5
+    },
+    {
+      "id": "11",
+      "quien": "claude",
+      "archivo": "11_claude.mp3",
+      "texto": "Esa está perfecta. Es la única donde me pidieron ayuda."
+    },
+    {
+      "id": "12",
+      "quien": "jefe",
+      "archivo": "12_jefe.mp3",
+      "texto": "…Claude, tú volteas las otras treinta y nueve."
+    },
+    {
+      "id": "13",
+      "quien": "claude",
+      "archivo": "13_claude.mp3",
+      "texto": "Con esto… nos vemos en marzo.",
+      "pausaAntes": 0.3
+    }
+  ]
+}
