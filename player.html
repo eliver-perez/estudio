@@ -18,6 +18,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { Sky } from 'three/addons/objects/Sky.js';
 import { crearKitPersonajes } from './motor/personajes.js';
 import { crearKitAnimacion } from './motor/animacion.js';
+import { resolverEscenas, escenaEn, fundidoEn } from './motor/escenas.js';
 
 // ?mundo=obra&ep=la-fila-40  (+ preview, w, h)
 const params = new URLSearchParams(location.search);
@@ -33,6 +34,7 @@ const EPI = await (await fetch(`${RUTA_EP}/episodio.json`)).json();
 const TL = await (await fetch(`${RUTA_BUILD}/timeline.json`)).json();
 const LINES = TL.lines, DUR = TL.dur;
 const LN = Object.fromEntries(LINES.map(l => [l.id, l]));
+const ESC = resolverEscenas(EPI, LN);   // escenas del episodio (lugar, hora, fundido); null si no trae: todo pasa en el lugar inicial
 
 // ---------- stage: renderer + camera (la luz y el cielo los pone el set de cada mundo) ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -55,12 +57,33 @@ for (const [id, spec] of Object.entries(ELENCO)) {
   if (!CONSTRUCTORES[spec.tipo]) throw new Error(`Tipo de personaje desconocido «${spec.tipo}» en ${id} (usa humano, claude o bocina)`);
   cast[id] = CONSTRUCTORES[spec.tipo](spec);
 }
+// copias: el mismo personaje en otros lugares (por ejemplo, Alexia también en el buró del dormitorio). Comparten voz y llave;
+// cada copia solo se ve cuando su lugar está en escena. cast.alexia.en('dormitorio') da la copia (o la original).
+const COPIAS = [];
+for (const [id, spec] of Object.entries(ELENCO)) if (spec.copias) {
+  if (spec.tipo !== 'bocina') throw new Error(`«copias» solo se puede usar con bocinas (${id} es ${spec.tipo})`);
+  const R = cast[id]; R.copias = {};
+  for (const lugar of spec.copias) { const c = kit.makeBocina(spec); c.root.visible = false; R.copias[lugar] = c; COPIAS.push([lugar, c]); }
+  R.en = (lugar) => R.copias[lugar] ?? R;
+}
+if (ESC) {
+  if (!set.usarLugar) throw new Error(`El episodio trae «escenas», pero el mundo «${MUNDO}» no tiene lugares (su set.js no usa juntarLugares)`);
+  for (const e of ESC) set.validarLugar(e.lugar, e.hora);
+}
+let escenaActual = null;
+function ponerEscena(t) {   // cambia de lugar y de luz cuando cambia la escena
+  const e = escenaEn(ESC, t);
+  if (e === escenaActual) return;
+  set.usarLugar(e.lugar, e.hora);
+  for (const [lugar, c] of COPIAS) c.root.visible = lugar === e.lugar;
+  escenaActual = e;
+}
 const { default: coreografia } = await import(`${RUTA_EP}/coreografia.js`);
 
 let anim, ep, simT, frameNo;
 function reset() {
   anim = crearKitAnimacion({ LINES, drawHumanFace: kit.drawHumanFace, drawBocina: kit.drawBocina });
-  ep = coreografia({ THREE, LN, LINES, DUR, anim, kit, cast, set });
+  ep = coreografia({ THREE, LN, LINES, DUR, anim, kit, cast, set, escenas: ESC ?? [], escenaEn: (t) => ESC ? escenaEn(ESC, t) : null });
   simT = -1;
 }
 reset();
@@ -78,6 +101,7 @@ function text(txt, y, size, color, alpha, maxW = 900) {
 
 function draw(t) {
   const dt = 1 / FPS;
+  if (ESC) ponerEscena(t);
   if (t < simT - 1e-6) reset();
   while (simT + dt * 0.5 < t) { simT = simT < 0 ? 0 : simT + dt; ep.simulate(simT, dt); }
   const s = ep.shots.find(x => t >= x.a && t < x.b) || ep.shots[ep.shots.length - 1];
@@ -92,7 +116,8 @@ function draw(t) {
   if (EPI.titulo && t < t0) text(EPI.titulo, 520, 96, '#ffd166', Math.min(1, t / 0.5) * Math.min(1, (t0 - t) / 0.4));
   const last = LINES[LINES.length - 1];
   if (EPI.moraleja && t > last.t1 + 0.6) { const a = Math.min(1, (t - last.t1 - 0.6) / 0.5); text(EPI.moraleja[0], 470, 58, '#ffffff', a); if (EPI.moraleja[1]) text(EPI.moraleja[1], 545, 58, '#ffd166', a); }
-  const fade = t < 0.4 ? 1 - t / 0.4 : t > DUR - 0.6 ? (t - (DUR - 0.6)) / 0.6 : 0;
+  let fade = t < 0.4 ? 1 - t / 0.4 : t > DUR - 0.6 ? (t - (DUR - 0.6)) / 0.6 : 0;
+  if (ESC) fade = Math.max(fade, fundidoEn(ESC, t));   // fundidos entre escenas
   if (fade > 0) { octx.fillStyle = `rgba(0,0,0,${Math.min(1, fade)})`; octx.fillRect(0, 0, W, H); }
 }
 

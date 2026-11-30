@@ -6,12 +6,12 @@ Las voces se generan con **ElevenLabs** mediante `npm run voces`, que habla dire
 
 ## Mundos
 
-Un **mundo** es un lugar con su propio escenario, su luz, su elenco, su banco de ideas y sus episodios. Todos los mundos comparten **el mismo motor** (`motor/`, `player.html` y `herramientas/`): animación, caras, boca, bocinas, render, sonido y voces. Cuando se mejora el motor, mejoran todos los mundos.
+Un **mundo** es un lugar con su propio escenario, su luz, su elenco, su banco de ideas y sus episodios. Un mundo puede tener varios **lugares** (en `casa`: la sala y el dormitorio de los niños), cada uno con su luz y su ambiente sonoro, y un episodio puede cambiar de lugar a media historia (ver «Lugares y escenas»). Todos los mundos comparten **el mismo motor** (`motor/`, `player.html` y `herramientas/`): animación, caras, boca, bocinas, render, sonido y voces. Cuando se mejora el motor, mejoran todos los mundos.
 
 | Mundo | Lugar | Elenco (llaves de `elenco.js`) | Episodios |
 |---|---|---|---|
 | `obra` | Parque solar en construcción, al aire libre, luz de tarde | `jefe`, `emp`, `claude` | `la-fila-40` |
-| `casa` | Sala de una casa mexicana, interior cálido | `papa`, `mama`, `nino`, `nina`, `alexia` (bocina), `claude` | `presentacion` (episodio de prueba) |
+| `casa` | Casa mexicana, interior cálido. Lugares: `sala` (de día) y `dormitorio` de los niños (de noche y de día) | `papa`, `mama`, `nino`, `nina`, `alexia` (bocina), `claude` | `presentacion` (episodio de prueba), `musica-para-dormir` (dormitorio → sala, avalancha y sala llena de almohadas) |
 
 **Casa**, en una línea: una familia con una bocina inteligente, Alexia, que entiende lo que se le da la gana y hace pedidos que nadie pidió; Claude es el otro asistente de la casa, el sensato que ve venir el desastre y siempre llega tarde. Nunca se mencionan marcas reales: los pedidos llegan de «la tienda», en cajas genéricas sin logotipos.
 
@@ -22,14 +22,17 @@ config/
   voces.json                       Ajustes generales de ElevenLabs (modelo, formato, idioma, ajustes) y la voz de Claude, común a todos los mundos
 motor/
   personajes.js                    makeHuman() (humanos de bloques), makeClaude() (robot con pantalla que flota), makeBocina() (bocina con cara de luz), caras dibujadas, boca
-  animacion.js                     Resortes, fotogramas clave (kf), boca según la voz, parpadeo, animHuman(), animBocina()
+  animacion.js                     Resortes, fotogramas clave (kf), boca según la voz, parpadeo, animHuman() (de pie, caminando o acostado), animBocina()
+  lugares.js                       juntarLugares(): junta los lugares de un mundo, muestra solo el que está en escena y aplica su luz; ayudantes para construir lugares
+  escenas.js                       Escenas de un episodio (lugar, hora, fundido): las usan player.html y sonido.mjs
 mundos/<mundo>/
-  mundo.json                       Ficha del mundo: descripción, escenario, chistes visuales posibles, personajes (rol, personalidad, voz, vozElevenLabs) y capacidades
-  set.js                           construirSet(): escenario + iluminación del mundo; devuelve actualizarLuz() y, si tiene, utilería y lugares
+  mundo.json                       Ficha del mundo: descripción, escenario, chistes visuales posibles, lugares (si tiene varios), personajes (rol, personalidad, voz, vozElevenLabs) y capacidades
+  set.js                           construirSet(): escenario + iluminación del mundo (o, si tiene lugares, los junta); devuelve actualizarLuz() y, si tiene, utilería y puntos
+  lugares/<lugar>.js               (opcional) Un lugar del mundo con su luz por hora y su utilería: casa/lugares/sala.js y casa/lugares/dormitorio.js
   elenco.js                        ELENCO: los personajes del mundo (humanos, bocinas y Claude)
   ideas.md                         Banco de ideas: Pendientes, Usadas y Descartadas
   episodios/<ep>/
-    episodio.json                  Guion: título, moraleja, líneas (quién habla, archivo de voz, texto, textoVoz, pausas)
+    episodio.json                  Guion: título, moraleja, escenas (lugar y hora), líneas (quién habla, archivo de voz, texto, textoVoz, pausas)
     voces/                         MP3 de cada línea (01_jefe.mp3, 02_empleado.mp3, …), generados con npm run voces
     coreografia.js                 Posiciones, gestos, expresiones y cámaras del episodio
     sonidos.mjs                    Plan de efectos de sonido del episodio
@@ -55,6 +58,8 @@ Todos los comandos de episodio reciben **`mundo/episodio`**, por ejemplo `obra/l
 | `npm run voces -- casa/presentacion --escuchar` | Reproduce las voces en orden con `afplay` y muestra el número de línea y el texto antes de cada una (con `--linea=05`, solo esa) |
 | `npm run voces -- --buscar "mexican male"` | Busca voces en tu cuenta y en la biblioteca pública de ElevenLabs: nombre, descripción, acento, género, edad e ID. Filtros: `--genero=male\|female`, `--edad=young\|middle_aged\|old`, `--acento=mexican`, `--idioma=es` (por defecto) o `todos`, `--cuantas=5..10` |
 | `npm run voces -- --muestra <id> "Texto de prueba"` | Genera un mp3 corto en `build/muestras/` para escuchar una voz y dice cuántos créditos gastó. Si la voz es de la biblioteca pública y no está en tu cuenta, la agrega sola (debe haber salido en una búsqueda reciente). `--nombre=papa_erik` para el nombre del archivo |
+| `npm run voces -- --disenar "descripción" "texto"` | **Voice Design:** crea 3 variantes de una voz propia a partir de una descripción (20 a 1000 caracteres; en inglés funciona mejor) y las guarda en `build/muestras/<nombre>_variante_N.mp3`. El texto debe tener **de 100 a 1000 caracteres**: empieza con la frase típica del personaje y agrega una o dos más. Opciones: `--nombre=papa`, `--modelo-diseno=eleven_ttv_v3` (por defecto), `--semilla=…`, `--guia=…`. Las variantes no ocupan espacio en la cuenta |
+| `npm run voces -- --guardar-diseno <id generado> "Nombre"` | Guarda en la cuenta la variante elegida (el id generado lo imprime `--disenar`) y muestra el `vozElevenLabs` para pegar en `mundo.json` |
 | `npm run linea-tiempo -- obra/la-fila-40` | Recorta el silencio de las voces, mide su duración y volumen, y escribe `build/obra/la-fila-40/timeline.json` |
 | `npm run sonido -- obra/la-fila-40` | Genera el ambiente, los efectos y la música por código, y mezcla todo en `build/obra/la-fila-40/mezcla.wav` |
 | `npm run render -- obra/la-fila-40 --prueba=1.5,10,27` | Saca imágenes fijas de esos segundos a `build/obra/la-fila-40/pruebas/` (rápido, úsalo siempre antes de renderizar) |
@@ -72,11 +77,13 @@ Si se escribe solo el episodio (`la-fila-40`), el comando explica el formato cor
    - `textoVoz` (opcional, pero el skill siempre lo llena cuando hay emoción): el texto que se manda a ElevenLabs, con *audio tags* en inglés entre corchetes, por ejemplo `"[proud] ¡Eso! Así se trabaja."`. Fuera de los tags dice lo mismo que `texto`. Si no hay `textoVoz`, se usa `texto`.
    - Opcionales por línea: `pausaAntes` (silencio antes de la voz, para un gesto o una reacción) y `pausaDespues` (tiempo extra después del plano, por ejemplo para una toma aérea o un chiste visual).
    - No lleva campo `set`: el escenario lo define el mundo.
+   - `escenas` (opcional, solo en mundos con lugares): en qué lugar y a qué hora pasa cada tramo, y si el cambio lleva fundido a negro. Ver «Lugares y escenas». Sin `escenas`, todo pasa en el lugar inicial del mundo, como siempre.
 2. **Voces:** `npm run voces -- <mundo>/<ep>`. Si a un personaje le falta `vozElevenLabs`, el comando se detiene antes de gastar créditos y dice cuál falta (ver «Voces con ElevenLabs»).
 3. **El usuario escucha** con `npm run voces -- <mundo>/<ep> --escuchar` y regenera las líneas que no le gusten con `--linea=05`, ajustando antes su `textoVoz` si hace falta (otro tag, otra puntuación). Verifica con `npm run mundos` que estén todas.
 4. **Línea de tiempo:** `npm run linea-tiempo -- <mundo>/<ep>`. Hay que volver a correrla cada vez que se regenera una voz.
-5. **Coreografía** (`coreografia.js`). Ejemplos de referencia: `mundos/obra/episodios/la-fila-40/coreografia.js` (exteriores, Claude volando, toma aérea) y `mundos/casa/episodios/presentacion/coreografia.js` (interior, niños, bocina, puerta y cajas). Copia el más parecido y reescribe `simulate(t, dt)` y la lista de planos (`SH_(desde, hasta, (p) => [posCámara, puntoAMirar], fov)`; `fov` es opcional, 36 por defecto).
-   - La función recibe `{ THREE, LN, LINES, DUR, anim, kit, cast, set }`. Toma los personajes de `cast` con las llaves del elenco (`const { papa, mama, alexia, claude: cl } = cast;`) y la utilería y los lugares de `set` (lo que devuelve `construirSet` del mundo).
+5. **Coreografía** (`coreografia.js`). Ejemplos de referencia: `mundos/obra/episodios/la-fila-40/coreografia.js` (exteriores, Claude volando, toma aérea) y `mundos/casa/episodios/presentacion/coreografia.js` (interior, niños, bocina, puerta y cajas) y `mundos/casa/episodios/musica-para-dormir/coreografia.js` (dos lugares con escenas, niños acostados con cara de sueño, la avalancha que sepulta al papá, el papá sentado y aturdido, `taparseCara`, la sala llena de cajas abiertas y almohadas). Copia el más parecido y reescribe `simulate(t, dt)` y la lista de planos (`SH_(desde, hasta, (p, t) => [posCámara, puntoAMirar], fov)`; `p` va de 0 a 1 dentro del plano y `t` es el segundo, para paneos; `fov` es opcional, 36 por defecto).
+   - La función recibe `{ THREE, LN, LINES, DUR, anim, kit, cast, set, escenas, escenaEn }`. Toma los personajes de `cast` con las llaves del elenco (`const { papa, mama, alexia, claude: cl } = cast;`) y la utilería y los puntos de `set` (lo que devuelve `construirSet` del mundo; en mundos con lugares, `set.sala`, `set.dormitorio`…).
+   - Con escenas, `escenaEn(t)` dice qué escena está al aire (`{ lugar, hora, t, fundido }`) y `escenas` es la lista completa (con el segundo `t` en que empieza cada una). Úsalo para poner a cada personaje en el lugar de la escena y para escoger la bocina: `animBocina(alexia.en(escenaEn(t).lugar), 'alexia', …)`. Los personajes que no salen en una escena pueden quedarse donde sea: el lugar que no está en escena no se ve.
    - Usa `T('05')` para obtener los tiempos de la línea 05:
      - `t0`: empieza su plano.
      - `aud`: empieza la voz.
@@ -84,7 +91,7 @@ Si se escribe solo el episodio (`la-fila-40`), el comando explica el formato cor
      - `t1`: termina el plano.
 
    Nunca uses segundos fijos para algo que dependa del diálogo.
-6. **Sonidos** (`sonidos.mjs`): elige el `ambiente` del mundo (`'obra'`, `'casa'` o `'ninguno'`), pon pasos donde caminen, un `whoosh` cuando Claude vuele o la cámara se mueva mucho, un `blip` cuando Claude cambie de emoción y un remate (`trombonTriste`, `destello`, `boing`) en los chistes visuales. Corre `npm run sonido -- <mundo>/<ep>`.
+6. **Sonidos** (`sonidos.mjs`): elige el `ambiente` del mundo (`'obra'`, `'casa'`, `'noche'` o `'ninguno'`; con escenas no hace falta, sale de cada lugar), pon pasos donde caminen, un `whoosh` cuando Claude vuele o la cámara se mueva mucho, un `blip` cuando Claude cambie de emoción y un remate (`trombonTriste`, `destello`, `boing`) en los chistes visuales. Corre `npm run sonido -- <mundo>/<ep>`.
 7. **Pruebas:**
    - Imágenes: `npm run render -- <mundo>/<ep> --prueba=…`, con un segundo dentro de cada plano. Mira las imágenes y aplica la lista de revisión de abajo.
    - Vista previa: `npm run vista-previa -- <mundo>/<ep>` para revisar ritmo, actuación y pausas.
@@ -120,6 +127,8 @@ Ajustes generales, iguales para todos los mundos:
 - **Claude es el mismo en todos los mundos:** su voz va una sola vez en `config/voces.json` como `claude`, y todos los mundos la heredan. Si un mundo define `vozElevenLabs` para `claude`, `npm run voces` avisa que se ignora.
 - **No elijas voces por tu cuenta.** La voz de cada personaje la escoge el usuario: busca de 3 a 4 candidatas con `--buscar` según su `voz`, genera una muestra corta de cada una con una frase típica del personaje (`--muestra`) y espera a que el usuario elija. Luego guarda la elegida en `mundo.json`.
 - **Alexia:** su voz debe ser propia, sin imitar a ninguna asistente comercial real. No uses voces que se anuncien como imitación de asistentes existentes (`--buscar` ya las oculta).
+- **Voces de niños:** Voice Design **bloquea** las descripciones de menores (error 403 por sus reglas de seguridad). No intentes reescribir la descripción para esquivar ese filtro. Para niños, usa voces de la biblioteca (adultos haciendo voz infantil). Tampoco propongas voces que recuerden a personajes de caricatura famosos (por ejemplo, Winki, que suena como un ratón de caricatura muy conocido).
+- Voice Design necesita que la clave tenga el permiso **Voice Generation**.
 
 Voces actuales:
 
@@ -145,8 +154,9 @@ Voces actuales:
 ## Cómo agregar un mundo nuevo
 
 1. Crea `mundos/<id>/` con:
-   - `mundo.json`: copia la estructura de `mundos/obra/mundo.json` o `mundos/casa/mundo.json` (id, nombre, descripción, escenario con elementos y chistes visuales posibles, personajes con rol, personalidad, voz y `vozElevenLabs`, capacidades). El skill de ideas depende de esta ficha. Claude no lleva `vozElevenLabs`: usa la de `config/voces.json`.
-   - `set.js`: exporta `construirSet({ THREE, RoundedBoxGeometry, Sky, scene, renderer })`, que construye el escenario **y su luz** (cielo o techo, luces, sombras, niebla, `scene.environment`, `renderer.toneMappingExposure`) y devuelve `{ actualizarLuz(posCamara, puntoMirado), … }`. `player.html` no crea luces: llama a `actualizarLuz` en cada cuadro antes de renderizar (por ejemplo, para centrar la cámara de sombras en lo que se ve). Todo lo demás que devuelva (utilería, lugares) le llega a la coreografía como `set`. Referencias: `mundos/obra/set.js` (exterior con `Sky`) y `mundos/casa/set.js` (interior con `RoomEnvironment`, sin cielo).
+   - `mundo.json`: copia la estructura de `mundos/obra/mundo.json` o `mundos/casa/mundo.json` (id, nombre, descripción, escenario con elementos y chistes visuales posibles, `lugares` si tiene varios, personajes con rol, personalidad, voz y `vozElevenLabs`, capacidades). El skill de ideas depende de esta ficha. Claude no lleva `vozElevenLabs`: usa la de `config/voces.json`.
+   - `set.js`: exporta `construirSet({ THREE, RoundedBoxGeometry, Sky, scene, renderer })`, que construye el escenario **y su luz** (cielo o techo, luces, sombras, niebla, `scene.environment`, `renderer.toneMappingExposure`) y devuelve `{ actualizarLuz(posCamara, puntoMirado), … }`. `player.html` no crea luces: llama a `actualizarLuz` en cada cuadro antes de renderizar (por ejemplo, para centrar la cámara de sombras en lo que se ve). Todo lo demás que devuelva (utilería, lugares) le llega a la coreografía como `set`. Referencias: `mundos/obra/set.js` (exterior con `Sky`) y `mundos/casa/lugares/sala.js` (interior con `RoomEnvironment`, sin cielo).
+   - Si el mundo tiene **varios lugares**: cada uno en `lugares/<lugar>.js` y `set.js` solo los junta con `juntarLugares()` de `motor/lugares.js` (ver «Lugares y escenas»; referencia: `mundos/casa/set.js`).
    - `elenco.js`: exporta `ELENCO` (ver «Personajes»).
    - `ideas.md` con las secciones `## Pendientes`, `## Usadas` y `## Descartadas`.
    - `episodios/`.
@@ -175,6 +185,8 @@ export const ELENCO = {
 | `'bocina'` | `makeBocina(spec)` | Bocina inteligente con cara de luz (Alexia en `casa`) |
 
 Para un personaje nuevo, copia una entrada parecida y cambia los valores. Los colores numéricos (`0x…`) son del material 3D; los de texto (`'#…'`) se usan al dibujar la cara.
+
+**`copias`** (opcional, solo bocinas): `alexia: { tipo: 'bocina', copias: ['dormitorio'] }` construye otra bocina igual para cada lugar de la lista. Es **la misma Alexia** (misma llave, misma voz, mismos estados), con un cuerpo en cada cuarto. Cada copia solo se ve cuando su lugar está en escena. En la coreografía, `alexia.en('dormitorio')` da la copia de ese lugar (o la original si no hay copia): colócala con `.root.position.set(…)` y anima la del lugar en escena con `animBocina(alexia.en(lugar), 'alexia', t, dt, { estado })`.
 
 ### Humanos: parámetros de `makeHuman`
 
@@ -230,6 +242,20 @@ Opcionales (sin ellos, el personaje sale **idéntico** a como salía antes de qu
 
 Todo lo que se dibuja en la cara (pestañas, pecas, rubor, ojos redondos, cejas) se hace dentro del dibujado normal de la cara: sobrevive al parpadeo y a la boca.
 
+**Acostado** (opcional, en la coreografía): `P.acostado = set.dormitorio.camas.izquierda` (cualquier cama del set: `{ altura, alturaAlmohada, almohada: [x, z], yaw }`). El personaje queda boca arriba, con la cabeza en la almohada y el torso un poco levantado (`P.lean`, 0.35 por defecto; más alto = más sentado). Se ignoran `P.pos` y `P.yaw`. `P.look - cama.yaw` voltea la cabeza sobre la almohada (positivo = hacia su derecha). Los brazos, la cara y la boca funcionan igual, y las piernas quedan bajo la cobija. Para dormirlo, `P.cara = 'dormido'` (ver «Expresiones»). Brazos rectos a los lados, encima de la cobija: `[-0.42, ±0.1, 0]`. Al quitar `P.acostado` queda de pie al instante, así que el cambio va en un corte de escena. Sin `P.acostado`, `animHuman` hace exactamente lo de siempre.
+
+**Sentado** (opcional): `P.sentado = 0.665` (la altura del asiento en metros; el sofá de la sala mide eso). Los muslos van al frente y las piernas cuelgan; `P.pos` es donde queda la cadera y `P.yaw` hacia dónde mira. `P.lean` negativo lo recarga en el respaldo. Con asientos altos los pies no llegan al piso: tápalos con almohadas o utilería.
+
+**Expresiones** (opcional): `P.cara` se suma a lo que ponga la coreografía (`lid`, cejas, sonrisa):
+
+| `P.cara` | Cómo se ve |
+|---|---|
+| `'sueno'` | Párpados a media asta, cejas caídas y un bostezo de vez en cuando (boca muy abierta, ojos apretados, cabeza hacia atrás). Nunca bosteza cerca de sus líneas; habla igual con cara de sueño |
+| `'dormido'` | Ojos cerrados, boca relajada y una respiración lenta con la cabeza |
+| `'aturdido'` | Párpados pesados, cejas arriba, la mirada y la cabeza se le van de lado |
+
+**Gesto `taparseCara`** (opcional): `P.taparseCara = true` sube la mano del brazo `1` hasta cubrir la cara con la palma; la cabeza baja, los hombros caen y se encorva un poco. Se queda así mientras siga en `true` (con resortes, entra y sale suave). Funciona de pie y sentado.
+
 **Altura de la cabeza:** cada humano tiene `R.alturaCabeza` (metros sobre el piso del centro de su cabeza), que ya toma en cuenta `escala` y `cabeza`. Úsalo para cámaras y miradas: `R.root.position.clone().add(new THREE.Vector3(0, R.alturaCabeza, 0))`. (En `la-fila-40` se usa el valor fijo 1.72, que es el de un adulto.)
 
 Si un mundo necesita algo que `makeHuman` no tiene (delantal, gorra, bigote sin barba…), agrégalo como un parámetro opcional nuevo en `motor/personajes.js` que no cambie a los personajes existentes, y documéntalo en estas tablas.
@@ -252,24 +278,71 @@ Su **cara es solo luz**, en el frente del domo, sobre una zona de tela un poco m
 
 Tiene un **resplandor** tenue del color de su luz que sube al escuchar o hablar, y una luz muy suave que tiñe la mesa.
 
-En la coreografía, colócala sobre su mesa (`alexia.root.position.set(x, alturaMesa, z)`) y en cada cuadro llama a `animBocina(alexia, 'alexia', t, dt, { estado: kf(t, [[0, 'apagada'], [T('05').t0, 'escuchando'], …]) })`. **Mientras su voz suena, se pone sola en `hablando`.** Devuelve el estado que mostró.
+En la coreografía, colócala sobre su mesa (`alexia.root.position.set(x, alturaMesa, z)`; la del dormitorio, `alexia.en('dormitorio')`, sobre el buró) y en cada cuadro llama a `animBocina(alexia, 'alexia', t, dt, { estado: kf(t, [[0, 'apagada'], [T('05').t0, 'escuchando'], …]) })`. **Mientras su voz suena, se pone sola en `hablando`.** Devuelve el estado que mostró.
 
 ### Claude
 
 Robot con pantalla que flota entre 1.0 y 1.2 m del piso, con emociones en la pantalla: `happy`, `excited`, `deadpan`, `surprised`, `thinking`, `embarrassed`, `proud` y `neutral`. Cambia de emoción en cada momento clave de la escena. Se aplasta y estira al hablar, inclina el cuerpo al volar y su antena rebota. Su animación completa está en las coreografías de referencia (vuelo de llegada, saltitos, brazos, «no» con el cuerpo). En el mundo se declara solo como `claude: { tipo: 'claude' }`, y su voz está en `config/voces.json`.
 
+## Lugares y escenas
+
+Un mundo puede tener varios **lugares** (cuartos, exteriores…), cada uno en su archivo `mundos/<mundo>/lugares/<lugar>.js`, con su utilería, **su luz por hora** y su **ambiente sonoro**. Se construyen **separados en el espacio** (por ejemplo, la sala en el origen y el dormitorio en x = 60) para que la luz de uno no llegue al otro, y solo se ve el que está en escena.
+
+- **Cada lugar** exporta una función que recibe `{ THREE, RoundedBoxGeometry, scene, renderer, … }` y devuelve:
+  - `raiz`: un `THREE.Group` con todo el lugar, incluidas sus luces.
+  - `horas`: `{ dia() {…}, noche() {…} }`. Cada función pone lo que es de toda la escena (`scene.background`, `scene.environment`, `scene.environmentIntensity`, `renderer.toneMappingExposure`) y prende o apaga las luces del lugar. La primera hora es la de siempre.
+  - `actualizarLuz(posCamara, puntoMirado)` (opcional) y lo que la coreografía necesita: `puntos` (coordenadas del mundo, ya con el desplazamiento del lugar), utilería, camas…
+  - Para lugares nuevos, `crearAyudantes()` de `motor/lugares.js` da `M`, `add`, `rbox`, `canvasTex` y `rnd`.
+- **`set.js`** solo los junta: `juntarLugares({ sala, dormitorio }, 'sala')` de `motor/lugares.js` muestra el lugar en escena, oculta los demás, aplica la luz de la hora y le pasa `actualizarLuz` al lugar activo.
+- **`mundo.json` → `lugares`**: la ficha de cada lugar para el skill de ideas y para el sonido: `descripcion`, `elementos`, `horas` (en el mismo orden que en el archivo del lugar) y `ambiente` (un nombre de `AMBIENTES`, o uno por hora: `{ "noche": "noche", "dia": "casa" }`).
+- **`episodio.json` → `escenas`**: el reproductor cambia de lugar, de luz y de ambiente solo con esto.
+
+  ```json
+  "escenas": [
+    { "desde": "01", "lugar": "dormitorio", "hora": "noche" },
+    { "desde": "06", "lugar": "sala", "hora": "dia", "fundido": 1.2 }
+  ]
+  ```
+
+  - `desde`: id de la línea con la que empieza la escena (el cambio ocurre en su `t0`). La primera escena cubre desde el segundo 0, título incluido.
+  - `hora` (opcional): sin hora, la primera del lugar.
+  - `fundido` (opcional): segundos de fundido a negro. La mitad baja antes del corte y la otra mitad sube después; el ambiente baja y sube con la imagen. Sin fundido, corte directo. Dale a la línea anterior `pausaDespues` de al menos la mitad del fundido, y a la primera línea de la escena nueva, `pausaAntes` de al menos la otra mitad.
+  - `ambiente` (opcional): otro ambiente para esa escena.
+  - Sin `escenas`, todo pasa en el lugar inicial del mundo, como siempre (así siguen `presentacion` y todo `obra`).
+
 ## Utilería y lugares del mundo `casa`
 
-`mundos/casa/set.js` devuelve, además de `actualizarLuz`:
+`mundos/casa/set.js` junta dos lugares: **`sala`** (`lugares/sala.js`, en el origen, hora `dia`) y **`dormitorio`** (`lugares/dormitorio.js`, en x = 60, horas `noche` y `dia`). Lo de cada uno está en `set.sala` y `set.dormitorio`. Por compatibilidad, `set.puerta`, `set.cajas` y `set.lugares` siguen siendo los de la sala (`set.lugares` = `set.sala.puntos`).
 
-- **`lugares`**: `mesa` ([x, z] de la mesita de centro, donde vive Alexia), `alturaMesa` (0.45 m), `puerta` ([x, z] de la puerta de entrada), `sofa` y `tele`.
+### Sala (`set.sala`)
+
+- **`puntos`**: `mesa` ([x, z] de la mesita de centro, donde vive Alexia), `alturaMesa` (0.45 m), `puerta` ([x, z] de la puerta de entrada), `sofa` y `tele`.
 - **`puerta`**: `puerta.abrir(k)` con `k` de 0 (cerrada) a 1 (abierta hacia la sala), por ejemplo `set.puerta.abrir(ease((t - ABRE) / 0.55))`. `puerta.bisagra` es el grupo que gira, por si quieres animarla a mano.
 - **`cajas`**: 16 cajas de cartón genéricas (sin logotipos) de varios tamaños, **ocultas por defecto**:
   - `cajas.avalancha(t, tApertura)`: aparecen apiladas afuera, contra la puerta, y a partir de `tApertura + 0.25` se vienen rodando hacia la sala; quedan regadas frente a la puerta, doce en el piso y cuatro encima. Depende solo de `t`, así que se puede adelantar o regresar.
   - `cajas.colocar(i, x, y, z, giroY, giroX)`: pone la caja `i` visible en ese lugar (`y` = altura de su base), para llenar la sala o apilarlas a mano.
-  - `cajas.ocultar()` y `cajas.lista` (las mallas; `userData` tiene `w`, `h` y `d`).
+  - `cajas.avalancha(t, tApertura, lugares)`: con `lugares` (16 destinos `[x, z, encimaDe]` en el orden en que caen; `encimaDe` = índice del lugar de la caja de abajo, o `null`) caen donde tú digas, por ejemplo encima de alguien (`SEPULTADO` en `musica-para-dormir`).
+  - `cajas.colocarAbierta(i, x, y, z, giroY, giroX, giroZ)`: la misma caja, abierta (sin tapa y con las solapas hacia afuera). Volteada de lado: `giroZ` = ±π/2 y `y` = la mitad de su ancho.
+  - `cajas.ocultar()` (cerradas y abiertas), `cajas.lista` (las mallas; `userData` tiene `w`, `h` y `d`) y `cajas.abiertas`.
+  - Para que las cajas sigan apiladas afuera desde que se abre la puerta y caigan después, llama `cajas.avalancha(Math.max(t, AV - 0.3), AV)` (así lo hace `musica-para-dormir`). Antes de abrir la puerta, `cajas.ocultar()`: así no se ve ninguna caja en la sala.
+- **`almohadas`**: 40 almohadas de colores pastel (0.6 × 0.17 × 0.4 m), **ocultas por defecto**. Están en `set.sala.almohadas`:
+  - `almohadas.colocar(i, x, y, z, giroY, giroX, giroZ)`: pone la almohada `i` visible (`y` = altura de su base si va plana; para una almohada parada, `giroX` ≈ 1.3 y `y` ≈ 0.12).
+  - `almohadas.ocultar()` y `almohadas.lista`.
+  - Referencia para llenar la sala de cajas y almohadas, con gente «hundida» entre ellas: el remate de `mundos/casa/episodios/musica-para-dormir/coreografia.js` (`CAJAS_REM` y `ALM_REM`).
 
 Distribución de la sala (mirando desde la cámara, +z hacia la cámara): muro del fondo en z = −3.6 con la tele (izquierda), la planta, el sillón con la ventana encima (centro) y la puerta de entrada (derecha, x ≈ 2.3). La mesita está al frente (x 0.15, z 0.3), sobre un tapete de franjas. La familia se para entre el sillón y la mesita (z ≈ −1.6 a −0.9), con ~1 m entre cada uno para que en los planos medios nadie quede cortado en la orilla.
+
+### Dormitorio de los niños (`set.dormitorio`)
+
+Mismo estilo de set (muro de fondo en z = −3.0, muros laterales, techo y frente abierto), centrado en x = 60. Todas las coordenadas que devuelve ya son del mundo (con el 60 incluido).
+
+- **`camas`**: `izquierda` (la del niño: cabecera azul, cobija verde con estrellas) y `derecha` (la de la niña: cabecera lila, cobija rosa con corazones), con la cabecera contra el muro del fondo y los pies hacia la cámara. Cada una trae `{ altura, alturaAlmohada, almohada: [x, z], yaw, pies: [x, z] }`, lista para `P.acostado`. La cobija es una tela suave con orillas redondeadas que tapa de los pies al pecho. Con `cama.tapar(R)` (en la coreografía, una vez) toma la forma del cuerpo de ese personaje acostado, zapatos incluidos; `cama.tapar(null)` la deja tendida, sin nadie.
+- **`puntos`**: `buro` ([x, z] donde va la bocina de Alexia del cuarto) y `alturaBuro` (0.52 m), `lampara`, `ventana`, `puerta` (al pasillo, abierta, a la derecha), `centro` y `origen` ([60, 0]).
+- Entre las camas está el buró con una lamparita; arriba, la ventana (de noche, luna y estrellas). A la izquierda, el baúl de juguetes, una pelota, cubos con letras, un librero y un dibujo de crayón. Al centro, un tapete redondo de colores.
+- **Horas:**
+  - `noche`: lamparita prendida (luz cálida sobre las almohadas), luz de luna azulada, la luz del pasillo y la ventana oscura.
+  - `dia`: luz cálida de ventana, como la sala, con la lámpara y el pasillo apagados.
+- **Ambiente:** `noche` de noche y `casa` de día (en `mundo.json`).
 
 ## Cómo se anima (léelo antes de tocar la coreografía)
 
@@ -279,13 +352,13 @@ Distribución de la sala (mirando desde la cámara, +z hacia la cámara): muro d
   - `hombroX` negativo sube el brazo hacia el frente.
   - `hombroZ` abre el brazo hacia afuera: es positivo para el brazo `1` y negativo para el `-1`.
   - `codo` negativo dobla el antebrazo hacia el frente.
-  - Ejemplos: apuntar al frente `[-1.5, -0.25, 0.05]` (brazo `-1`); puños arriba `[-0.6, ±0.3, -1.9]`; mano al pecho `[-1.0, -0.3, -1.6]` (brazo `1`); mano a la cara (facepalm) `[-2.2, -0.35, -1.75]` (brazo `1`); saludar con la mano: brazo `1` en `[-2.7, 0.15 ↔ 0.6, -0.35]`, alternando `hombroZ` cada 0.22 s.
+  - Ejemplos: apuntar al frente `[-1.5, -0.25, 0.05]` (brazo `-1`); puños arriba `[-0.6, ±0.3, -1.9]`; mano al pecho `[-1.0, -0.3, -1.6]` (brazo `1`); para taparse la cara usa el gesto `P.taparseCara` (abajo); saludar con la mano: brazo `1` en `[-2.7, 0.15 ↔ 0.6, -0.35]`, alternando `hombroZ` cada 0.22 s.
 - **Mirada:** `P.look` es el ángulo hacia donde mira el personaje. Usa `yawTo2(miPos, posDelOtro)`. La cabeza voltea primero y el cuerpo la sigue (`P.yaw`). Quien escucha mira a quien habla.
 - **Caminar:** cambia `P.pos` con el tiempo (por ejemplo `lerp` con `ease`) y las piernas, el balanceo y los brazos salen solos. Los personajes con `escala` menor dan pasos proporcionalmente más cortos.
 - **Cara de los humanos:**
   - `browY`: cejas arriba (sorpresa) o abajo (enojo).
   - `browTilt`: positivo = preocupación, negativo = enojo.
-  - `lid`: 0 = abierto, 0.5 = sospecha o cansancio.
+  - `lid`: 0 = abierto, 0.5 = sospecha o cansancio, 1 = media asta, 2 = ojos cerrados. Para sueño, dormido o aturdido usa `P.cara`.
   - `smile`: de -1 a 1 (si no se pone, se usa `sonrisa` del elenco o 0.3).
   - La boca sale sola de la voz.
 - **`animHuman(R, quien, t, dt, frame, P)`:** `quien` es la llave del elenco (`'jefe'`, `'papa'`): con ella se busca su voz para mover la boca.
@@ -298,7 +371,9 @@ Todo se genera por código. En `sonidos.mjs` de cada episodio se elige:
 - **`ambiente`**:
   - `'obra'`: viento, maquinaria, golpes metálicos, pájaros y pitidos de reversa (opción `reversa: [segundos]`).
   - `'casa'`: refrigerador muy bajo, tic-tac de reloj lejano, autos ocasionales por la ventana y pajaritos muy bajos.
+  - `'noche'`: cuarto de noche, casi en silencio, con grillos lejos.
   - `'ninguno'`.
+  - **Con escenas**, el ambiente no se elige aquí: cada tramo lleva el de su lugar a esa hora (`mundo.json` → `lugares.<lugar>.ambiente`) o el `ambiente` de la escena. Si `sonidos.mjs` trae `ambiente`, avisa que se ignora.
 - **`efectos`**: lista de `{ tipo, t, gain }` (y `d` cuando aplica). Tipos:
 
 | Tipo | Sonido |
@@ -321,7 +396,7 @@ Todo se genera por código. En `sonidos.mjs` de cada episodio se elige:
 
 - **No dupliques código del motor dentro de un mundo.** Un mundo solo tiene su ficha, su escenario con su luz y su utilería, su elenco (datos), sus ideas y sus episodios. Si un mundo necesita algo nuevo del motor (otra animación, otro accesorio, otro efecto de sonido), se agrega en `motor/` o `herramientas/` de forma genérica para que lo puedan usar todos los mundos.
 - **Ninguna ruta fija a un mundo** en `player.html` ni en `herramientas/`: todo sale de `mundo/episodio`.
-- **Opciones nuevas, siempre opcionales:** cualquier cambio al motor debe dejar idénticos a los personajes y escenas que no lo usan. Antes de terminar, compara imágenes de prueba de `obra/la-fila-40` contra las de antes del cambio (el render es determinista: deben salir iguales byte a byte).
+- **Opciones nuevas, siempre opcionales:** cualquier cambio al motor debe dejar idénticos a los personajes y escenas que no lo usan. Antes de terminar, compara imágenes de prueba de `obra/la-fila-40` (y de `casa/presentacion` si tocas la casa) contra las de antes del cambio: el render es determinista y deben salir iguales byte a byte. En el audio, `ambiente.wav`, `efectos.wav` y `musica.wav` también salen iguales byte a byte. `mezcla.wav` puede variar en los últimos milisegundos de una corrida a otra (ffmpeg, al cerrar la mezcla); eso no cuenta como cambio.
 - **La clave de ElevenLabs solo vive en `.env`.** Nunca la subas a git, ni la escribas en otro archivo, ni la muestres completa.
 - **No gastes créditos de más:** usa `npm run voces` sin `--forzar` (solo genera lo que falta) y regenera líneas sueltas con `--linea`. No generes muestras que nadie pidió.
 - **No regeneres voces que ya existen sin que el usuario lo pida**, en particular las de `obra/la-fila-40`.
@@ -332,9 +407,10 @@ Todo se genera por código. En `sonidos.mjs` de cada episodio se elige:
   - Humano adulto que habla: de la cintura para arriba, cámara a unos 3.3–3.6 m, un poco abajo de su cabeza.
   - **Niños:** cámara **a la altura de su cabeza** (`R.alturaCabeza`), a unos 2.6–3.0 m. Nunca desde la altura de un adulto mirando hacia abajo.
   - Claude: completo, con la cámara a la altura de su pantalla, a unos 2.8–3.0 m.
-  - **Alexia:** close-up **desde la altura de la mesita** (cámara ~0.25 m arriba de la mesa, a ~1.2–1.4 m), con la bocina en la mitad de arriba del cuadro para que los subtítulos no la tapen.
+  - **Alexia:** close-up **desde la altura de la mesita** (cámara ~0.25 m arriba de la mesa, a ~1.2–1.4 m), con la bocina en la mitad de arriba del cuadro para que los subtítulos no la tapen. En el dormitorio, igual, pero desde la altura del buró.
+  - **Niños acostados:** de tres cuartos y un poco desde arriba, desde el pasillo entre las camas: cámara en `cabeza + (±0.75, 1.15, 2.2)`, mirando un poco abajo de la cabeza hacia el pecho (`fov` 40). Se ve la cabeza derecha sobre la almohada y el cuerpo bajo la cobija. Sin girarles la cabeza (`P.look = 0`), o se ve ladeada. Si Claude flota en el cuarto, que no quede entre esta cámara y el niño.
   - Grupo en exteriores (obra): cámara a unos 14–16 m en z, porque el video es vertical y es angosto.
-  - Grupo en interiores (casa): cámara dentro del cuarto, a 7–9 m de la familia, con `fov` 50–52.
+  - Grupo en interiores (casa): cámara dentro del cuarto, a 7–9 m de la familia, con `fov` 50–52. En el dormitorio, para ver las dos camas completas, a ~7 m de las cabeceras (z ≈ 4.5–5.5) y ~1.6 m de alto.
   - Nada de cámaras pegadas a la cara.
 - **Ninguna cabeza ni casco cortado** arriba del cuadro, ni medias caras en las orillas, salvo en un close-up intencional. En grupos apretados, separa a los personajes o cambia el ángulo.
 - **Un plano por línea** como base. Corta a otro plano en los chistes visuales (por ejemplo, una toma aérea o un detalle).

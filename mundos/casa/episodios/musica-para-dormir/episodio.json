@@ -1,0 +1,26 @@
+{
+  "titulo": "Música para dormir",
+  "inicio": 2.4,
+  "colaFinal": 3.2,
+  "notas": "Escena 1: el cuarto de los niños de noche (los niños acostados; Alexia es la bocina del buró). Escena 2: la sala a la mañana siguiente; los papás no saben nada hasta que se abre la puerta. Sin moraleja: cierra con las cuarenta tarjetas y el timbre.",
+  "escenas": [
+    { "desde": "01", "lugar": "dormitorio", "hora": "noche" },
+    { "desde": "06", "lugar": "sala", "hora": "dia", "fundido": 1.2 }
+  ],
+  "lineas": [
+    { "id": "01", "quien": "nino", "archivo": "01_nino.mp3", "texto": "Alexia, pon música para dormir.", "textoVoz": "[sleepy] Alexia, pon música para dormir." },
+    { "id": "02", "quien": "nina", "archivo": "02_nina.mp3", "texto": "¡Para dormir!", "textoVoz": "[sleepy] ¡Para dormir!" },
+    { "id": "03", "quien": "alexia", "archivo": "03_alexia.mp3", "texto": "¡Entendido! Cuarenta almohadas.", "textoVoz": "[cheerful] ¡Entendido! Cuarenta almohadas.", "pausaAntes": 0.6 },
+    { "id": "04", "quien": "claude", "archivo": "04_claude.mp3", "texto": "Alexia… creo que dijeron «música»…", "textoVoz": "[whispers] Alexia… creo que dijeron «música»…", "pausaAntes": 1.0 },
+    { "id": "05", "quien": "alexia", "archivo": "05_alexia.mp3", "texto": "¡Pedido confirmado! Llega mañana temprano.", "textoVoz": "[excited] ¡Pedido confirmado! Llega mañana temprano.", "pausaDespues": 2.4 },
+    { "id": "06", "quien": "papa", "archivo": "06_papa.mp3", "texto": "¿Alguien pidió algo?", "textoVoz": "[curious] ¿Alguien pidió algo?", "pausaAntes": 1.6, "pausaDespues": 1.2 },
+    { "id": "07", "quien": "claude", "archivo": "07_claude.mp3", "texto": "¡Esperen, no abran…!", "textoVoz": "[panicked] ¡Esperen, no abran…!", "pausaAntes": 0.3, "pausaDespues": 3.0 },
+    { "id": "08", "quien": "mama", "archivo": "08_mama.mp3", "texto": "¿Quién pidió esto?", "textoVoz": "[annoyed] ¿Quién pidió esto?", "pausaAntes": 0.2 },
+    { "id": "09", "quien": "nino", "archivo": "09_nino.mp3", "texto": "Nosotros pedimos música.", "textoVoz": "[confident] Nosotros pedimos música.", "pausaAntes": 0.8 },
+    { "id": "10", "quien": "nina", "archivo": "10_nina.mp3", "texto": "¡Para dormir!", "textoVoz": "[innocent] ¡Para dormir!" },
+    { "id": "11", "quien": "alexia", "archivo": "11_alexia.mp3", "texto": "¿Quieres repetir tu pedido?", "textoVoz": "[cheerful] ¿Quieres repetir tu pedido?" },
+    { "id": "12", "quien": "papa", "archivo": "12_papa.mp3", "texto": "¡No!", "textoVoz": "[shouting] ¡No!" },
+    { "id": "13", "quien": "claude", "archivo": "13_claude.mp3", "texto": "Sugerencia: desactiven las compras por voz… y escondan la tarjeta.", "textoVoz": "[calm] Sugerencia: desactiven las compras por voz… [deadpan] y escondan la tarjeta." },
+    { "id": "14", "quien": "alexia", "archivo": "14_alexia.mp3", "texto": "Entendido. ¡Cuarenta tarjetas!", "textoVoz": "[excited] Entendido. ¡Cuarenta tarjetas!", "pausaDespues": 2.6 }
+  ]
+}

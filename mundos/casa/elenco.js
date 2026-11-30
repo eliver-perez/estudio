@@ -1,5 +1,6 @@
 // Elenco del mundo «casa». Las llaves (papa, mama, nino, nina, alexia, claude) son las mismas que el campo `quien` de episodio.json.
 // tipo 'humano' se construye con makeHuman(spec) (parámetros en CLAUDE.md), tipo 'bocina' con makeBocina(spec) y tipo 'claude' con makeClaude().
+// copias: la misma bocina en otros lugares (misma voz y llave); la coreografía usa cast.alexia.en(lugar).
 // Los niños usan escala (tamaño total) y cabeza (cabeza más grande en proporción); su altura de cabeza sale en R.alturaCabeza.
 export const ELENCO = {
   papa: { tipo: 'humano', casco: false, peinado: 'corto', lentes: 'cuadrados', lentesC: 0x1a1a20,
@@ -15,6 +16,6 @@ export const ELENCO = {
     ojos: 1.4, ojosRedondos: true, cejaAlta: 5, cejaCurva: true, bocaAncha: 1.3, rubor: 0.5, sonrisa: 0.8,
     skin: 0xdcab84, skinHex: '#dcab84', nose: 0xcd9874, shirt: '#b89be6', pants: 0xf59ac0, shoe: 0xec5b97, belt: 0xf59ac0, hair: 0x4a2a18,
     legX: 0.11, legW: 0.18, torsoW: 0.52, torsoD: 0.32, browHex: '#4a2a18', browThick: 8, parpadeo: 0.2 },
-  alexia: { tipo: 'bocina' },
+  alexia: { tipo: 'bocina', copias: ['dormitorio'] },   // la misma Alexia tiene otra bocina igual en el buró del dormitorio
   claude: { tipo: 'claude' },
 };

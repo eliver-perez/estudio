@@ -7,6 +7,8 @@
 //   npm run voces -- --buscar "mexican male"         busca en tus voces y en la biblioteca pública
 //                    (filtros opcionales: --genero=male|female --edad=young|middle_aged|old --acento=mexican --idioma=es|todos --cuantas=10)
 //   npm run voces -- --muestra <id> "Texto de prueba" [--nombre=archivo]   mp3 corto en build/muestras/
+//   npm run voces -- --disenar "descripción" "texto de 100 a 1000 caracteres" [--nombre=nino]   Voice Design: 3 variantes en build/muestras/
+//   npm run voces -- --guardar-diseno <id generado> "Nombre de la voz"   guarda en la cuenta la variante elegida
 // La clave se lee de .env (ELEVENLABS_API_KEY). Ajustes generales en config/voces.json;
 // la voz de cada personaje en mundos/<m>/mundo.json (vozElevenLabs) y la de Claude en config/voces.json (claude).
 import fs from 'node:fs';
@@ -34,7 +36,7 @@ function clave() {
 let KEY;
 class ErrorAPI extends Error {}
 
-async function api(metodo, ruta, { cuerpo, binario = false } = {}) {
+async function api(metodo, ruta, { cuerpo, binario = false, conCosto = false } = {}) {
   KEY ??= clave();
   const pedir = () => fetch(API + ruta, {
     method: metodo,
@@ -50,7 +52,8 @@ async function api(metodo, ruta, { cuerpo, binario = false } = {}) {
     if ((r.status >= 500 || r.status === 429) && intento < 2) { console.log(`  ElevenLabs respondió ${r.status}; reintento una vez…`); await new Promise(s => setTimeout(s, r.status === 429 ? 8000 : 2000)); continue; }
     break;
   }
-  if (r.ok) return binario ? { audio: Buffer.from(await r.arrayBuffer()), costo: r.headers.get('character-cost') } : r.json();
+  if (r.ok) return binario ? { audio: Buffer.from(await r.arrayBuffer()), costo: r.headers.get('character-cost') }
+    : conCosto ? { datos: await r.json(), costo: r.headers.get('character-cost') } : r.json();
   const det = await r.json().then(j => j.detail ?? j).catch(() => null);
   const codigo = det?.code || det?.status || '';
   const msg = det?.message || (typeof det === 'string' ? det : JSON.stringify(det));
@@ -156,6 +159,7 @@ function escuchar(e) {
 }
 
 // ---------- Búsqueda y muestras ----------
+const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9_]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 const IMITACION = /\b(alexa|siri|cortana|bixby|google assistant|asistente de google)\b/i;
 
 async function buscar(q) {
@@ -218,7 +222,6 @@ async function muestra(id, texto) {
   if (texto.length > c0.restantes) fallar('No te alcanzan los créditos para esta muestra.');
   const voz = await asegurarEnCuenta(id);
   const { audio, costo } = await sintetizar(cfg, { id: voz.id, ajustes: opcion('estabilidad') ? { stability: +opcion('estabilidad') } : {} }, texto);
-  const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9_]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
   fs.mkdirSync(MUESTRAS, { recursive: true });
   const archivo = path.join(MUESTRAS, `${typeof opcion('nombre') === 'string' ? slug(opcion('nombre')) : slug(voz.nombre.split(' - ')[0]) + '_' + voz.id.slice(0, 6)}.mp3`);
   fs.writeFileSync(archivo, audio);
@@ -228,6 +231,45 @@ async function muestra(id, texto) {
   console.log(`Créditos gastados: ${num(gastados)} · restantes: ${num(Math.min(c1.restantes, c0.restantes - gastados))} de ${num(c1.limite)}`);
 }
 
+// ---------- Voice Design: voces propias a partir de una descripción ----------
+// Genera 3 variantes (no ocupan espacio en la cuenta hasta que se guarda una) y registra sus ids en build/muestras/disenos.json.
+const DISENOS = path.join(MUESTRAS, 'disenos.json');
+async function disenar(descripcion, texto) {
+  if (!descripcion || !texto) fallar('Uso:  npm run voces -- --disenar "descripción de la voz" "texto de 100 a 1000 caracteres" [--nombre=nino]');
+  if (descripcion.length < 20 || descripcion.length > 1000) fallar(`La descripción debe tener entre 20 y 1000 caracteres (tiene ${descripcion.length}).`);
+  if (texto.length < 100 || texto.length > 1000) fallar(`El texto de las variantes debe tener entre 100 y 1000 caracteres (tiene ${texto.length}). Empieza con la frase típica del personaje y agrega una o dos más.`);
+  const c0 = await cuenta();
+  const modelo = typeof opcion('modelo-diseno') === 'string' ? opcion('modelo-diseno') : 'eleven_ttv_v3';
+  const cuerpo = { voice_description: descripcion, text: texto, model_id: modelo,
+    ...(opcion('semilla') ? { seed: +opcion('semilla') } : {}), ...(opcion('guia') ? { guidance_scale: +opcion('guia') } : {}) };
+  console.log(`Diseñando voces con ${modelo}…`);
+  const { datos, costo } = await api('POST', '/v1/text-to-voice/design?output_format=mp3_44100_128', { cuerpo, conCosto: true });
+  fs.mkdirSync(MUESTRAS, { recursive: true });
+  const base = typeof opcion('nombre') === 'string' ? slug(opcion('nombre')) : 'diseno';
+  const registro = fs.existsSync(DISENOS) ? leerJSON(DISENOS) : {};
+  const lote = datos.previews.map(p => p.generated_voice_id);
+  datos.previews.forEach((p, i) => {
+    const archivo = path.join(MUESTRAS, `${base}_variante_${i + 1}.mp3`);
+    fs.writeFileSync(archivo, Buffer.from(p.audio_base_64, 'base64'));
+    registro[p.generated_voice_id] = { descripcion, texto, modelo, archivo: rel(archivo), lote, fecha: new Date().toISOString() };
+    console.log(`  Variante ${i + 1}: ${rel(archivo)}  (${p.duration_secs?.toFixed(1) ?? '?'} s)\n    id generado: ${p.generated_voice_id}`);
+  });
+  fs.writeFileSync(DISENOS, JSON.stringify(registro, null, 1));
+  const c1 = await cuenta();
+  const gastados = costo != null ? +costo : c1.usados - c0.usados;
+  console.log(`Créditos gastados: ${costo != null ? num(gastados) : `${num(gastados)} (según el contador de la cuenta, que se actualiza con retraso)`} · restantes: ${num(Math.min(c1.restantes, c0.restantes - gastados))} de ${num(c1.limite)}`);
+  console.log(`\nGuarda la elegida:  npm run voces -- --guardar-diseno <id generado> "Nombre de la voz"`);
+}
+
+async function guardarDiseno(idGenerado, nombre) {
+  if (!idGenerado || !nombre) fallar('Uso:  npm run voces -- --guardar-diseno <id generado> "Nombre de la voz"');
+  const reg = (fs.existsSync(DISENOS) ? leerJSON(DISENOS) : {})[idGenerado];
+  if (!reg) fallar(`No encuentro la variante ${idGenerado} en ${rel(DISENOS)}. Genera variantes con --disenar.`);
+  const r = await api('POST', '/v1/text-to-voice', { cuerpo: { voice_name: nombre, voice_description: reg.descripcion, generated_voice_id: idGenerado,
+    played_not_selected_voice_ids: reg.lote.filter(x => x !== idGenerado) } });
+  console.log(`Guardé «${nombre}» en tu cuenta de ElevenLabs (voz diseñada).\n  id: ${r.voice_id}\nAsígnala en mundo.json:  "vozElevenLabs": { "nombre": "${nombre}", "id": "${r.voice_id}" }`);
+}
+
 // ---------- Entrada ----------
 const argv = process.argv.slice(2);
 try {
@@ -235,6 +277,12 @@ try {
     const q = argv[argv.indexOf('--buscar') + 1];
     if (!q || q.startsWith('--')) fallar('Uso:  npm run voces -- --buscar "mexican male"');
     await buscar(q);
+  } else if (argv.includes('--disenar')) {
+    const i = argv.indexOf('--disenar');
+    await disenar(argv[i + 1], argv[i + 2]);
+  } else if (argv.includes('--guardar-diseno')) {
+    const i = argv.indexOf('--guardar-diseno');
+    await guardarDiseno(argv[i + 1], argv[i + 2]);
   } else if (argv.includes('--muestra')) {
     const i = argv.indexOf('--muestra');
     await muestra(argv[i + 1], argv[i + 2]);

@@ -215,12 +215,16 @@ function drawHumanFace(R, st) {
     R.beard.t.needsUpdate = true;
   }
 }
-// cartoon mouth: line -> rounded rect opening; shapes 0 closed,1 small,2 mid,3 wide,4 'o'; smile bends the line
+// cartoon mouth: line -> rounded rect opening; shapes 0 closed,1 small,2 mid,3 wide,4 'o',5 bostezo; smile bends the line
 function drawMouth(g, cx, cy, st, inner, bg) {
   const shp = st.mouth, a = st.ancho ?? 1;  // ancho: boca más amplia (1 = normal)
   if (shp === 0) {
     g.strokeStyle = inner; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath();
     g.moveTo(cx - 30 * a, cy - st.smile * 8); g.quadraticCurveTo(cx, cy + st.smile * 12 * a, cx + 30 * a, cy - st.smile * 8); g.stroke(); return;
+  }
+  if (shp === 5) {  // bostezo: boca muy abierta y alta, con la lengua abajo
+    g.fillStyle = inner; g.beginPath(); g.ellipse(cx, cy + 4, 21 * a, 29, 0, 0, 7); g.fill();
+    g.fillStyle = '#c8574d'; g.beginPath(); g.ellipse(cx, cy + 22, 13 * a, 8, 0, 0, 7); g.fill(); return;
   }
   const W_ = [0, 46, 58, 64, 30][shp] * a, H_ = [0, 12, 24, 36, 30][shp];
   g.fillStyle = inner; rr(g, cx - W_ / 2, cy - H_ / 2, W_, H_, Math.min(10, H_ / 2));

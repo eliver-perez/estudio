@@ -36,7 +36,7 @@ Las voces de los personajes se generan con ElevenLabs desde la terminal (`npm ru
 
 1. Entra a https://elevenlabs.io con tu cuenta. **Necesitas un plan de pago (Starter o mayor):** en el plan Free, ElevenLabs no deja usar por API las voces de su biblioteca pública, que son las que usan los personajes.
 2. Abajo a la izquierda, abre **Settings → API Keys** y presiona **Create API Key**.
-3. Ponle un nombre (por ejemplo `estudio-reels`). En los permisos, deja activados al menos **Text to Speech**, **Voices** (lectura y escritura), **Models** y **User** (lectura). Crea la clave y **cópiala**: solo se muestra una vez.
+3. Ponle un nombre (por ejemplo `estudio-reels`). En los permisos, deja activados al menos **Text to Speech**, **Voices** (lectura y escritura), **Voice Generation** (para diseñar voces propias con Voice Design), **Models** y **User** (lectura). Crea la clave y **cópiala**: solo se muestra una vez.
 4. Crea el archivo `.env` en la carpeta del proyecto a partir de la plantilla y ábrelo:
    ```bash
    cd ~/Documents/estudio-reels

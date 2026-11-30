@@ -26,8 +26,54 @@ const blinkAt = (t, off) => { const p = (t + off) % 3.3; return p < 0.14 ? Math.
 const kf = (t, keys) => { // piecewise-constant keyframes -> target (springs smooth it)
   let v = keys[0][1]; for (const [k, val] of keys) if (t >= k) v = val; return v; };
 
+// Acostado (opcional): P.acostado = una cama del set ({ altura, alturaAlmohada, almohada: [x, z], yaw }). El personaje queda
+// boca arriba con la cabeza en la almohada y el torso un poco levantado (P.lean, 0.35 por defecto); se ignoran P.pos y P.yaw.
+// P.look - cama.yaw voltea la cabeza sobre la almohada (positivo = hacia su derecha, +x con yaw 0). Brazos, cara y boca
+// funcionan igual. Al quitar P.acostado vuelve a estar de pie al instante (pensado para cortes de escena).
+function posAcostado(R, cama, lean) {
+  const esc = R.escala ?? 1, cab = R.o.cabeza ?? 1, cadera = 0.74 * esc, cuello = R.alturaCabeza - cadera;
+  const largo = cadera + cuello * Math.cos(lean), yaw = cama.yaw ?? 0;   // de los pies al centro de la cabeza, en el piso
+  const x = cama.almohada[0] + Math.sin(yaw) * largo, z = cama.almohada[1] + Math.cos(yaw) * largo;
+  const y = Math.max(cama.altura + (cama.alturaAlmohada ?? 0.1) + 0.3 * cab * esc - cuello * Math.sin(lean),   // la nuca sobre la almohada
+    cama.altura + (R.o.torsoD ?? 0.36) / 2 * esc);                                                          // la espalda sobre el colchón
+  return [x, y, z];
+}
+// Expresiones (opcional): P.cara = 'sueno' | 'dormido' | 'aturdido'. Se suman a lo que ponga la coreografía (lid, cejas, sonrisa).
+//   sueno: párpados a media asta, cejas caídas y un bostezo de vez en cuando (nunca cerca de sus líneas); habla igual.
+//   dormido: ojos cerrados, boca relajada y una respiración lenta con la cabeza.
+//   aturdido: párpados pesados, cejas arriba, la mirada y la cabeza se le van de lado.
+function bostezo(R, who, t) {
+  const CADA = 6.5, DURA = 1.8, desfase = ((R.o.parpadeo ?? 1) * 1.7) % CADA;
+  const n = Math.floor((t - desfase) / CADA), t0 = desfase + n * CADA, u = (t - t0) / DURA;
+  if (n < 0 || u < 0 || u > 1) return 0;
+  if (LINES.some(l => l.who === who && l.aud < t0 + DURA + 0.3 && l.end > t0 - 0.3)) return 0;
+  return Math.pow(Math.sin(u * Math.PI), 1.5);
+}
+function expresion(nombre, R, who, t) {
+  if (nombre === 'dormido') return { lid: 2, browY: -0.02, browTilt: 0.06, smile: 0.12, mouth: speaking(who, t) ? null : 0, blink: 0, nod: Math.sin(t * 1.5) * 0.015, tilt: 0, lookX: 0 };
+  if (nombre === 'aturdido') return { lid: 0.7, browY: 0.07, browTilt: 0.22, smile: -0.15, mouth: null, blink: 1, nod: 0.05 + Math.sin(t * 1.7) * 0.04, tilt: Math.sin(t * 2.3) * 0.1, lookX: Math.sin(t * 3.1) * 0.6 };
+  if (nombre === 'sueno') {
+    const b = bostezo(R, who, t);
+    return { lid: 1.0 + b * 0.8, browY: -0.03 + b * 0.06, browTilt: 0.2, smile: 0.08, mouth: b > 0.35 ? 5 : b > 0.12 ? 4 : null, blink: 1 - b, nod: -b * 0.14, tilt: b * 0.05, lookX: 0 };
+  }
+  throw new Error(`Expresión desconocida «${nombre}» (usa sueno, dormido o aturdido)`);
+}
+// Gesto taparseCara (opcional): P.taparseCara = true sube la mano derecha hasta cubrir la cara con la palma; la cabeza baja un poco,
+// los hombros caen y se queda así mientras siga en true. Con false (o al quitarlo) vuelve a lo que digan P.arms, con resortes.
+const TAPA = { 1: [-2.2, -0.72, 0.08], [-1]: [0.06, -0.04, -0.12] };   // brazo recto, al frente, arriba y hacia adentro: la palma queda sobre la cara
+// Sentado (opcional): P.sentado = altura del asiento en metros. Muslos al frente y piernas colgando; P.pos es donde queda la cadera.
 function animHuman(R, who, t, dt, frame, P) {
   const r = R;
+  const cara = P.cara ? expresion(P.cara, R, who, t) : null;
+  if (P.taparseCara != null) R.tapaUsada = true;
+  const tapa = R.tapaUsada ? sp(who + 'tapa', 1.6, 0.75).step(P.taparseCara ? 1 : 0, dt) : 0;
+  const cama = P.acostado;
+  let alto = 0;
+  if (cama) {
+    const [x, y, z] = posAcostado(R, cama, P.lean ?? 0.35);
+    P.pos = [x, z]; P.prev = P.pos; alto = y; P.yaw = cama.yaw ?? 0;
+    const s = sp(who + 'yaw', P.yawF ?? 1.1, 0.62, P.yaw0); s.x = P.yaw; s.v = 0;
+  } else if (R.acostadoAntes) P.prev = P.pos;   // se acaba de levantar: que no parezca que dio un paso enorme
   // root position + walking
   const pos = P.pos, prev = P.prev ?? pos; const dist = Math.hypot(pos[0] - prev[0], pos[1] - prev[1]);
   const esc = R.escala ?? 1;  // los personajes chicos dan pasos más cortos
@@ -37,6 +83,9 @@ function animHuman(R, who, t, dt, frame, P) {
   r.root.position.set(pos[0], 0, pos[1]);
   const yaw = sp(who + 'yaw', P.yawF ?? 1.1, 0.62, P.yaw0).step(P.yaw, dt);
   r.root.rotation.y = yaw;
+  if (cama) { r.root.rotation.order = 'YXZ'; r.root.rotation.x = -Math.PI / 2; r.root.position.y = alto; R.acostadoAntes = true; }
+  else if (R.acostadoAntes) { r.root.rotation.order = 'XYZ'; r.root.rotation.x = 0; R.acostadoAntes = false; }
+  if (P.sentado != null && !cama) r.root.position.y = P.sentado + ((r.o.legW + 0.02) / 2 - 0.72) * esc;   // la parte de abajo de los muslos sobre el asiento
   const ph = P.phase;
   // legs
   for (const s of [-1, 1]) {
@@ -45,18 +94,26 @@ function animHuman(R, who, t, dt, frame, P) {
     r.legs[s].kj.rotation.x = Math.max(0, Math.cos(ph + (s > 0 ? Math.PI : 0) + 0.4)) * 0.85 * amp;
   }
   r.hips.position.y = 0.72 + (Math.abs(Math.cos(ph)) * 0.035 - 0.025) * amp + Math.sin(t * 2.2) * 0.004;
+  if (cama) for (const s of [-1, 1]) r.legs[s].hj.rotation.x += 0.25;   // acostado: las piernas descansan en el colchón (los pies no levantan la cobija)
+  else if (P.sentado != null) for (const s of [-1, 1]) { r.legs[s].hj.rotation.x = -Math.PI / 2; r.legs[s].kj.rotation.x = Math.PI / 2; }
   // torso: lean into walk, twist, follow-through of turns
   const yawVel = SP[who + 'yaw'].v;
-  r.spine.rotation.set(0.06 * amp + (P.lean ?? 0), Math.sin(ph) * 0.08 * amp, -yawVel * 0.04);
+  let lean = 0.06 * amp + (P.lean ?? (cama ? 0.35 : 0));
+  if (tapa) lean += tapa * 0.14;   // se encorva un poco
+  r.spine.rotation.set(lean, Math.sin(ph) * 0.08 * amp, -yawVel * 0.04);
   // head look (leads the body)
   const headYaw = sp(who + 'hy', 2.2, 0.55).step(clamp(P.look - yaw, -0.9, 0.9), dt);
   const env = envAt(who, t);
-  const nod = sp(who + 'nod', 4, 0.35).step(env * 0.12 + (P.nod ?? 0), dt);
-  r.neck.rotation.set(nod - Math.sin(ph * 2) * 0.03 * amp, headYaw, sp(who + 'tilt', 1.5, 0.5).step(P.tilt ?? 0, dt));
+  let nodT = env * 0.12 + (P.nod ?? 0), tiltT = P.tilt ?? 0;
+  if (cara) { nodT += cara.nod; tiltT += cara.tilt; }
+  if (tapa) nodT += tapa * 0.26;   // agacha la cabeza contra la mano
+  const nod = sp(who + 'nod', 4, 0.35).step(nodT, dt);
+  r.neck.rotation.set(nod - Math.sin(ph * 2) * 0.03 * amp, headYaw, sp(who + 'tilt', 1.5, 0.5).step(tiltT, dt));
   r.hat.rotation.x = -sp(who + 'hat', 5, 0.25).step(nod, dt) * 0.15 + (nod * 0.15);
   // arms: walk swing + gesture targets (springs give overshoot & settle)
   for (const s of [-1, 1]) {
-    const G = (P.arms && P.arms[s]) || [0, 0, 0];
+    const G = P.taparseCara ? TAPA[s] : (P.arms && P.arms[s]) || [0, 0, 0];
+    if (R.tapaUsada) r.arms[s].sh.position.y = 0.56 - tapa * 0.045;   // los hombros caen
     const swing = Math.sin(ph + (s > 0 ? 0 : Math.PI)) * 0.45 * amp;
     const shx = sp(who + 'shx' + s, 1.9, 0.5).step(G[0], dt), shz = sp(who + 'shz' + s, 1.9, 0.5).step(G[1], dt), elx = sp(who + 'el' + s, 2.4, 0.45).step(G[2], dt);
     r.arms[s].sh.rotation.set(swing + shx, 0, s * (0.08 + 0.02 * Math.sin(t * 2.2)) + shz);
@@ -65,9 +122,15 @@ function animHuman(R, who, t, dt, frame, P) {
   }
   // face
   const lookX = clamp((P.look - yaw - headYaw) * 1.6, -1, 1);
-  drawHumanFace(r, { blink: blinkAt(t, r.o.parpadeo ?? (who === 'jefe' ? 0.4 : 1.9)), lid: P.lid ?? 0, lookX, lookY: 0,
+  if (!cara) drawHumanFace(r, { blink: blinkAt(t, r.o.parpadeo ?? (who === 'jefe' ? 0.4 : 1.9)), lid: P.lid ?? 0, lookX, lookY: 0,
     browY: sp(who + 'by', 3, 0.5).step((P.browY ?? 0) + env * 0.04, dt), browTilt: sp(who + 'bt', 3, 0.5).step(P.browTilt ?? 0, dt),
     mouth: mouthShape(who, t, frame), smile: P.smile ?? r.o.sonrisa ?? 0.3 });
+  else {
+    const boca = mouthShape(who, t, frame);
+    drawHumanFace(r, { blink: blinkAt(t, r.o.parpadeo ?? 1.9) * cara.blink, lid: Math.max(P.lid ?? 0, cara.lid), lookX: clamp(lookX + cara.lookX, -1, 1), lookY: 0,
+      browY: sp(who + 'by', 3, 0.5).step((P.browY ?? 0) + cara.browY + env * 0.04, dt), browTilt: sp(who + 'bt', 3, 0.5).step((P.browTilt ?? 0) + cara.browTilt, dt),
+      mouth: cara.mouth ?? boca, smile: cara.smile });
+  }
   P.prev = pos;
 }
 

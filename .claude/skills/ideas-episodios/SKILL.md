@@ -16,7 +16,9 @@ Este skill va de la idea al guion aprobado y deja listo el `episodio.json` (con 
 
 Antes de proponer nada, lee:
 
-- `mundos/<mundo>/mundo.json`: escenario, chistes visuales posibles, personajes con su personalidad y voz, y capacidades del motor.
+- `mundos/<mundo>/mundo.json`: escenario, chistes visuales posibles, **lugares**, personajes con su personalidad y voz, y capacidades del motor.
+  - `lugares` (si el mundo los tiene; por ejemplo, en `casa`: `sala` y `dormitorio`): cada lugar trae `descripcion`, `elementos` (lo que hay ahí), `horas` (las luces que tiene: `dia`, `noche`…; la primera es la de siempre) y `ambiente` (su sonido). Un episodio puede pasar en un lugar o cambiar de lugar a media historia (por ejemplo, de noche en el dormitorio y a la mañana siguiente en la sala).
+  - Si el mundo no tiene `lugares`, todo pasa en su único escenario.
 - `mundos/<mundo>/ideas.md`: las **Pendientes** se pueden retomar o mejorar; las **Usadas** y **Descartadas** no se repiten (ni el mismo chiste con otra ropa).
 - Los títulos de los episodios existentes: el campo `titulo` de `mundos/<mundo>/episodios/*/episodio.json`.
 
@@ -28,7 +30,8 @@ Mezcla ideas nuevas con pendientes de `ideas.md` (dilo cuando una venga de ahí)
 - **Premisa** en una o dos líneas.
 - **Remate visual**: qué se ve al final que cierra el chiste.
 - **Personajes** que participan (con las llaves de `mundo.json`: `jefe`, `emp`, `claude`…).
-- **Dificultad de animación**: baja, media o alta. Alta = requiere utilería o movimientos que el motor todavía no hace (compáralo con `capacidades` de `mundo.json`); di qué faltaría.
+- **Lugares** (si el mundo tiene `lugares`): en cuál pasa y a qué hora, y si cambia de lugar, en qué momento (por ejemplo, «dormitorio de noche → sala de día»).
+- **Dificultad de animación**: baja, media o alta. Alta = requiere utilería, movimientos o lugares que el motor todavía no tiene (compáralo con `capacidades` y `lugares` de `mundo.json`); di qué faltaría (por ejemplo, «un lugar nuevo: la cocina»).
 
 Termina con una línea: **Mi favorita:** <título>, y por qué.
 
@@ -37,7 +40,7 @@ Termina con una línea: **Mi favorita:** <título>, y por qué.
 - Cada episodio se entiende solo, sin conocer otros episodios.
 - El chiste se entiende a la primera. Si hay que explicarlo, se descarta o se reescribe.
 - Tiene un remate visual al final.
-- Entre 8 y 14 líneas de diálogo, para unos 30 a 60 segundos.
+- Entre 8 y 14 líneas de diálogo, para que el episodio dure entre 30 segundos y 1:30 (ni muy corto ni muy largo). Al proponer el guion, di cuánto calculas que dura con las pausas.
 - Cada personaje habla según su personalidad de `mundo.json`.
 - Claude dice verdades incómodas con amabilidad; nunca es grosero.
 - Lenguaje natural de México y frases cortas, fáciles de decir en voz alta.
@@ -56,7 +59,18 @@ Cuando el usuario elija una idea, escribe el guion línea por línea, numerado, 
 (Remate: toma aérea; todas las filas apuntan al norte.)
 ```
 
-Indica dónde hace falta una pausa (antes de una voz para una reacción, o después de un plano para un chiste visual). Si conviene, propón título y moraleja.
+Indica dónde hace falta una pausa (antes de una voz para una reacción, o después de un plano para un chiste visual). Si conviene, propón título y moraleja (la moraleja es opcional; hay episodios que cierran mejor solo con el remate).
+
+Si el episodio cambia de lugar o de hora, encabeza cada parte con su escena y di si el cambio lleva fundido a negro:
+
+```
+Escena 1: dormitorio, de noche.
+01 NINO: Alexia, pon música para dormir. (acostado, voltea al buró)
+...
+[fundido a negro]
+Escena 2: sala, de día (a la mañana siguiente).
+06 PAPA: ¿Esperas algo? (suena el timbre)
+```
 
 **Espera** a que el usuario apruebe el guion o pida cambios. No crees archivos antes de la aprobación.
 
@@ -68,6 +82,9 @@ Indica dónde hace falta una pausa (antes de una voz para una reacción, o despu
      - `lineas`: una entrada por línea con `id` (`"01"`), `quien` (llave del elenco), `archivo` (`01_jefe.mp3`), `texto` (exactamente lo que se dice; será el subtítulo, sin tags), `textoVoz` (el mismo texto con los *audio tags* de emoción en inglés entre corchetes, por ejemplo `"[proud] ¡Eso! Así se trabaja."`; es lo que se manda a ElevenLabs) y `pausaAntes` / `pausaDespues` donde haga falta.
      - Fuera de los tags, `textoVoz` dice exactamente lo mismo que `texto`. Pon de uno a dos tags por línea, al principio o justo antes de la parte que cambia de emoción (`[sighs]`, `[excited]`, `[whispers]`, `[laughs]`, `[confused]`, `[proud]`…). Si una línea no necesita emoción, `textoVoz` puede omitirse y se usa `texto`.
      - No pongas campo `set`: el escenario lo define el mundo.
+     - `escenas` (solo si el mundo tiene `lugares` y el episodio no pasa todo en el primer lugar a su hora de siempre): una entrada por escena, en orden, con `desde` (id de la línea con la que empieza), `lugar` (una llave de `lugares` de `mundo.json`), `hora` (una de sus `horas`) y, si el cambio lleva fundido a negro, `fundido` en segundos (1.2 está bien). La primera escena va `desde` la primera línea. Ejemplo:
+       `"escenas": [{ "desde": "01", "lugar": "dormitorio", "hora": "noche" }, { "desde": "06", "lugar": "sala", "hora": "dia", "fundido": 1.2 }]`
+     - Antes de un fundido, la línea anterior necesita `pausaDespues` de al menos la mitad del fundido (para que no se oscurezca mientras alguien habla), y la primera línea de la escena nueva, `pausaAntes` de al menos la otra mitad.
    - La carpeta `voces/` vacía (agrega un `.gitkeep` para que exista en git).
 2. Muestra la lista de líneas para que el usuario revise las emociones antes de generar, en orden, con: nombre de archivo, personaje, voz asignada (`vozElevenLabs.nombre` de `mundo.json`; la de Claude está en `config/voces.json`) y el `textoVoz`. Ejemplo:
 

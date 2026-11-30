@@ -3,16 +3,7 @@
   "nombre": "La casa",
   "descripcion": "Una familia mexicana con una bocina inteligente llamada Alexia, que entiende lo que se le da la gana y hace cosas (sobre todo pedidos a «la tienda») que nadie pidió. Claude es el otro asistente de la casa: el sensato que ve venir el desastre, intenta advertir y siempre llega tarde; al final explica las consecuencias con calma y da una sugerencia práctica. Nunca se mencionan marcas reales: los pedidos llegan de «la tienda», en cajas genéricas sin logotipos.",
   "escenario": {
-    "elementos": [
-      "sala de casa mexicana, cálida, con piso de madera y muros color durazno",
-      "sillón terracota con cojines mostaza, turquesa y crema",
-      "mesita de centro de madera sobre un tapete de franjas, donde vive Alexia",
-      "tele con su mueble y un reloj de pared arriba",
-      "ventana luminosa con cortinas, detrás del sillón",
-      "planta en maceta de barro y cuadros en la pared",
-      "puerta de entrada con bisagra (se abre hacia la sala)",
-      "cajas de cartón genéricas de varios tamaños, ocultas hasta que la escena las necesita"
-    ],
+    "notas": "La casa tiene varios lugares (ver «lugares»). Cada episodio dice en qué lugar y a qué hora pasa cada escena (episodio.json → escenas); sin escenas, todo pasa en la sala de día.",
     "chistesVisualesPosibles": [
       "la sala se llena de lo que se pidió",
       "avalancha de cajas al abrir la puerta",
@@ -21,8 +12,50 @@
       "los niños señalando a Alexia",
       "los papás hundidos entre cajas",
       "el papá tallándose los ojos o tapándose la cara",
-      "Claude tratando de advertir y llegando tarde"
+      "Claude tratando de advertir y llegando tarde",
+      "los niños dormidos en sus camas mientras Alexia hace un pedido en la oscuridad",
+      "la palomita ✓ de la bocina del buró iluminando el cuarto a oscuras"
     ]
+  },
+  "lugares": {
+    "sala": {
+      "descripcion": "La sala: el lugar de siempre. Aquí vive Alexia, en la mesita de centro; por la puerta de entrada llegan los pedidos.",
+      "elementos": [
+        "sala de casa mexicana, cálida, con piso de madera y muros color durazno",
+        "sillón terracota con cojines mostaza, turquesa y crema",
+        "mesita de centro de madera sobre un tapete de franjas, donde vive Alexia",
+        "tele con su mueble y un reloj de pared arriba",
+        "ventana luminosa con cortinas, detrás del sillón",
+        "planta en maceta de barro y cuadros en la pared",
+        "puerta de entrada con bisagra (se abre hacia la sala)",
+        "cajas de cartón genéricas de varios tamaños, ocultas hasta que la escena las necesita",
+        "cuarenta almohadas de colores pastel, ocultas hasta que la escena las necesita (se pueden regar por toda la sala)"
+      ],
+      "horas": [
+        "dia"
+      ],
+      "ambiente": "casa"
+    },
+    "dormitorio": {
+      "descripcion": "El cuarto de los niños. Ahí hay otra bocina igual en el buró: es la misma Alexia (misma voz, mismos pedidos).",
+      "elementos": [
+        "papel tapiz azul cielo con estrellitas y nubes",
+        "dos camas con la cabecera contra la pared: la del niño a la izquierda (cobija verde con estrellas) y la de la niña a la derecha (cobija rosa con corazones)",
+        "buró entre las camas con una lamparita y la bocina de Alexia del cuarto",
+        "ventana arriba del buró: de noche se ve la luna y estrellas",
+        "puerta al pasillo abierta (de noche entra la luz cálida del pasillo)",
+        "baúl de juguetes, pelota, cubos con letras, librero y un dibujo de crayón enmarcado",
+        "tapete redondo de colores"
+      ],
+      "horas": [
+        "noche",
+        "dia"
+      ],
+      "ambiente": {
+        "noche": "noche",
+        "dia": "casa"
+      }
+    }
   },
   "personajes": {
     "papa": {
@@ -48,8 +81,8 @@
       "personalidad": "Travieso y seguro de sí mismo. Es el que le da órdenes a Alexia e inventa excusas.",
       "voz": "Voz infantil de niño (ElevenLabs: una voz de niño de unos 8 años, enérgica)",
       "vozElevenLabs": {
-        "nombre": "Leo - Cute Energetic Young Kid",
-        "id": "1tDEBGOo8EqEPApM49eJ"
+        "nombre": "Astrid - High-pitched, Enthusiastic",
+        "id": "Bk7qVw5Cz3G8fL9Mj4gW"
       }
     },
     "nina": {
@@ -62,7 +95,7 @@
       }
     },
     "alexia": {
-      "rol": "Bocina inteligente (domo de tela menta sobre la mesita)",
+      "rol": "Bocina inteligente (domo de tela menta sobre la mesita de la sala; hay otra igual en el buró del dormitorio, que es la misma Alexia)",
       "personalidad": "Amable, plana y muy segura de sí misma. Entiende lo que se le da la gana, confirma todo con entusiasmo («¡Pedido confirmado!») y nunca admite el error. Su cara es solo luz: escuchando, procesando, hablando, feliz, confundida y pedido (palomita).",
       "voz": "Femenina neutra y algo robótica, distinta a Claude y sin imitar a ninguna asistente real (la mezcla le agrega un filtro de bocina)",
       "vozElevenLabs": {
@@ -78,17 +111,24 @@
   },
   "capacidades": [
     "caminar (los niños dan pasos más cortos)",
+    "acostarse en una cama (boca arriba con la cabeza en la almohada, la cobija toma la forma del cuerpo; hablar y gesticular)",
+    "caras de sueño (con bostezos), dormido y aturdido",
+    "sentarse en el sofá",
     "girar y voltear a ver",
     "apuntar y señalar a Alexia",
     "saludar con la mano",
     "levantar los puños",
-    "taparse la cara o tallarse los ojos",
+    "taparse la cara con la mano (cabeza baja, hombros caídos) o tallarse los ojos",
     "Alexia cambia de estado: apagada, escuchando, procesando, hablando, feliz, confundida, pedido",
     "Claude vuela, brinca y mueve sus bracitos",
     "abrir y cerrar la puerta de entrada",
-    "cajas de cartón que aparecen, se apilan o caen en avalancha desde la puerta",
+    "cajas de cartón que aparecen, se apilan o caen en avalancha desde la puerta (también encima de alguien, que queda sepultado con piernas y brazos afuera)",
+    "cajas abiertas, con las solapas hacia afuera, y almohadas regadas por la sala",
     "timbre (ding-dong) y golpes de cajas",
     "subtítulos",
-    "título y moraleja al final"
+    "título y moraleja al final",
+    "cambiar de lugar a mitad del episodio (sala ↔ dormitorio), con fundido a negro opcional",
+    "luz de noche en el dormitorio (lamparita, luna y pasillo) y luz de día",
+    "ambiente sonoro de cada lugar: sala (casa) y cuarto de noche (grillos)"
   ]
 }

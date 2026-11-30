@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { episodioDesdeArgs, ffmpeg, escribirWav, SR, RAIZ, rel } from './comun.mjs';
+import { resolverEscenas } from '../motor/escenas.js';
 
 // ---------- síntesis básica ----------
 function rngSeed(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -96,6 +97,18 @@ function ambienteCasa(N, DUR) {
   for (let t0 = 3; t0 < DUR; t0 += 5.5 + rnd() * 3) { const n = 2 + Math.floor(rnd() * 3); for (let k = 0; k < n; k++) poner(amb, EFECTOS.pajaro(), t0 + k * 0.15, 0.007); }
   return amb;
 }
+// Cuarto de noche: casi silencio (un rumor muy bajo de la casa) y grillos afuera, lejos.
+function ambienteNoche(N, DUR) {
+  const amb = new Float32Array(N);
+  const rumor = norm(biquad(noise(N), 'lp', 180));
+  for (let i = 0; i < N; i++) amb[i] += rumor[i] * 0.005;
+  const grillo = (f) => { const d = 0.15; return tono(f, d).map((v, i, a) => v * Math.max(0, Math.sin(2 * Math.PI * 26 * i / SR)) ** 2 * Math.sin(Math.PI * i / a.length)); };
+  for (const [f, cada, g] of [[4300, 0.8, 0.018], [4750, 1.07, 0.012], [3900, 1.33, 0.008]]) {
+    const s = biquad(grillo(f), 'lp', 6000);
+    for (let t0 = rnd() * cada; t0 < DUR; t0 += cada * (0.9 + rnd() * 0.2)) poner(amb, s, t0, g * (0.7 + rnd() * 0.3));
+  }
+  return amb;
+}
 // ---------- música: cuerdas punteadas (Karplus-Strong), C-Am-F-G ----------
 function musica(N, DUR, dips = []) {
   const m = new Float32Array(N), bpm = 104, beat = 60 / bpm, nota = k => 440 * 2 ** ((k - 69) / 12);
@@ -114,20 +127,56 @@ function musica(N, DUR, dips = []) {
   return out;
 }
 
-export async function sonido({ dir, build }) {
+// Ambiente de un lugar a una hora, según mundo.json → lugares.<lugar>.ambiente (texto, o { hora: ambiente }).
+function ambienteDeLugar(ficha, lugar, hora) {
+  const L = ficha?.lugares?.[lugar];
+  if (!L) throw new Error(`mundo.json no tiene el lugar «${lugar}» (lugares.${lugar}), que pide una escena del episodio`);
+  const h = hora ?? L.horas?.[0];
+  const a = L.ambiente;
+  if (typeof a === 'string') return a;
+  if (a && typeof a === 'object') { if (a[h]) return a[h]; throw new Error(`mundo.json: lugares.${lugar}.ambiente no dice qué ambiente usar de ${h}`); }
+  throw new Error(`mundo.json: falta lugares.${lugar}.ambiente`);
+}
+
+export async function sonido({ dir, build, datos }) {
   const TL = JSON.parse(fs.readFileSync(path.join(build, 'timeline.json'), 'utf8'));
   const DUR = TL.dur, N = Math.ceil(DUR * SR), T = id => TL.lines.find(l => l.id === id);
   const plan = (await import(pathToFileURL(path.join(dir, 'sonidos.mjs')).href)).default(T, DUR, TL.lines);
-  // ambiente: 'obra' (viento, maquinaria, pájaros, pitidos de reversa) o 'ninguno'
+  // ambiente: 'obra' (viento, maquinaria, pájaros, pitidos de reversa), 'casa' (sala), 'noche' (cuarto de noche con grillos) o 'ninguno'
   const AMBIENTES = {
     obra: () => ambienteObra(N, DUR, plan),
     casa: () => ambienteCasa(N, DUR),
+    noche: () => ambienteNoche(N, DUR),
     ninguno: () => new Float32Array(N),
     // aquí se agregan ambientes de otros mundos, por ejemplo 'oficina'
   };
-  const ambiente = plan.ambiente ?? 'ninguno';
-  if (!AMBIENTES[ambiente]) throw new Error(`Ambiente desconocido: «${ambiente}». Opciones: ${Object.keys(AMBIENTES).join(', ')}`);
-  const amb = AMBIENTES[ambiente]();
+  const epi = datos ?? JSON.parse(fs.readFileSync(path.join(dir, 'episodio.json'), 'utf8'));
+  const ESC = resolverEscenas(epi, Object.fromEntries(TL.lines.map(l => [l.id, l])));
+  let amb;
+  if (!ESC) {
+    const ambiente = plan.ambiente ?? 'ninguno';
+    if (!AMBIENTES[ambiente]) throw new Error(`Ambiente desconocido: «${ambiente}». Opciones: ${Object.keys(AMBIENTES).join(', ')}`);
+    amb = AMBIENTES[ambiente]();
+  } else {
+    // Con escenas, cada tramo lleva el ambiente de su lugar (o el que diga la escena). En un fundido el ambiente baja con
+    // la imagen y sube con la siguiente; en un corte directo se cruzan en 0.05 s.
+    if (plan.ambiente) console.log(`Aviso: el episodio tiene escenas; el ambiente sale de cada lugar (se ignora ambiente: '${plan.ambiente}' de sonidos.mjs).`);
+    const ficha = JSON.parse(fs.readFileSync(path.join(dir, '..', '..', 'mundo.json'), 'utf8'));
+    amb = new Float32Array(N); const hechos = {};
+    ESC.forEach((e, k) => {
+      const nombre = e.ambiente ?? ambienteDeLugar(ficha, e.lugar, e.hora);
+      if (!AMBIENTES[nombre]) throw new Error(`Ambiente desconocido: «${nombre}» (escena ${k + 1}). Opciones: ${Object.keys(AMBIENTES).join(', ')}`);
+      const fuente = hechos[nombre] ??= AMBIENTES[nombre]();
+      const sig = ESC[k + 1], a = e.t, b = sig ? sig.t : DUR;
+      const sube = k ? Math.max(0.05, e.fundido / 2) : 0, baja = sig ? Math.max(0.05, sig.fundido / 2) : 0;
+      for (let i = Math.floor(a * SR); i < Math.min(N, Math.ceil(b * SR)); i++) {
+        const t = i / SR; let g = 1;
+        if (sube && t < a + sube) g = (t - a) / sube;
+        if (baja && t > b - baja) g = Math.min(g, (b - t) / baja);
+        amb[i] += fuente[i] * Math.max(0, g);
+      }
+    });
+  }
   const sfx = new Float32Array(N);
   for (const c of plan.efectos || []) {
     if (c.tipo === 'pasos') for (let t = c.desde; t < c.hasta; t += c.cada ?? 0.42) poner(sfx, EFECTOS.paso(c.gain ?? 0.35), t);
