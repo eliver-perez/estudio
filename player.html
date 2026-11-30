@@ -82,7 +82,7 @@ const { default: coreografia } = await import(`${RUTA_EP}/coreografia.js`);
 
 let anim, ep, simT, frameNo;
 function reset() {
-  anim = crearKitAnimacion({ LINES, drawHumanFace: kit.drawHumanFace, drawBocina: kit.drawBocina });
+  anim = crearKitAnimacion({ THREE, LINES, EPI, drawHumanFace: kit.drawHumanFace, drawBocina: kit.drawBocina });
   ep = coreografia({ THREE, LN, LINES, DUR, anim, kit, cast, set, escenas: ESC ?? [], escenaEn: (t) => ESC ? escenaEn(ESC, t) : null });
   simT = -1;
 }
@@ -123,6 +123,7 @@ function draw(t) {
 
 // ---------- API for the renderer ----------
 window.DURATION = DUR; window.FPS = FPS;
+window.escena = { scene, cast, set };   // para herramientas de revisión (por ejemplo, revisar que las manos no atraviesen a nadie)
 window.renderFrame = (t) => { draw(t); return out.toDataURL('image/jpeg', 0.92); };
 
 // ---------- live preview with audio ----------

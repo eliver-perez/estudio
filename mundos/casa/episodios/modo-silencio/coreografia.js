@@ -26,6 +26,9 @@ export default function coreografia(ctx) {
   const N_PISO = piso(nino, 1.5), A_PISO = piso(nina, -1.2);                     // a los lados de las piernas de los papás
   const N_JUEGA = [2.2, 0.3], A_JUEGA = [-1.6, -0.2], M_DOBLA = [-0.65, 0.3];    // al principio (la mamá, a la orilla izquierda de la mesita)
   const PUERTA_N = [1.7, -2.55], CAJA = [-1.15, 0.95];                             // donde el niño recibe la caja y donde la deja (adelante de la mamá)
+  // alrededor de la caja, cada quien en su lugar (a ~0.9 m entre sí): la mamá atrás a la derecha, el niño atrás a la izquierda
+  // y la niña adelante a la izquierda
+  const N_CAJA = [-1.5, 0.4], A_CAJA = [-1.6, 1.4];
   const M_CAJA = M_DOBLA;                                                       // la caja le queda junto: solo se voltea
   const aTele = (p) => yawTo2(p, TELE);
   const largo = (pts) => pts.slice(1).reduce((s, p, i) => s + dist2(pts[i], p), 0);
@@ -33,13 +36,14 @@ export default function coreografia(ctx) {
   // ---------- tiempos (todos salen de las líneas) ----------
   const TIMBRE1 = T('06').t1 + 0.05;                       // suena el timbre: el niño corre a la puerta
   const CORRE = TIMBRE1 + 0.2;
-  const IDA = [N_JUEGA, [1.85, -1.15], PUERTA_N], VUELTA = [PUERTA_N, [1.9, -1.15], [0.5, -0.75], [-0.9, -0.3], [-1.25, 0.35]];   // rodea la mesita y queda detrás de la caja
+  const IDA = [N_JUEGA, [1.85, -1.15], PUERTA_N], VUELTA = [PUERTA_N, [1.9, -1.15], [0.5, -0.75], [-1.0, -0.55], N_CAJA];   // rodea la mesita y a la mamá, y queda detrás de la caja
   const CORRE_V = 2.6, LLEGA_N = CORRE + largo(IDA) / CORRE_V, REGRESA = LLEGA_N + 0.3, DEJA = REGRESA + largo(VUELTA) / CORRE_V;
   const ABRE_CAJA = DEJA + 0.35, TOMA_N = ABRE_CAJA + 0.1, PONE_N = T('07').end - 0.55;
-  const N_SIENTA = [[-1.25, 0.35], [-0.95, -0.4], [0.5, -0.7], [N_PISO[0], N_PISO[1] + 0.35]], N_VA = PONE_N + 0.55, N_LLEGA = N_VA + largo(N_SIENTA) / 1.2;
-  const A_CAMINO = [A_JUEGA, [-1.75, 0.75]], A_VA = DEJA + 0.1, A_LLEGA = A_VA + largo(A_CAMINO) / 1.4;
+  const N_SIENTA = [N_CAJA, [-1.1, -0.5], [0.5, -0.7], [N_PISO[0], N_PISO[1] + 0.35]], N_VA = PONE_N + 0.55, N_LLEGA = N_VA + largo(N_SIENTA) / 1.2;
+  // la niña rodea por la izquierda y sale antes de que llegue el niño
+  const A_CAMINO = [A_JUEGA, [-2.4, 0.15], [-2.55, 0.85], A_CAJA], A_VA = DEJA - 1.1, A_LLEGA = A_VA + largo(A_CAMINO) / 1.4;
   const TOMA_A = Math.max(A_LLEGA + 0.1, T('08').t0 + 0.15), PONE_A = TOMA_A + 0.45;   // se los pone en su línea
-  const A_SIENTA = [[-1.75, 0.75], [-1.5, -0.3], [A_PISO[0], A_PISO[1] + 0.35]], A_VA2 = T('08').end + 0.1, A_LLEGA2 = A_VA2 + largo(A_SIENTA) / 1.3;
+  const A_SIENTA = [A_CAJA, [-1.75, 0.3], [-1.5, -0.3], [A_PISO[0], A_PISO[1] + 0.35]], A_VA2 = T('08').end + 0.1, A_LLEGA2 = A_VA2 + largo(A_SIENTA) / 1.3;
   const M_VA = T('08').end, TOMA_M = M_VA + 0.35, PONE_M = TOMA_M + 0.35, LANZA = PONE_M + 0.55, CACHA = LANZA + 0.5, PONE_P = CACHA + 0.15;
   const M_SIENTA = [M_CAJA, [-0.4, -0.3], [P_MAMA_SOFA[0], P_MAMA_SOFA[1] + 0.65]], M_VA2 = LANZA + 0.4, M_LLEGA = M_VA2 + largo(M_SIENTA) / 1.3;
   const PAZ = T('10').t0 - 1.5;                            // corte al plano de la familia en paz

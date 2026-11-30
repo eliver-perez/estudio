@@ -3,3 +3,6 @@ build/
 salida/
 .DS_Store
 .env
+
+# Hojas de revisión (imágenes antes/después e informes); se regeneran, no van al repositorio
+revision/

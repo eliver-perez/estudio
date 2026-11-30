@@ -1,5 +1,7 @@
 // Kit de animación: resortes (movimiento con inercia), fotogramas clave, boca según la voz, parpadeo y animHuman().
-export function crearKitAnimacion({ LINES, drawHumanFace, drawBocina }) {
+// Los brazos de los humanos (reposo, gestos según el tono, asimetría) están en motor/brazos.js.
+import { crearBrazos } from './brazos.js';
+export function crearKitAnimacion({ THREE, LINES, EPI, drawHumanFace, drawBocina }) {
 const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -59,10 +61,24 @@ function expresion(nombre, R, who, t) {
   throw new Error(`Expresión desconocida «${nombre}» (usa sueno, dormido o aturdido)`);
 }
 // Gesto taparseCara (opcional): P.taparseCara = true sube la mano derecha hasta cubrir la cara con la palma; la cabeza baja un poco,
-// los hombros caen y se queda así mientras siga en true. Con false (o al quitarlo) vuelve a lo que digan P.arms, con resortes.
-const TAPA = { 1: [-2.2, -0.72, 0.08], [-1]: [0.06, -0.04, -0.12] };   // brazo recto, al frente, arriba y hacia adentro: la palma queda sobre la cara
-// Sentado (opcional): P.sentado = altura del asiento en metros. Muslos al frente y piernas colgando; P.pos es donde queda la cadera.
+// los hombros caen y se queda así mientras siga en true (la otra mano, en reposo). Con false (o al quitarlo) vuelve a lo que
+// digan P.arms, con resortes.
+const brazos = crearBrazos({ THREE, LINES, EPI, sp, SP, envAt, clamp, lerp });
+const CUERPO_GESTO = {};   // lo que los gestos le hacen al cuerpo (inclinar la cabeza, exhalar), por personaje
+// Sentado (opcional): P.sentado = altura del asiento en metros; P.pos es donde queda la cadera. Si el asiento es bajo para
+// sus piernas, los muslos bajan un poco hacia las rodillas y los pies quedan planos en el piso; si es alto, las piernas
+// cuelgan (los niños en el sillón). En un asiento (no en el piso) se recarga y se hunde un poco: P.hundido (0–1, 1 por
+// defecto) le suma esa inclinación hacia atrás a P.lean, con la cabeza compensando para seguir viendo al frente.
 // P.sentar (0–1, opcional) lo sienta o lo levanta poco a poco: 0 de pie, 1 sentado (sin P.sentar, sentado de una vez).
+// P.rodilla (opcional) fija el ángulo de las rodillas (0: piernas estiradas, sentado en el piso).
+function piernasSentado(R, P) {
+  if (P.rodilla != null) return [-Math.PI / 2, P.rodilla];
+  const esc = R.escala ?? 1, cadera = P.sentado / esc + (R.o.legW + 0.02) / 2;   // altura de la cadera, en unidades del personaje
+  const caida = (cadera - 0.36) / 0.36;                                            // muslo y pierna miden 0.36 cada uno
+  if (P.sentado < 0.05 || caida > 0.55) return [-Math.PI / 2, Math.PI / 2];        // asiento alto: las piernas cuelgan
+  const a = Math.asin(clamp(caida, -0.6, 0.55));                                   // el muslo baja (o sube) lo justo
+  return [-(Math.PI / 2 - a), Math.PI / 2 - a];                                    // y la pierna queda vertical: pie plano en el piso
+}
 function animHuman(R, who, t, dt, frame, P) {
   const r = R;
   const cara = P.cara ? expresion(P.cara, R, who, t) : null;
@@ -98,32 +114,25 @@ function animHuman(R, who, t, dt, frame, P) {
   }
   r.hips.position.y = 0.72 + (Math.abs(Math.cos(ph)) * 0.035 - 0.025) * amp + Math.sin(t * 2.2) * 0.004;
   if (cama) for (const s of [-1, 1]) r.legs[s].hj.rotation.x += 0.25;   // acostado: las piernas descansan en el colchón (los pies no levantan la cobija)
-  else if (ks === 1) for (const s of [-1, 1]) { r.legs[s].hj.rotation.x = -Math.PI / 2; r.legs[s].kj.rotation.x = P.rodilla ?? Math.PI / 2; }   // P.rodilla 0: piernas estiradas (sentado en el piso)
-  else if (ks > 0) for (const s of [-1, 1]) { const L = r.legs[s]; L.hj.rotation.x += (-Math.PI / 2 - L.hj.rotation.x) * ks; L.kj.rotation.x += ((P.rodilla ?? Math.PI / 2) - L.kj.rotation.x) * ks; }
+  else if (ks > 0) { const [muslo, rodilla] = piernasSentado(R, P); for (const s of [-1, 1]) { const L = r.legs[s]; L.hj.rotation.x += (muslo - L.hj.rotation.x) * ks; L.kj.rotation.x += (rodilla - L.kj.rotation.x) * ks; } }
   // torso: lean into walk, twist, follow-through of turns
   const yawVel = SP[who + 'yaw'].v;
-  let lean = 0.06 * amp + (P.lean ?? (cama ? 0.35 : 0));
+  const cg = CUERPO_GESTO[who] ?? { tilt: 0, lean: 0, nod: 0 };
+  const hundido = ks > 0 && P.sentado >= 0.15 ? ks * (P.hundido ?? 1) : 0;   // en un asiento: recargado y un poco hundido
+  let lean = 0.06 * amp + (P.lean ?? (cama ? 0.35 : 0)) - 0.12 * hundido + cg.lean;
   if (tapa) lean += tapa * 0.14;   // se encorva un poco
   r.spine.rotation.set(lean, Math.sin(ph) * 0.08 * amp, -yawVel * 0.04);
   // head look (leads the body)
-  const headYaw = sp(who + 'hy', 2.2, 0.55).step(clamp(P.look - yaw, -0.9, 0.9), dt);
+  const headYaw = sp(who + 'hy', 2.2, 0.55).step(clamp(P.look - yaw, -0.9, 0.9) * (1 - 0.85 * tapa), dt);   // al taparse la cara, la cabeza va hacia la mano
   const env = envAt(who, t);
-  let nodT = env * 0.12 + (P.nod ?? 0), tiltT = P.tilt ?? 0;
+  let nodT = env * 0.12 + (P.nod ?? 0) + 0.09 * hundido + cg.nod, tiltT = (P.tilt ?? 0) + cg.tilt;
   if (cara) { nodT += cara.nod; tiltT += cara.tilt; }
   if (tapa) nodT += tapa * 0.26;   // agacha la cabeza contra la mano
   const nod = sp(who + 'nod', 4, 0.35).step(nodT, dt);
   r.neck.rotation.set(nod - Math.sin(ph * 2) * 0.03 * amp, headYaw, sp(who + 'tilt', 1.5, 0.5).step(tiltT, dt));
   r.hat.rotation.x = -sp(who + 'hat', 5, 0.25).step(nod, dt) * 0.15 + (nod * 0.15);
-  // arms: walk swing + gesture targets (springs give overshoot & settle)
-  for (const s of [-1, 1]) {
-    const G = P.taparseCara ? TAPA[s] : (P.arms && P.arms[s]) || [0, 0, 0];
-    if (R.tapaUsada) r.arms[s].sh.position.y = 0.56 - tapa * 0.045;   // los hombros caen
-    const swing = Math.sin(ph + (s > 0 ? 0 : Math.PI)) * 0.45 * amp;
-    const shx = sp(who + 'shx' + s, 1.9, 0.5).step(G[0], dt), shz = sp(who + 'shz' + s, 1.9, 0.5).step(G[1], dt), elx = sp(who + 'el' + s, 2.4, 0.45).step(G[2], dt);
-    r.arms[s].sh.rotation.set(swing + shx, 0, s * (0.08 + 0.02 * Math.sin(t * 2.2)) + shz);
-    r.arms[s].el.rotation.x = -0.25 * amp - 0.12 + elx;
-    r.arms[s].wr.rotation.x = sp(who + 'wr' + s, 3, 0.4).step(G[2] * 0.3, dt);
-  }
+  // arms: reposo natural, gestos de la coreografía o según el tono de la voz (motor/brazos.js)
+  CUERPO_GESTO[who] = brazos.animarBrazos(R, who, t, dt, P, { amp, ph, ks, acostado: !!cama, tapa });
   // face
   const lookX = clamp((P.look - yaw - headYaw) * 1.6, -1, 1);
   if (!cara) drawHumanFace(r, { blink: blinkAt(t, r.o.parpadeo ?? (who === 'jefe' ? 0.4 : 1.9)), lid: P.lid ?? 0, lookX, lookY: 0,
@@ -151,5 +160,5 @@ function animBocina(B, who, t, dt, P = {}) {
   drawBocina(B, P.tenue != null ? { estado, env, t, brillo: brillo * P.tenue, tenue: P.tenue } : { estado, env, t, brillo });
   return estado;
 }
-  return { ease, clamp, lerp, Spring, SP, sp, speaking, envAt, MS, mouthShape, blinkAt, kf, animHuman, animBocina };
+  return { ease, clamp, lerp, Spring, SP, sp, brazos, speaking, envAt, MS, mouthShape, blinkAt, kf, animHuman, animBocina };
 }

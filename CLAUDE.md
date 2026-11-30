@@ -22,7 +22,8 @@ config/
   voces.json                       Ajustes generales de ElevenLabs (modelo, formato, idioma, ajustes) y la voz de Claude, común a todos los mundos
 motor/
   personajes.js                    makeHuman() (humanos de bloques), makeClaude() (robot con pantalla que flota), makeBocina() (bocina con cara de luz), caras dibujadas, boca
-  animacion.js                     Resortes, fotogramas clave (kf), boca según la voz, parpadeo, animHuman() (de pie, caminando o acostado), animBocina()
+  animacion.js                     Resortes, fotogramas clave (kf), boca según la voz, parpadeo, animHuman() (de pie, caminando, sentado o acostado), animBocina()
+  brazos.js                        Brazos de los humanos: poses de reposo (IK: la mano toca algo), gestos según el tono de la voz, asimetría y follow-through
   lugares.js                       juntarLugares(): junta los lugares de un mundo, muestra solo el que está en escena y aplica su luz; ayudantes para construir lugares
   escenas.js                       Escenas de un episodio (lugar, hora, fundido): las usan player.html y sonido.mjs
 mundos/<mundo>/
@@ -239,12 +240,17 @@ Opcionales (sin ellos, el personaje sale **idéntico** a como salía antes de qu
 | `rubor` | 0 a 1 | Cachetes rosados y redondos con esa intensidad |
 | `sonrisa` | −1 a 1 | Sonrisa base cuando la coreografía no pone `P.smile` (normal 0.3) |
 | `parpadeo` | segundos | Desfase del parpadeo, para que no parpadeen todos a la vez |
+| `reposo` | `'sueltos'`, `'cintura'`, `'cruzados'`, `'entrelazadas'` (y las de sentado) | Pose de los brazos cuando la coreografía no les pide nada, según su carácter (ver «Brazos: reposo y gestos»). Sin `reposo`, `'sueltos'` |
+| `zurdo` | `true` | El brazo que inicia los gestos es el izquierdo |
 
 Todo lo que se dibuja en la cara (pestañas, pecas, rubor, ojos redondos, cejas) se hace dentro del dibujado normal de la cara: sobrevive al parpadeo y a la boca.
 
 **Acostado** (opcional, en la coreografía): `P.acostado = set.dormitorio.camas.izquierda` (cualquier cama del set: `{ altura, alturaAlmohada, almohada: [x, z], yaw }`). El personaje queda boca arriba, con la cabeza en la almohada y el torso un poco levantado (`P.lean`, 0.35 por defecto; más alto = más sentado). Se ignoran `P.pos` y `P.yaw`. `P.look - cama.yaw` voltea la cabeza sobre la almohada (positivo = hacia su derecha). Los brazos, la cara y la boca funcionan igual, y las piernas quedan bajo la cobija. Para dormirlo, `P.cara = 'dormido'` (ver «Expresiones»). Brazos rectos a los lados, encima de la cobija: `[-0.42, ±0.1, 0]`. Al quitar `P.acostado` queda de pie al instante, así que el cambio va en un corte de escena. Sin `P.acostado`, `animHuman` hace exactamente lo de siempre.
 
-**Sentado** (opcional): `P.sentado = 0.665` (la altura del asiento en metros; el sofá de la sala mide eso). Los muslos van al frente y las piernas cuelgan; `P.pos` es donde queda la cadera y `P.yaw` hacia dónde mira. `P.lean` negativo lo recarga en el respaldo. Con asientos altos los pies no llegan al piso: tápalos con almohadas o utilería.
+**Sentado** (opcional): `P.sentado = 0.665` (la altura del asiento en metros; el sofá de la sala mide eso). `P.pos` es donde queda la cadera y `P.yaw` hacia dónde mira. `P.lean` negativo lo recarga en el respaldo.
+- **Pies en el piso:** si el asiento es bajo para sus piernas (hasta ~0.4 m para un adulto: los personajes tienen piernas cortas), los muslos bajan un poco hacia las rodillas y las piernas quedan verticales, con los pies planos en el piso. Con asientos más altos (como el sofá normal de la sala, 0.665 m) las piernas cuelgan y los pies no llegan: tápalos con almohadas o utilería, o usa un asiento bajo (el sillón del modo tele mide 0.38 m). A los niños les pueden colgar.
+- **Recargado y hundido:** en un asiento (no en el piso) el motor le suma 0.12 de inclinación hacia atrás a `P.lean` y la cabeza compensa para seguir viendo al frente. `P.hundido` (0 a 1, 1 por defecto) controla cuánto; `P.hundido = 0` lo deja derecho.
+- Las manos en reposo quedan sobre los muslos (ver «Brazos: reposo y gestos»).
 - `P.sentar` (0 a 1, opcional): lo sienta poco a poco (0 de pie, 1 sentado), para que llegue caminando y se siente; sin `P.sentar`, queda sentado de una vez. Mezcla `P.pos` de donde quedó parado al lugar de la cadera mientras sube `P.sentar` (ver `sentarse()` en `modo-silencio`).
 - `P.rodilla` (opcional): ángulo de las rodillas sentado (π/2 por defecto). Sentado en el piso: `P.sentado = 0` y `P.rodilla = 0` (piernas estiradas al frente); con `P.lean` negativo se recarga, por ejemplo en el sillón.
 
@@ -256,7 +262,7 @@ Todo lo que se dibuja en la cara (pestañas, pecas, rubor, ojos redondos, cejas)
 | `'dormido'` | Ojos cerrados, boca relajada y una respiración lenta con la cabeza |
 | `'aturdido'` | Párpados pesados, cejas arriba, la mirada y la cabeza se le van de lado |
 
-**Gesto `taparseCara`** (opcional): `P.taparseCara = true` sube la mano del brazo `1` hasta cubrir la cara con la palma; la cabeza baja, los hombros caen y se encorva un poco. Se queda así mientras siga en `true` (con resortes, entra y sale suave). Funciona de pie y sentado.
+**Gesto `taparseCara`** (opcional): `P.taparseCara = true` sube la mano del brazo `1` hasta cubrir la cara con la palma (con IK: la palma queda sobre la cara y el codo abajo, al frente); la cabeza baja y voltea hacia la mano, los hombros caen y se encorva un poco. La otra mano se queda en su pose de reposo. Se queda así mientras siga en `true` (con resortes, entra y sale suave). Funciona de pie y sentado.
 
 **Audífonos** (accesorio opcional): `kit.makeAudifonos({ color, para: R })` hace unos audífonos de caricatura (diadema y dos copas, sin marcas) a la medida de la cabeza de `R`: las copas van sobre las orejas (mide el peinado y los lentes a esa altura) y la diadema, casi cuadrada, libra la coronilla; en total son poco más anchos que la cabeza y quedan con cualquier peinado (los chongos y los mechones parados se asoman por arriba). **Hay un solo par por personaje:** si se vuelve a llamar con el mismo `R` devuelve el mismo par (con el color nuevo), no crea otro. Esto importa porque el reproductor vuelve a correr la coreografía cada vez que el tiempo regresa (en la vista previa, al adelantar o regresar, o cuando el audio da un saltito hacia atrás): todo lo que la coreografía agregue a la escena debe reutilizarse, no crearse de nuevo. Viven sueltos en la escena y en cada cuadro se ponen entre dos anclas con `kit.sujetar(aud.root, anclaA, anclaB, k)` (posición y giro; `k` de 0 a 1):
 - `aud.ancla`: puestos en la cabeza de `R`.
@@ -264,6 +270,50 @@ Todo lo que se dibuja en la cara (pestañas, pecas, rubor, ojos redondos, cejas)
 - cualquier `Object3D` (en una caja, en la mesa…).
 
 Para ponérselos, sube las manos a las orejas mientras van de la mano a la cabeza: adulto `[-2.22, 0, -1.48]`, niño `[-2.54, ±0.24, -0.88]` (ambos brazos). Para aventarlos, súmale a la altura un arco `sin(π·u)` durante el viaje. Son más anchos que una caja de las chicas: déjalos ocultos (`visible = false`) mientras están adentro y que aparezcan en la boca de la caja cuando alguien los toma. `aud.agarre(Q, s)` también devuelve siempre la misma ancla para la misma mano. Referencia: `RUTAS` y `moverAudifonos()` en `modo-silencio`. Si nadie los crea, no existen.
+
+### Brazos: reposo y gestos (`motor/brazos.js`)
+
+**Reposo.** Cuando la coreografía no le pide nada a un brazo, el brazo va a una **pose de reposo** en la que la mano toca algo (nunca rectos ni con las manos flotando: codos doblados 15–25°, hombros sueltos). Cuenta como «no pedir nada»: no poner `P.arms`, `[0, 0, 0]`, una anticipación chica hacia atrás (como `[0.25, -0.1, 0]`, que solo cuenta 0.4 s) y, sentado, un brazo bajo y quieto (como el «regazo» `[-0.5, ±0.1, -0.7]`). Cada pose dice dónde queda la palma y un IK saca los ángulos, así que funciona con cualquier `escala`, de pie, sentado o recargado.
+
+| Pose (`P.reposo` o `reposo` en el elenco) | De pie | Sentado |
+|---|---|---|
+| `'sueltos'` (por defecto) | Brazos a los lados, la mano junto a la cadera | → `'muslos'` |
+| `'cintura'` | Manos en la cintura, codos afuera (si alguien está pegado, `'sueltos'`) | → `'muslos'` |
+| `'cruzados'` | Brazos cruzados (hasta donde alcanzan; con panza, encima de ella) | Igual |
+| `'entrelazadas'` | Manos juntas al frente (con panza, encima de ella) | → `'regazo'` |
+| `'muslos'` | → `'sueltos'` | Manos sobre los muslos, delante de la panza |
+| `'regazo'` | → `'entrelazadas'` | Manos juntas en el regazo |
+| `'respaldo'` | → `'sueltos'` | Un brazo sobre el respaldo (`P.reposoLado` = 1 o -1; `P.respaldo` = alto del respaldo sobre el asiento, 0.4 por defecto); el otro en el muslo |
+| `'descansabrazos'` | → `'sueltos'` | El antebrazo sobre el descansabrazos (siéntalo junto a uno; `P.descansabrazos` = su alto sobre el asiento, 0.24 por defecto) |
+
+- La pose por defecto de cada personaje va en el elenco (`reposo`), según su carácter: en `casa`, la mamá `'cintura'` y la niña `'entrelazadas'`; en `obra`, el jefe `'cintura'`. La coreografía la cambia por escena con `P.reposo` (por ejemplo, la mamá molesta: `pm.reposo = kf(t, [[0, 'cintura'], [T('08').t0, 'cruzados']])`).
+- Si una pose de dos manos (`cruzados`, `entrelazadas`, `regazo`) se queda con un solo brazo libre, ese brazo hace `cintura`, `sueltos` o `muslos`.
+- Al caminar, los brazos se sueltan y se balancean; al detenerse, vuelven a su pose.
+- Acostado, el reposo son los brazos sobre la cobija.
+
+**Gestos según el tono.** Mientras un humano habla, si la coreografía deja libre algún brazo, el gesto sale del tag de su `textoVoz` (con varios tags, cambia a media línea). Con un brazo ocupado solo se agregan gestos discretos de una mano. La misma emoción varía (por ejemplo, gritar a veces es la mano en la boca y a veces un brazo arriba).
+
+| Tag | Gesto |
+|---|---|
+| `[shouting]`, `[yelling]` | Mano o manos en la boca, o un brazo arriba (sentado, la mano en la boca) |
+| `[curious]`, `[confused]` | Se encoge de hombros con las palmas arriba |
+| `[annoyed]`, `[angry]`, `[frustrated]` | Brazos cruzados o manos en la cintura |
+| `[excited]`, `[happy]`, `[laughs]` | Brazos arriba o un aplauso corto |
+| `[sleepy]`, `[tired]` | Se talla un ojo (la cabeza baja a la mano) o deja caer los hombros |
+| `[relieved]`, `[sighs]` | Inhala y exhala: los hombros suben y bajan, se hunde un poco |
+| `[confident]`, `[proud]` | Mano en la cintura |
+| `[shy]`, `[innocent]`, `[nervous]` | Manos entrelazadas al frente |
+| `[whispers]` | Una mano junto a la boca |
+| `[panicked]`, `[scared]` | Las manos arriba, abiertas |
+| `[distracted]` | Ninguno |
+| Sin tag u otro (`[cheerful]`, `[deadpan]`, `[calm]`…) | Gesto suave con una mano, que sigue el ritmo de la voz |
+
+- `P.gesto = 'nombre'` fuerza un gesto con los brazos libres (también sin hablar; tómalo con `kf`): `'suave'`, `'curioso'`, `'boca'`, `'megafono'`, `'brazoArriba'`, `'brazosArriba'`, `'aplauso'`, `'ojo'`, `'secreto'`, `'alarma'`, `'cintura'`, `'cruzados'`, `'entrelazadas'`, `'caidos'`, `'alivio'`. `P.gesto = false` apaga los gestos automáticos.
+- `P.arms` siempre manda: un brazo con un gesto de la coreografía no lo toca el gesto automático.
+
+**Movimiento.** El hombro inicia y el codo lo sigue con ~2 cuadros de retraso; la muñeca se arrastra un poco y todo se asienta con un rebote chico. En los gestos de la coreografía con los dos brazos, el brazo secundario (el izquierdo, o el derecho si es `zurdo`) arranca 2 a 4 cuadros después, y cada gesto nuevo lleva una variación chica para que no se repita idéntico. En el primer cuadro del episodio los brazos ya están en su pose.
+
+**Sin atravesar el cuerpo.** Si un gesto de la coreografía deja la palma dentro de su propia cabeza, torso o panza, el motor la saca a la superficie más cercana (la cara, el pecho o un costado) y rehace el brazo con IK. Así, por ejemplo, «mano a la cara» queda con la palma sobre la cara y no adentro.
 
 **Altura de la cabeza:** cada humano tiene `R.alturaCabeza` (metros sobre el piso del centro de su cabeza), que ya toma en cuenta `escala` y `cabeza`. Úsalo para cámaras y miradas: `R.root.position.clone().add(new THREE.Vector3(0, R.alturaCabeza, 0))`. (En `la-fila-40` se usa el valor fijo 1.72, que es el de un adulto.)
 
@@ -325,7 +375,7 @@ Un mundo puede tener varios **lugares** (cuartos, exteriores…), cada uno en su
 
 ### Sala (`set.sala`)
 
-- **`puntos`**: `mesa` ([x, z] de la mesita de centro, donde vive Alexia), `alturaMesa` (0.45 m), `puerta` ([x, z] de la puerta de entrada), `sofa`, `tele` y `alturaAsiento` (0.665 m). Con modo tele, además: `sofaTele` ([x, z] del sillón), `asientoTele` (altura del asiento), `frenteSofaTele` (z de su orilla de enfrente), `cojinesTele` (x del centro de cada cojín: ahí se sientan los papás) y `teleFrente` ([x, z] de la tele).
+- **`puntos`**: `mesa` ([x, z] de la mesita de centro, donde vive Alexia), `alturaMesa` (0.45 m), `puerta` ([x, z] de la puerta de entrada), `sofa`, `tele` y `alturaAsiento` (0.665 m). Con modo tele, además: `sofaTele` ([x, z] del sillón; la cadera de quien se sienta va en z = `sofaTele[1] + 0.1`), `asientoTele` (altura del asiento, 0.38 m), `respaldoTele` (altura del respaldo, 1.0 m), `frenteSofaTele` (z de su orilla de enfrente), `cojinesTele` (x del centro de cada cojín: ahí se sientan los papás) y `teleFrente` ([x, z] de la tele).
 - **`puerta`**: `puerta.abrir(k)` con `k` de 0 (cerrada) a 1 (abierta hacia la sala), por ejemplo `set.puerta.abrir(ease((t - ABRE) / 0.55))`. `puerta.bisagra` es el grupo que gira, por si quieres animarla a mano.
 - **`cajas`**: 16 cajas de cartón genéricas (sin logotipos) de varios tamaños, **ocultas por defecto**:
   - `cajas.avalancha(t, tApertura)`: aparecen apiladas afuera, contra la puerta, y a partir de `tApertura + 0.25` se vienen rodando hacia la sala; quedan regadas frente a la puerta, doce en el piso y cuatro encima. Depende solo de `t`, así que se puede adelantar o regresar.
@@ -340,7 +390,7 @@ Un mundo puede tener varios **lugares** (cuartos, exteriores…), cada uno en su
   - `almohadas.ocultar()` y `almohadas.lista`.
   - Referencia para llenar la sala de cajas y almohadas, con gente «hundida» entre ellas: el remate de `mundos/casa/episodios/musica-para-dormir/coreografia.js` (`CAJAS_REM` y `ALM_REM`).
 - **Modo tele** (opcional): `set.sala.modoTele(true)`, una vez al principio de la coreografía, cambia la sala para ver la tele:
-  - el sillón se recorre al frente (z = −1.75) y crece (1.3× de ancho, 1.2× de fondo y 1.1× de alto, para que se vea del tamaño de los papás); detrás queda espacio bajo la ventana para apilar cajas;
+  - el sillón de siempre se cambia por uno para ver la tele, al frente (z = −1.75) y más ancho (1.3×, del tamaño de los papás), hecho a la medida de los personajes: asiento bajo (0.38 m) para que los adultos apoyen los pies en el piso, poco hondo para que se recarguen en el respaldo con la cadera en `sofaTele[1] + 0.1`, y el respaldo justo abajo de sus hombros (1.0 m). Detrás queda espacio bajo la ventana para apilar cajas;
   - la tele del muro desaparece (el reloj se queda) y aparece otra en un mueble bajo frente al sillón, adelante a la derecha, con la pantalla prendida;
   - en la mesita aparece ropa doblada.
   - En cada cuadro, `set.sala.tele.actualizar(t)` cambia el programa (escenas inventadas con un presentador de caricatura, sin marcas) y hace parpadear la luz de la tele sobre la familia.
@@ -364,7 +414,7 @@ Mismo estilo de set (muro de fondo en z = −3.0, muros laterales, techo y frent
 
 - **Todo se mueve con resortes.** `kf(t, [[seg, valor], …])` define *a dónde quiere ir* algo (cambios escalonados) y los resortes de `animHuman` lo suavizan con anticipación e inercia. No interpoles posiciones de brazos o cabeza a mano: pon el objetivo con `kf` y deja que el resorte haga el movimiento.
 - **Anticipación:** antes de un gesto grande, pon un fotograma de 0.15 a 0.2 s en la dirección contraria. Por ejemplo, para apuntar, primero `[0.25, -0.1, 0]` y luego `[-1.25, 0.6, -0.3]`.
-- **Brazos de humanos:** `P.arms = { 1: kf(...), [-1]: kf(...) }`. El brazo `1` es el derecho del personaje (lado +x) y el `-1` el izquierdo. Cada valor es `[hombroX, hombroZ, codo]`:
+- **Brazos de humanos:** si no les pides nada, quedan en su pose de reposo y gesticulan solos según el tono de la voz (ver «Brazos: reposo y gestos»); pide un gesto solo cuando la escena lo necesite. `P.arms = { 1: kf(...), [-1]: kf(...) }`. El brazo `1` es el derecho del personaje (lado +x) y el `-1` el izquierdo. Cada valor es `[hombroX, hombroZ, codo]` (para regresar a la pose de reposo, `[0, 0, 0]`):
   - `hombroX` negativo sube el brazo hacia el frente.
   - `hombroZ` abre el brazo hacia afuera: es positivo para el brazo `1` y negativo para el `-1`.
   - `codo` negativo dobla el antebrazo hacia el frente.

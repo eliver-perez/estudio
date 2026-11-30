@@ -117,7 +117,7 @@ const puerta = { bisagra, abrir(k) { bisagra.rotation.y = Math.max(0, Math.min(1
 }
 
 // ---------- sillón con cojines ----------
-let gSofa;   // modoTele() lo recorre al frente
+let gSofa;   // modoTele() lo cambia por el sillón de ver la tele
 {
   const g = gSofa = grupo(0.15, ZF + 0.62), tapiz = M(0xb5674a, 0.9), tapiz2 = M(0xc47556, 0.9), pata = M(0x4a3020, 0.5);
   add(rbox(2.2, 0.4, 0.95, 0.06), tapiz, g, [0, 0.3, 0]);
@@ -285,10 +285,25 @@ const almohadas = {
 // ---------- modo tele (opcional): el sillón al frente y una tele frente a él ----------
 // modoTele(true): el sillón se recorre al frente (z = SOFA_TELE) y deja espacio atrás, bajo la ventana, para apilar cosas;
 // la tele del muro se va a un mueble bajo frente al sillón (adelante a la derecha), con la pantalla prendida, y en la
-// mesita queda ropa doblada. En este modo el sillón es más grande (ESC_SOFA_TELE: más ancho, más hondo y un poco más alto),
-// para que se vea del tamaño de los papás. Cada cuadro, tele.actualizar(t) cambia el programa y hace parpadear su luz sobre la familia.
+// mesita queda ropa doblada. En este modo el sillón es otro: más ancho (del tamaño de los papás) y hecho a la medida de los
+// personajes para ver la tele: asiento bajo (ASIENTO_TELE) para que los adultos apoyen los pies en el piso, poco hondo para
+// que se recarguen en el respaldo con la cadera en sofaTele + 0.1, y el respaldo justo abajo de sus hombros (para un brazo
+// encima). Cada cuadro, tele.actualizar(t) cambia el programa y hace parpadear su luz sobre la familia.
 // Sin modoTele, la sala es la de siempre.
-const SOFA_TELE = -1.75, TELE = [1.9, 1.4], ESC_SOFA_TELE = [1.3, 1.1, 1.2];
+const SOFA_TELE = -1.75, TELE = [1.9, 1.4], ANCHO_TELE = 1.3;
+const ASIENTO_TELE = 0.38, FRENTE_TELE = 0.34, RESPALDO_TELE = 1.0;   // altura del asiento, orilla de enfrente (desde el centro) y altura del respaldo
+const sofaTele = grupo(0.15, SOFA_TELE); sofaTele.visible = false;
+{
+  const g = sofaTele, tapiz = M(0xb5674a, 0.9), tapiz2 = M(0xc47556, 0.9), pata = M(0x4a3020, 0.5), A = 2.2 * ANCHO_TELE;
+  add(rbox(A, 0.16, 0.87, 0.06), tapiz, g, [0, 0.17, -0.095]);                                                    // base
+  for (const s of [-1, 1]) add(rbox(A / 2 - 0.02, 0.15, 0.52, 0.07), tapiz2, g, [s * A / 4, ASIENTO_TELE - 0.075, 0.08]);   // cojines del asiento
+  add(rbox(A, 0.9, 0.22, 0.07), tapiz, g, [0, 0.1 + 0.45, -0.42]);                                                 // respaldo
+  for (const s of [-1, 1]) add(rbox(A / 2 - 0.04, 0.5, 0.18, 0.08), tapiz2, g, [s * A / 4, ASIENTO_TELE + 0.25, -0.25], [-0.13, 0, 0]);   // cojines del respaldo
+  for (const s of [-1, 1]) add(rbox(0.26, 0.52, 0.89, 0.08), tapiz, g, [s * (A / 2 + 0.13), 0.36, -0.095]);       // descansabrazos
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.CylinderGeometry(0.03, 0.025, 0.1, 10), pata, g, [sx * (A / 2 + 0.13), 0.05, -0.095 + sz * 0.38]);
+  add(rbox(0.36, 0.34, 0.13, 0.07), M(0xf1e3c8, 0.9), g, [0, ASIENTO_TELE + 0.2, -0.2], [-0.2, 0, 0.05]);         // cojines decorativos, donde no estorban
+  add(rbox(0.4, 0.38, 0.14, 0.07), M(0xe3a32f, 0.9), g, [-1.2, ASIENTO_TELE + 0.21, -0.2], [-0.2, 0, 0.12]);
+}
 const grupoTele = new THREE.Group(); grupoTele.visible = false; raiz.add(grupoTele);
 grupoTele.position.set(TELE[0], 0, TELE[1]); grupoTele.rotation.y = Math.atan2(0.15 - TELE[0], SOFA_TELE - TELE[1]);   // mira al sillón
 const programa = document.createElement('canvas'); programa.width = 256; programa.height = 144;
@@ -321,8 +336,7 @@ const tele = {
   },
 };
 function modoTele(activo = true) {
-  gSofa.position.z = activo ? SOFA_TELE : ZF + 0.62;
-  gSofa.scale.set(...(activo ? ESC_SOFA_TELE : [1, 1, 1]));
+  gSofa.visible = !activo; sofaTele.visible = activo;
   for (const m of teleMuro) m.visible = !activo;
   grupoTele.visible = luzTele.visible = ropa.visible = activo;
 }
@@ -332,8 +346,8 @@ return {
   puntos: { mesa: MESA, alturaMesa: ALTURA_MESA, puerta: [(PUERTA.x0 + PUERTA.x1) / 2, ZF], sofa: [0.15, ZF + 0.62], tele: [-2.55, ZF + 0.3],
     alturaAsiento: 0.665,
     // con modoTele: el sillón (centro, altura del asiento, orilla de enfrente y centro de cada cojín) y la tele
-    sofaTele: [0.15, SOFA_TELE], asientoTele: 0.665 * ESC_SOFA_TELE[1], frenteSofaTele: SOFA_TELE + 0.475 * ESC_SOFA_TELE[2],
-    cojinesTele: [0.15 - 0.53 * ESC_SOFA_TELE[0], 0.15 + 0.53 * ESC_SOFA_TELE[0]], teleFrente: TELE },
+    sofaTele: [0.15, SOFA_TELE], asientoTele: ASIENTO_TELE, frenteSofaTele: SOFA_TELE + FRENTE_TELE, respaldoTele: RESPALDO_TELE,
+    cojinesTele: [0.15 - 0.53 * ANCHO_TELE, 0.15 + 0.53 * ANCHO_TELE], teleFrente: TELE },
   // La sala tiene una sola luz: de día (luz cálida de ventana alta a la izquierda).
   horas: {
     dia() { renderer.toneMappingExposure = 1.0; scene.background = fondo; scene.environment = entorno; scene.environmentIntensity = 0.35; },
