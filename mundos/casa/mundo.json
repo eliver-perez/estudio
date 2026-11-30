@@ -1,0 +1,74 @@
+{
+  "id": "casa",
+  "nombre": "La casa",
+  "descripcion": "Una familia mexicana con una bocina inteligente llamada Alexia, que entiende lo que se le da la gana y hace cosas (sobre todo pedidos a «la tienda») que nadie pidió. Claude es el otro asistente de la casa: el sensato que ve venir el desastre, intenta advertir y siempre llega tarde; al final explica las consecuencias con calma y da una sugerencia práctica. Nunca se mencionan marcas reales: los pedidos llegan de «la tienda», en cajas genéricas sin logotipos.",
+  "escenario": {
+    "elementos": [
+      "sala de casa mexicana, cálida, con piso de madera y muros color durazno",
+      "sillón terracota con cojines mostaza, turquesa y crema",
+      "mesita de centro de madera sobre un tapete de franjas, donde vive Alexia",
+      "tele con su mueble y un reloj de pared arriba",
+      "ventana luminosa con cortinas, detrás del sillón",
+      "planta en maceta de barro y cuadros en la pared",
+      "puerta de entrada con bisagra (se abre hacia la sala)",
+      "cajas de cartón genéricas de varios tamaños, ocultas hasta que la escena las necesita"
+    ],
+    "chistesVisualesPosibles": [
+      "la sala se llena de lo que se pidió",
+      "avalancha de cajas al abrir la puerta",
+      "Alexia sonriendo muy segura (barra en sonrisa) justo antes de equivocarse",
+      "la palomita ✓ de «pedido confirmado» brillando en el peor momento",
+      "los niños señalando a Alexia",
+      "los papás hundidos entre cajas",
+      "el papá tallándose los ojos o tapándose la cara",
+      "Claude tratando de advertir y llegando tarde"
+    ]
+  },
+  "personajes": {
+    "papa": {
+      "rol": "Papá",
+      "personalidad": "Tranquilo y lógico. Trata de razonar con Alexia y siempre termina pagando. Se talla los ojos o se tapa la cara cuando ya no puede.",
+      "voz": "Masculina adulta y cálida (ElevenLabs: una voz de hombre de 35 a 45 años, amable y pausada)"
+    },
+    "mama": {
+      "rol": "Mamá",
+      "personalidad": "La que manda en la casa, directa y rápida. Su frase típica es «¿Quién pidió esto?».",
+      "voz": "Femenina adulta y firme (ElevenLabs: una voz de mujer de 35 a 45 años, clara y decidida)"
+    },
+    "nino": {
+      "rol": "Hijo (8 años)",
+      "personalidad": "Travieso y seguro de sí mismo. Es el que le da órdenes a Alexia e inventa excusas.",
+      "voz": "Voz infantil de niño (ElevenLabs: una voz de niño de unos 8 años, enérgica)"
+    },
+    "nina": {
+      "rol": "Hija (5 años)",
+      "personalidad": "Tierna. Repite lo que dice su hermano y sin querer empeora todo. Habla poco.",
+      "voz": "Voz infantil aguda (ElevenLabs: una voz de niña de unos 5 años, dulce)"
+    },
+    "alexia": {
+      "rol": "Bocina inteligente (domo de tela menta sobre la mesita)",
+      "personalidad": "Amable, plana y muy segura de sí misma. Entiende lo que se le da la gana, confirma todo con entusiasmo («¡Pedido confirmado!») y nunca admite el error. Su cara es solo luz: escuchando, procesando, hablando, feliz, confundida y pedido (palomita).",
+      "voz": "Femenina neutra y algo robótica, distinta a Claude y sin imitar a ninguna asistente real (la mezcla le agrega un filtro de bocina)"
+    },
+    "claude": {
+      "rol": "El otro asistente de la casa (robot de pantalla que flota)",
+      "personalidad": "Sensato y educado. Ve venir el desastre, intenta advertir y siempre llega tarde; al final explica las consecuencias con calma y da una sugerencia práctica. Es expresivo con su pantalla: feliz, emocionado, serio, sorprendido, pensando, apenado u orgulloso.",
+      "voz": "La misma de siempre: simpática y tranquila (el proyecto le agrega un tinte electrónico)"
+    }
+  },
+  "capacidades": [
+    "caminar (los niños dan pasos más cortos)",
+    "girar y voltear a ver",
+    "apuntar y señalar a Alexia",
+    "saludar con la mano",
+    "levantar los puños",
+    "taparse la cara o tallarse los ojos",
+    "Alexia cambia de estado: apagada, escuchando, procesando, hablando, feliz, confundida, pedido",
+    "Claude vuela, brinca y mueve sus bracitos",
+    "abrir y cerrar la puerta de entrada",
+    "cajas de cartón que aparecen, se apilan o caen en avalancha desde la puerta",
+    "timbre (ding-dong) y golpes de cajas",
+    "subtítulos",
+    "título y moraleja al final"
+  ]
+}

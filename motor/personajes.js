@@ -9,8 +9,17 @@ function joint(parent, pos = [0, 0, 0]) { const g = new THREE.Group(); g.positio
 function faceCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { c, g: c.getContext('2d'), t }; }
 const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
 
+// Opciones nuevas (todas opcionales; sin ellas el personaje sale idéntico al de siempre):
+//   casco: false · peinado: 'corto' | 'largo' | 'despeinado' | 'chongos' (moños color monoC) · lentes: 'cuadrados' | 'redondos' (armazón lentesC)
+//   cuello: color (cuello de playera polo) · pestanas: true · pecas: true · escala (tamaño total) · cabeza (tamaño de la cabeza relativo)
+//   parpadeo: desfase del parpadeo en segundos · ojos (tamaño, 1 = normal) · ojosRedondos: true · cejaAlta (px) · cejaCurva: true
+//   bocaAncha (1 = normal) · rubor (intensidad 0–1 de cachetes rosados) · sonrisa (sonrisa base si la coreografía no la da)
 function makeHuman(o) {
   const root = joint(scene); const R = { root, o };
+  const esc = o.escala ?? 1, cab = o.cabeza ?? 1; R.escala = esc;
+  if (esc !== 1) root.scale.setScalar(esc);
+  // Altura (en metros, sobre el piso) del centro de la cabeza: para cámaras y miradas con cualquier escala.
+  R.alturaCabeza = esc * (0.72 + 0.02 + 0.64 + 0.05 + 0.31 * cab);
   const hips = joint(root, [0, 0.72, 0]); R.hips = hips;
   const pants = mat(o.pants), shoe = mat(o.shoe, 0.7), skin = mat(o.skin, 0.55), shirt = mat(o.shirt, 0.7);
   R.legs = {};
@@ -51,45 +60,152 @@ function makeHuman(o) {
   // head
   const neck = joint(spine, [0, 0.64, 0]); R.neck = neck;
   part(neck, RB(0.18, 0.08, 0.18, 0.03), skin, [0, 0.02, 0]);
+  if (o.cuello != null) {  // cuello de playera polo: banda alrededor del cuello y dos solapas al frente
+    const cm = mat(o.cuello, 0.7);
+    part(spine, RB(0.3, 0.06, 0.28, 0.025), cm, [0, 0.655, 0]);
+    for (const s of [-1, 1]) { const f = part(spine, RB(0.11, 0.075, 0.025, 0.012), cm, [s * 0.065, 0.62, o.torsoD / 2 + 0.005]); f.rotation.z = s * 0.45; }
+  }
   const head = joint(neck, [0, 0.05, 0]); R.head = head;
+  if (cab !== 1) head.scale.setScalar(cab);
   R.face = faceCanvas(256, 256);
   const fm = new THREE.MeshStandardMaterial({ map: R.face.t, roughness: 0.55 });
   const hm = new THREE.Mesh(RB(0.62, 0.62, 0.6, 0.1), [skin, skin, mat(o.hair, 0.8), skin, fm, skin]);
   hm.position.y = 0.31; hm.castShadow = hm.receiveShadow = true; head.add(hm);
   part(head, RB(0.09, 0.1, 0.08, 0.03), mat(o.nose, 0.55), [0, 0.27, 0.32]);
   for (const s of [-1, 1]) part(head, RB(0.05, 0.12, 0.09, 0.02), skin, [s * 0.32, 0.3, 0]);
-  part(head, RB(0.64, 0.14, 0.5, 0.05), mat(o.hair, 0.85), [0, 0.5, -0.08]);
+  if (o.peinado) peinado(head, o);
+  else part(head, RB(0.64, 0.14, 0.5, 0.05), mat(o.hair, 0.85), [0, 0.5, -0.08]);
+  if (o.lentes) lentes(head, o);
   if (o.beard) {
     R.beard = faceCanvas(256, 128);
     const bm = new THREE.MeshStandardMaterial({ map: R.beard.t, roughness: 0.9 }), bs = mat(o.beardC, 0.9);
     const b = new THREE.Mesh(RB(0.66, 0.27, 0.64, 0.08), [bs, bs, bs, bs, bm, bs]); b.position.set(0, 0.1, 0.005); b.castShadow = true; head.add(b);
   }
   // hard hat
-  const hat = joint(head, [0, 0.6, 0]); R.hat = hat;
-  const hc = new THREE.MeshPhysicalMaterial({ color: o.hat, roughness: 0.3, clearcoat: 0.6 });
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.36, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), hc); dome.scale.set(1, 0.62, 1.04); dome.castShadow = true; hat.add(dome);
-  part(hat, RB(0.76, 0.04, 0.82, 0.02), hc, [0, 0.005, 0.05]);
-  part(hat, RB(0.07, 0.03, 0.6, 0.012), hc, [0, 0.205, 0]);
+  const hat = joint(head, [0, 0.6, 0]); R.hat = hat;  // sin casco queda vacío (la animación lo sigue usando)
+  if (o.casco !== false) {
+    const hc = new THREE.MeshPhysicalMaterial({ color: o.hat, roughness: 0.3, clearcoat: 0.6 });
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.36, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), hc); dome.scale.set(1, 0.62, 1.04); dome.castShadow = true; hat.add(dome);
+    part(hat, RB(0.76, 0.04, 0.82, 0.02), hc, [0, 0.005, 0.05]);
+    part(hat, RB(0.07, 0.03, 0.6, 0.012), hc, [0, 0.205, 0]);
+  }
   return R;
+}
+
+// Peinados hechos de bloques redondeados, en coordenadas de la cabeza (cubo de 0.62: x ±0.31, y 0–0.62, z ±0.30).
+function peinado(head, o) {
+  const hm = mat(o.hair, 0.85);
+  const P = (w, h, d, pos, rot = [0, 0, 0], r = 0.05, m = hm) => { const x = part(head, RB(w, h, d, r), m, pos); x.rotation.set(...rot); return x; };
+  const tipo = o.peinado;
+  // Base común: casquete arriba y nuca.
+  P(0.67, 0.13, 0.65, [0, 0.6, -0.005], [0, 0, 0], 0.06);
+  if (tipo === 'corto') {
+    P(0.66, 0.36, 0.1, [0, 0.43, -0.27]);
+    for (const s of [-1, 1]) P(0.04, 0.16, 0.46, [s * 0.32, 0.5, -0.06], [0, 0, 0], 0.018);
+    P(0.5, 0.06, 0.07, [0.04, 0.55, 0.3], [0, 0, -0.06], 0.025);
+  } else if (tipo === 'largo') {
+    P(0.69, 0.8, 0.12, [0, 0.26, -0.29]);                                   // caída de la nuca hasta los hombros
+    for (const s of [-1, 1]) {
+      P(0.07, 0.74, 0.5, [s * 0.35, 0.26, -0.06], [0, 0, 0], 0.03);         // lados
+      P(0.09, 0.66, 0.13, [s * 0.345, 0.24, 0.2], [0, 0, s * -0.03], 0.04); // mechones al frente que enmarcan la cara
+    }
+    P(0.62, 0.11, 0.08, [-0.02, 0.57, 0.3], [0, 0, 0.05], 0.04);            // fleco
+    P(0.3, 0.1, 0.08, [0.15, 0.56, 0.31], [0, 0, -0.16], 0.04);                 // fleco de lado
+  } else if (tipo === 'despeinado') {
+    P(0.66, 0.36, 0.1, [0, 0.43, -0.27]);
+    for (const s of [-1, 1]) P(0.04, 0.16, 0.46, [s * 0.32, 0.5, -0.06], [0, 0, 0], 0.018);
+    // mechones parados: bloques que salen hacia arriba y hacia afuera, cada uno con su ángulo
+    const mechones = [[-0.23, 0.12, 0.62], [-0.12, -0.02, 0.28], [-0.01, 0.16, -0.08], [0.11, 0.0, -0.34], [0.23, 0.13, -0.7],
+      [-0.05, -0.18, 0.12], [-0.2, -0.2, 0.45], [0.17, -0.2, -0.5]];
+    mechones.forEach(([x, z, rz], i) => P(0.12, 0.17 + (i % 3) * 0.03, 0.12, [x, 0.69, z], [z * 1.5, 0, rz * 1.15], 0.045));
+    P(0.15, 0.08, 0.07, [-0.1, 0.6, 0.31], [0.35, 0, 0.45], 0.03);            // mechones sobre la frente
+    P(0.13, 0.07, 0.07, [0.1, 0.6, 0.31], [0.35, 0, -0.4], 0.03);
+  } else if (tipo === 'chongos') {
+    P(0.66, 0.36, 0.1, [0, 0.43, -0.27]);
+    for (const s of [-1, 1]) P(0.04, 0.2, 0.46, [s * 0.32, 0.48, -0.06], [0, 0, 0], 0.018);
+    P(0.56, 0.08, 0.07, [0, 0.56, 0.3], [0, 0, 0], 0.03);                     // fleco corto
+    const moño = mat(o.monoC ?? 0xff6fa8, 0.5);
+    for (const s of [-1, 1]) {
+      const b = part(head, new THREE.SphereGeometry(0.135, 28, 20), hm, [s * 0.27, 0.71, -0.05]); b.scale.set(1, 0.95, 0.95);
+      for (const k of [-1, 1]) P(0.13, 0.1, 0.05, [s * 0.26 + k * 0.07, 0.69, 0.11], [0, 0, k * 0.4], 0.03, moño);  // moño al frente del chongo
+      P(0.055, 0.055, 0.06, [s * 0.26, 0.69, 0.125], [0, 0, 0], 0.02, moño);
+    }
+  }
+}
+
+// Lentes: armazón al frente de los ojos, puente sobre la nariz y patas hacia las orejas.
+function lentes(head, o) {
+  const m = mat(o.lentesC ?? 0x1c1c22, 0.35), ey = 0.296, z = 0.322;
+  for (const s of [-1, 1]) {
+    const ex = s * 0.106;
+    if (o.lentes === 'redondos') part(head, new THREE.TorusGeometry(0.068, 0.01, 10, 40), m, [ex, ey, z]);
+    else {
+      const W = 0.16, H = 0.13, b = 0.02;
+      part(head, RB(W, b, 0.022, 0.008), m, [ex, ey + H / 2, z]); part(head, RB(W, b, 0.022, 0.008), m, [ex, ey - H / 2, z]);
+      part(head, RB(b, H, 0.022, 0.008), m, [ex - W / 2 + b / 2, ey, z]); part(head, RB(b, H, 0.022, 0.008), m, [ex + W / 2 - b / 2, ey, z]);
+    }
+    // pata: tubo que sale de la orilla del armazón, dobla pegado a la esquina redondeada de la cabeza
+    // y corre hacia atrás por el costado hasta meterse en la oreja
+    const y = ey + 0.04, V = (x, yy, zz) => new THREE.Vector3(s * x, yy, zz);
+    const curva = new THREE.CatmullRomCurve3([V(0.18, y, z), V(0.255, y, 0.3), V(0.302, y, 0.243), V(0.316, y, 0.15), V(0.317, y - 0.01, 0.03)]);
+    part(head, new THREE.TubeGeometry(curva, 24, 0.009, 8, false), m);
+  }
+  part(head, RB(0.06, 0.018, 0.022, 0.008), m, [0, ey + 0.04, z + 0.03]);                   // puente, apoyado en la nariz
 }
 
 function drawHumanFace(R, st) {
   const g = R.face.g, o = R.o; g.fillStyle = o.skinHex; g.fillRect(0, 0, 256, 256);
-  g.fillStyle = 'rgba(255,120,120,0.22)'; rr(g, 30, 150, 40, 18, 9); rr(g, 186, 150, 40, 18, 9);
+  if (o.rubor == null) { g.fillStyle = 'rgba(255,120,120,0.22)'; rr(g, 30, 150, 40, 18, 9); rr(g, 186, 150, 40, 18, 9); }
+  else {  // cachetes más rosados y redondos (rubor = intensidad 0–1)
+    g.fillStyle = `rgba(255,95,125,${o.rubor})`;
+    for (const x of [48, 208]) { g.beginPath(); g.ellipse(x, 162, 25, 15, 0, 0, 7); g.fill(); }
+  }
+  if (o.pecas) {  // pecas en las mejillas y el puente de la nariz
+    g.fillStyle = o.pecasHex ?? 'rgba(125,62,30,0.5)';
+    for (const [x, y, r] of [[40, 152, 3.2], [52, 160, 2.6], [36, 166, 2.4], [62, 150, 2.2], [48, 145, 2.0], [100, 160, 2.0], [110, 168, 1.8]])
+      for (const s of [-1, 1]) { g.beginPath(); g.arc(s < 0 ? x : 256 - x, y, r, 0, 7); g.fill(); }
+  }
   // eyes
   const ey = 112, eh = 44 * (1 - st.blink) * (1 - st.lid * 0.5), px = st.lookX * 9, py = st.lookY * 6;
-  for (const ex of [64, 152]) {
-    if (eh < 5) { g.fillStyle = '#1a1210'; rr(g, ex, ey + 18, 40, 6, 3); continue; }
-    g.fillStyle = '#ffffff'; rr(g, ex, ey + 22 - eh / 2, 40, eh, 10);
-    g.fillStyle = '#1a1210'; rr(g, ex + 11 + px, ey + 22 - Math.min(eh, 26) / 2 + py, 18, Math.min(eh, 26), 7);
-    g.fillStyle = '#ffffff'; rr(g, ex + 13 + px, ey + 22 - Math.min(eh, 26) / 2 + py + 3, 6, 6, 3);
+  const k = o.ojos ?? 1, ew = 40 * k, ekh = eh * k, pw = 18 * k, ph = Math.min(ekh, 26 * k);  // k: tamaño de ojos (1 = normal)
+  for (const ex0 of [64, 152]) {
+    const ex = ex0 + 20 - ew / 2;
+    const ext = ex0 < 128 ? -1 : 1, xo = ext < 0 ? ex : ex + ew;  // lado exterior del ojo (para las pestañas)
+    if (eh < 5) {
+      g.fillStyle = '#1a1210'; rr(g, ex, ey + 18, ew, 6, 3);
+      if (o.pestanas) { g.strokeStyle = '#1a1210'; g.lineWidth = 3.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(xo, ey + 21); g.lineTo(xo + ext * 8, ey + 25); g.stroke(); }
+      continue;
+    }
+    if (o.ojosRedondos) {  // ojos redondos con pupila grande y dos brillos
+      const ecx = ex + ew / 2, ecy = ey + 22, pr = 12 * k, prh = Math.min(ekh / 2, 14 * k);
+      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(ecx, ecy, ew / 2, ekh / 2, 0, 0, 7); g.fill();
+      g.save(); g.beginPath(); g.ellipse(ecx, ecy, ew / 2, ekh / 2, 0, 0, 7); g.clip();
+      g.fillStyle = '#1a1210'; g.beginPath(); g.ellipse(ecx + px, ecy + py + 2, pr, prh, 0, 0, 7); g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(ecx + px + 4 * k, ecy + py - 4 * k, 4.5 * k, 0, 7); g.fill();
+      g.beginPath(); g.arc(ecx + px - 5 * k, ecy + py + 7 * k, 2 * k, 0, 7); g.fill(); g.restore();
+    } else {
+      g.fillStyle = '#ffffff'; rr(g, ex, ey + 22 - ekh / 2, ew, ekh, 10 * k);
+      g.fillStyle = '#1a1210'; rr(g, ex + 11 * k + px, ey + 22 - ph / 2 + py, pw, ph, 7 * k);
+      g.fillStyle = '#ffffff'; rr(g, ex + 13 * k + px, ey + 22 - ph / 2 + py + 3 * k, 6 * k, 6 * k, 3 * k);
+    }
+    if (o.pestanas) {  // párpado marcado (línea fina arriba) y dos pestañas en la esquina exterior
+      const top = ey + 22 - ekh / 2;
+      g.fillStyle = '#1a1210'; rr(g, ex + 2, top - 1.5, ew - 4, 3.5, 1.75);
+      g.strokeStyle = '#1a1210'; g.lineWidth = 3.5; g.lineCap = 'round';
+      for (const [dx, dy, lx, ly] of [[0, 3, 9, -5], [-6, 9, 10, -1]]) { g.beginPath(); g.moveTo(xo - ext * (6 + dx), top + dy - 2); g.lineTo(xo + ext * lx * 0.9, top + dy + ly - 2); g.stroke(); }
+    }
   }
   // brows
+  // cejas: suben solas si los ojos son más grandes; cejaAlta (px) las sube más; cejaCurva las dibuja en arco
   g.fillStyle = o.browHex;
+  const by0 = ey - 10 - (k !== 1 ? 22 * (k - 1) : 0) - (o.cejaAlta ?? 0);
   for (const [ex, s] of [[64, -1], [152, 1]]) {
-    g.save(); g.translate(ex + 20, ey - 10 - st.browY * 120); g.rotate(s * st.browTilt); rr(g, -24, -6, 48, o.browThick, 5); g.restore();
+    g.save(); g.translate(ex + 20, by0 - st.browY * 120); g.rotate(s * st.browTilt);
+    if (o.cejaCurva) { g.strokeStyle = o.browHex; g.lineWidth = o.browThick; g.lineCap = 'round'; g.beginPath(); g.moveTo(-21, 2); g.quadraticCurveTo(0, -14, 21, 2); g.stroke(); }
+    else rr(g, -24, -6, 48, o.browThick, 5);
+    g.restore();
   }
-  if (!o.beard) drawMouth(g, 128, 198, st, '#5a1c16', o.skinHex);
+  if (!o.beard) drawMouth(g, 128, 198, o.bocaAncha ? { ...st, ancho: o.bocaAncha } : st, '#5a1c16', o.skinHex);
   R.face.t.needsUpdate = true;
   if (o.beard) {
     const b = R.beard.g; b.fillStyle = o.beardHex; b.fillRect(0, 0, 256, 128);
@@ -101,12 +217,12 @@ function drawHumanFace(R, st) {
 }
 // cartoon mouth: line -> rounded rect opening; shapes 0 closed,1 small,2 mid,3 wide,4 'o'; smile bends the line
 function drawMouth(g, cx, cy, st, inner, bg) {
-  const shp = st.mouth;
+  const shp = st.mouth, a = st.ancho ?? 1;  // ancho: boca más amplia (1 = normal)
   if (shp === 0) {
     g.strokeStyle = inner; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath();
-    g.moveTo(cx - 30, cy - st.smile * 8); g.quadraticCurveTo(cx, cy + st.smile * 12, cx + 30, cy - st.smile * 8); g.stroke(); return;
+    g.moveTo(cx - 30 * a, cy - st.smile * 8); g.quadraticCurveTo(cx, cy + st.smile * 12 * a, cx + 30 * a, cy - st.smile * 8); g.stroke(); return;
   }
-  const W_ = [0, 46, 58, 64, 30][shp], H_ = [0, 12, 24, 36, 30][shp];
+  const W_ = [0, 46, 58, 64, 30][shp] * a, H_ = [0, 12, 24, 36, 30][shp];
   g.fillStyle = inner; rr(g, cx - W_ / 2, cy - H_ / 2, W_, H_, Math.min(10, H_ / 2));
   if (shp >= 2) { g.fillStyle = '#f2ede6'; rr(g, cx - W_ / 2 + 5, cy - H_ / 2 + 2, W_ - 10, 6, 3); }
   if (shp >= 2 && shp !== 4) { g.fillStyle = '#c8574d'; rr(g, cx - W_ / 4, cy + H_ / 2 - 9, W_ / 2, 7, 4); }
@@ -301,5 +417,83 @@ function poseClaude(C, emo = 'neutral') {
   drawClaudeFace(C,{emo,mouth:0,t:0.3});
 }
 
-  return { makeHuman, drawHumanFace, drawMouth, makeClaude, drawClaudeFace, poseClaude, RB, mat, part, joint, faceCanvas, rr };
+// ---------- Bocina inteligente (tipo 'bocina'): domo bajo de tela con base y botón blancos ----------
+// Su cara es solo luz: una barra al frente del domo que cambia de forma según el estado (ver drawBocina).
+// Opciones: color (tela, número), telaHex (la misma, texto), luzHex (color de la luz), radio (m).
+// La raíz queda a la altura de la base: ponla encima de la mesa (root.position.y = altura de la mesa).
+const ESTADOS_BOCINA = ['apagada', 'escuchando', 'procesando', 'hablando', 'feliz', 'confundida', 'pedido'];
+function makeBocina(o = {}) {
+  const root = joint(scene); const B = { root, o };
+  const R0 = o.radio ?? 0.16, HY = 0.68, BASE = 0.032;
+  const telaHex = o.telaHex ?? '#72cdb0', luzHex = o.luzHex ?? '#7dffd8';
+  B.luzHex = luzHex;
+  // tela tejida (textura con trama fina)
+  const tc = faceCanvas(256, 256), tg = tc.g;
+  tg.fillStyle = telaHex; tg.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 4) for (let x = 0; x < 256; x += 4) {
+    tg.fillStyle = ((x + y) / 4) % 2 ? 'rgba(255,255,255,0.10)' : 'rgba(0,40,30,0.10)'; tg.fillRect(x, y, 3, 3);
+  }
+  tc.t.wrapS = tc.t.wrapT = THREE.RepeatWrapping; tc.t.repeat.set(6, 3); tc.t.needsUpdate = true;
+  const tela = new THREE.MeshStandardMaterial({ map: tc.t, roughness: 0.95, bumpMap: tc.t, bumpScale: 0.6 });
+  const blanco = new THREE.MeshPhysicalMaterial({ color: 0xf5f5f0, roughness: 0.35, clearcoat: 0.5 });
+  part(root, new THREE.CylinderGeometry(R0 * 1.03, R0 * 1.06, BASE, 64), blanco, [0, BASE / 2, 0]);
+  part(root, new THREE.CylinderGeometry(R0 * 1.035, R0 * 1.035, 0.006, 64), mat(0xd9dcd6, 0.5), [0, BASE + 0.001, 0]);
+  const domo = part(root, new THREE.SphereGeometry(R0, 72, 36, 0, Math.PI * 2, 0, Math.PI / 2), tela, [0, BASE, 0]); domo.scale.set(1, HY, 1);
+  const boton = part(root, new THREE.CylinderGeometry(R0 * 0.3, R0 * 0.32, 0.016, 48), blanco, [0, BASE + R0 * HY - 0.004, 0]);
+  part(root, new THREE.CylinderGeometry(R0 * 0.12, R0 * 0.12, 0.004, 32), mat(0xe4e6e0, 0.4), [0, BASE + R0 * HY + 0.0055, 0]);
+  // cara de luz: una franja de esfera apenas más grande que el domo. Su textura base es una zona de tela más oscura
+  // (para que la luz contraste) y la luz se dibuja en el mapa emisivo, que se redibuja cada cuadro.
+  B.cara = faceCanvas(512, 256);
+  const fondo = faceCanvas(512, 256), fg = fondo.g;
+  fg.clearRect(0, 0, 512, 256); fg.filter = 'blur(14px)'; fg.fillStyle = o.zonaHex ?? 'rgba(28,92,78,0.78)'; rr(fg, 60, 44, 392, 168, 84); fg.filter = 'none'; fondo.t.needsUpdate = true;
+  const caraM = new THREE.MeshStandardMaterial({ map: fondo.t, transparent: true, roughness: 0.9, emissive: 0xffffff, emissiveMap: B.cara.t, emissiveIntensity: 1.5,
+    depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  const franja = new THREE.Mesh(new THREE.SphereGeometry(R0 * 1.004, 64, 24, Math.PI / 2 - 0.8, 1.6, 0.74, 0.86), caraM);
+  franja.position.y = BASE; franja.scale.set(1, HY, 1); franja.renderOrder = 2; root.add(franja);
+  // resplandor alrededor (sprite aditivo) y una luz menta muy suave que tiñe la mesa
+  const hc = faceCanvas(128, 128), hg = hc.g, grad = hg.createRadialGradient(64, 64, 6, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(0.35, 'rgba(255,255,255,0.45)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+  hg.fillStyle = grad; hg.fillRect(0, 0, 128, 128); hc.t.needsUpdate = true;
+  B.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: hc.t, color: new THREE.Color(luzHex), transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  B.halo.scale.set(R0 * 3.2, R0 * 2.2, 1); B.halo.position.set(0, BASE + R0 * 0.35, 0); root.add(B.halo);
+  B.luz = new THREE.PointLight(new THREE.Color(luzHex), 0.05, R0 * 8, 2); B.luz.position.set(0, BASE + R0 * 0.4, R0 * 1.3); root.add(B.luz);
+  Object.assign(B, { domo, boton, franja, R0, BASE, altura: BASE + R0 * HY });
+  drawBocina(B, { estado: 'apagada', t: 0 });
+  return B;
+}
+
+// Dibuja la cara de luz. st: { estado, env (volumen 0–1 al hablar), t (segundos), brillo (0–1) }
+function drawBocina(B, st = {}) {
+  const g = B.cara.g, W = 512, H = 256, cx = 256, cy = 128, col = B.luzHex, t = st.t || 0;
+  const estado = ESTADOS_BOCINA.includes(st.estado) ? st.estado : 'apagada';
+  g.clearRect(0, 0, W, H); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);  // negro = no suma luz
+  g.save(); g.shadowColor = col; g.shadowBlur = 22; g.lineCap = 'round'; g.lineJoin = 'round';
+  const barra = (alpha, x = cx - 150, w = 300, h = 26) => { g.globalAlpha = alpha; g.fillStyle = col; rr(g, x, cy - h / 2, w, h, h / 2); };
+  const trazo = (alpha, ancho, dibujar) => { g.globalAlpha = alpha; g.strokeStyle = col; g.lineWidth = ancho; g.beginPath(); dibujar(); g.stroke(); };
+  if (estado === 'apagada') barra(0.06);
+  else if (estado === 'escuchando') barra(0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * 4.2)));
+  else if (estado === 'procesando') {
+    barra(0.25);
+    const k = (t * 1.5) % 1, x = cx - 150 + k * 300;  // una luz que recorre la barra de izquierda a derecha
+    g.save(); g.beginPath(); g.roundRect(cx - 150, cy - 13, 300, 26, 13); g.clip();
+    const gr = g.createLinearGradient(x - 90, 0, x + 30, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.65, col); gr.addColorStop(0.9, '#ffffff'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.globalAlpha = 1; g.fillStyle = gr; g.fillRect(x - 90, cy - 13, 120, 26); g.restore();
+  } else if (estado === 'hablando') {
+    const e = Math.max(0, Math.min(1, st.env || 0)), n = 11;
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1) - 0.5, perfil = Math.cos(u * Math.PI) * 0.8 + 0.2;
+      const h = 20 + e * 150 * perfil * (0.75 + 0.25 * Math.sin(t * 23 + i * 1.7));
+      g.globalAlpha = 0.6 + 0.4 * e; g.fillStyle = col; rr(g, cx - 150 + i * (300 / (n - 1)) - 9, cy - h / 2, 18, h, 9);
+    }
+  } else if (estado === 'feliz') trazo(1, 26, () => { g.moveTo(cx - 140, cy - 34); g.quadraticCurveTo(cx, cy + 74, cx + 140, cy - 34); });
+  else if (estado === 'confundida') {
+    trazo(0.9, 20, () => { for (let x = -150; x <= 70; x += 4) { const y = cy + Math.sin((x + 150) / 220 * Math.PI * 3) * 16; x === -150 ? g.moveTo(cx + x, y) : g.lineTo(cx + x, y); } });
+    g.globalAlpha = 1; g.fillStyle = col; g.font = 'bold 150px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', cx + 140, cy + 6);
+  } else if (estado === 'pedido') trazo(1, 30, () => { g.moveTo(cx - 80, cy + 2); g.lineTo(cx - 20, cy + 60); g.lineTo(cx + 95, cy - 62); });
+  g.restore(); B.cara.t.needsUpdate = true;
+  const brillo = st.brillo ?? (estado === 'apagada' ? 0.05 : 0.5);
+  B.halo.material.opacity = 0.04 + brillo * 0.32; B.luz.intensity = brillo * 0.35;
+}
+
+  return { makeHuman, drawHumanFace, drawMouth, makeClaude, drawClaudeFace, poseClaude, makeBocina, drawBocina, ESTADOS_BOCINA, RB, mat, part, joint, faceCanvas, rr };
 }

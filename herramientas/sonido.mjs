@@ -44,6 +44,29 @@ const EFECTOS = {
     return norm(out);
   },
   destello: () => { const out = new Float32Array(SR); [1568, 2093, 2637, 3136].forEach((f, k) => poner(out, decae(tono(f, 0.6), 6), k * 0.07)); return norm(out); },
+  // timbre de casa: ding (mi) – dong (do), campana con parciales inarmónicos
+  timbre: () => {
+    const out = new Float32Array(Math.ceil(2.4 * SR));
+    const campana = (f) => [[1, 1, 2.2], [2.0, 0.45, 3.5], [2.76, 0.25, 5], [5.4, 0.08, 9]].map(([m, g, k]) => decae(tono(f * m, 1.8), k).map(v => v * g)).reduce((a, b) => a.map((v, i) => v + b[i]));
+    poner(out, envolvente(campana(659.25), 0.004, 0.3), 0); poner(out, envolvente(campana(523.25), 0.004, 0.3), 0.5);
+    return norm(out);
+  },
+  // golpes sordos de cartón: varias cajas que caen y se acomodan durante d segundos
+  cajasCayendo: (d = 1.6) => {
+    const out = new Float32Array(Math.ceil((d + 0.6) * SR)), n = Math.round(d * 9);
+    for (let k = 0; k < n; k++) {
+      const t = (k / n) * d + (rnd() - 0.5) * 0.08, g = 0.5 + rnd() * 0.5;
+      const golpe = decae(biquad(noise(0.18 * SR | 0), 'lp', 260 + rnd() * 160), 22);
+      const cuerpo = decae(tono(70 + rnd() * 50, 0.2), 18);
+      const carton = decae(biquad(noise(0.08 * SR | 0), 'bp', 700 + rnd() * 500, 1.2), 45);
+      poner(out, golpe.map((v, i) => v * 1.6 + cuerpo[i] * 0.9 + (carton[i] ?? 0) * 0.5), Math.max(0, t), g);
+    }
+    return norm(biquad(out, 'lp', 3000));
+  },
+  // Alexia empieza a escuchar: tono suave que sube
+  alexiaEscucha: () => { const d = 0.42, x = tono(t => 520 + 420 * (t / d) ** 0.7, d), y = tono(t => 1040 + 840 * (t / d) ** 0.7, d); return norm(envolvente(x.map((v, i) => (v + y[i] * 0.25) * Math.sin(Math.PI * i / x.length)), 0.02, 0.1)); },
+  // Alexia confirma: dos notas alegres hacia arriba
+  alexiaConfirma: () => { const out = new Float32Array(Math.ceil(0.7 * SR)); [[784, 0], [1175, 0.13]].forEach(([f, t]) => { const a = tono(f, 0.4), b = tono(f * 2, 0.4, 'tri'); poner(out, decae(envolvente(a.map((v, i) => v + b[i] * 0.2), 0.005, 0.05), 7), t); }); return norm(out); },
 };
 
 // ---------- ambiente ----------
@@ -56,6 +79,21 @@ function ambienteObra(N, DUR, { reversa = [] } = {}) {
   for (const t0 of reversa) for (let k = 0; k < 4; k++) poner(amb, EFECTOS.pitidoReversa(), t0 + k * 0.48, 0.035);
   for (let t0 = 3; t0 < DUR; t0 += 3.7) poner(amb, EFECTOS.clank(), t0 + (rnd() - 0.5) * 1.6, 0.015 + rnd() * 0.015);
   for (let t0 = 5; t0 < DUR; t0 += 6.3) { const tt = t0 + (rnd() - 0.5) * 2; const n = 2 + Math.floor(rnd() * 2); for (let k = 0; k < n; k++) poner(amb, EFECTOS.pajaro(), tt + k * 0.14, 0.02); }
+  return amb;
+}
+// Sala de casa: refrigerador muy bajo, tic-tac de reloj lejano, autos ocasionales por la ventana y pajaritos muy bajos.
+function ambienteCasa(N, DUR) {
+  const amb = new Float32Array(N);
+  const zumbido = norm(biquad(noise(N), 'lp', 140));
+  for (let i = 0; i < N; i++) { const t = i / SR; amb[i] += (Math.sin(2 * Math.PI * 60 * t) * 0.5 + Math.sin(2 * Math.PI * 120 * t) * 0.3 + Math.sin(2 * Math.PI * 180 * t) * 0.1 + zumbido[i] * 0.6) * 0.008 * (0.9 + 0.1 * Math.sin(2 * Math.PI * 0.05 * t)); }
+  const tic = (f) => norm(decae(biquad(noise(0.03 * SR | 0), 'bp', f, 4), 160));
+  const tics = [biquad(tic(3400), 'lp', 2500), biquad(tic(2700), 'lp', 2500)];
+  for (let t0 = 0.3, k = 0; t0 < DUR; t0 += 1, k++) poner(amb, tics[k % 2], t0, 0.03);
+  for (let t0 = 4 + rnd() * 3; t0 < DUR; t0 += 8 + rnd() * 6) {   // un auto que pasa afuera
+    const d = 2.6 + rnd(), x = biquad(biquad(noise(d * SR | 0), 'lp', 650), 'hp', 70), n = x.length;
+    poner(amb, norm(x.map((v, i) => v * Math.sin(Math.PI * i / n) ** 3)), t0, 0.035);
+  }
+  for (let t0 = 3; t0 < DUR; t0 += 5.5 + rnd() * 3) { const n = 2 + Math.floor(rnd() * 3); for (let k = 0; k < n; k++) poner(amb, EFECTOS.pajaro(), t0 + k * 0.15, 0.007); }
   return amb;
 }
 // ---------- música: cuerdas punteadas (Karplus-Strong), C-Am-F-G ----------
@@ -83,6 +121,7 @@ export async function sonido({ dir, build }) {
   // ambiente: 'obra' (viento, maquinaria, pájaros, pitidos de reversa) o 'ninguno'
   const AMBIENTES = {
     obra: () => ambienteObra(N, DUR, plan),
+    casa: () => ambienteCasa(N, DUR),
     ninguno: () => new Float32Array(N),
     // aquí se agregan ambientes de otros mundos, por ejemplo 'oficina'
   };
@@ -103,11 +142,18 @@ export async function sonido({ dir, build }) {
   }
   const mus = plan.musica === false ? new Float32Array(N) : musica(N, DUR, plan.bajarMusica || []);
   escribirWav(path.join(build, 'ambiente.wav'), amb); escribirWav(path.join(build, 'efectos.wav'), sfx); escribirWav(path.join(build, 'musica.wav'), mus);
-  // voices + mix (Claude's voice gets a light electronic tint)
+  // voces + mezcla. El tinte de cada voz depende del tipo de personaje en el elenco del mundo:
+  // Claude lleva un tinte electrónico ligero; una bocina suena a bocina (banda angosta, resonancia y un eco muy corto).
+  const { ELENCO = {} } = await import(pathToFileURL(path.join(dir, '..', '..', 'elenco.js')).href).catch(() => ({}));
+  const TINTES = {
+    claude: ',asetrate=44100*1.04,aresample=44100,aecho=0.8:0.6:18:0.25,highpass=f=150',
+    bocina: ',highpass=f=320,lowpass=f=5200,equalizer=f=2400:t=q:w=1.1:g=6,equalizer=f=700:t=q:w=1:g=-3,aecho=0.7:0.45:7:0.2,volume=1.25',
+  };
   const inp = [], fl = [], lab = [];
   TL.lines.forEach((l, i) => {
     inp.push('-i', path.join(RAIZ, l.wav));
-    const fx = l.who === 'claude' ? ',asetrate=44100*1.04,aresample=44100,aecho=0.8:0.6:18:0.25,highpass=f=150' : '';
+    const tipo = ELENCO[l.who]?.tipo ?? (l.who === 'claude' ? 'claude' : 'humano');
+    const fx = TINTES[tipo] ?? '';
     fl.push(`[${i}]volume=1.0${fx},adelay=${Math.round(l.aud * 1000)}:all=1[v${i}]`); lab.push(`[v${i}]`);
   });
   const k = TL.lines.length;

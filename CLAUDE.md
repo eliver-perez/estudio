@@ -6,19 +6,24 @@ El dueño del proyecto escribe o aprueba los guiones y genera las voces (ElevenL
 
 ## Mundos
 
-Un **mundo** es un lugar con su propio escenario, su luz, su elenco, su banco de ideas y sus episodios: la obra, la oficina, un restaurante… Todos los mundos comparten **el mismo motor** (`motor/`, `player.html` y `herramientas/`): animación, caras, boca, render y sonido. Cuando se mejora el motor, mejoran todos los mundos.
+Un **mundo** es un lugar con su propio escenario, su luz, su elenco, su banco de ideas y sus episodios. Todos los mundos comparten **el mismo motor** (`motor/`, `player.html` y `herramientas/`): animación, caras, boca, bocinas, render y sonido. Cuando se mejora el motor, mejoran todos los mundos.
 
-Hoy existe un mundo: **`obra`** (parque solar en construcción; jefe, empleado y Claude).
+| Mundo | Lugar | Elenco (llaves de `elenco.js`) | Episodios |
+|---|---|---|---|
+| `obra` | Parque solar en construcción, al aire libre, luz de tarde | `jefe`, `emp`, `claude` | `la-fila-40` |
+| `casa` | Sala de una casa mexicana, interior cálido | `papa`, `mama`, `nino`, `nina`, `alexia` (bocina), `claude` | `presentacion` (prueba, con voces de marcador) |
+
+**Casa**, en una línea: una familia con una bocina inteligente, Alexia, que entiende lo que se le da la gana y hace pedidos que nadie pidió; Claude es el otro asistente de la casa, el sensato que ve venir el desastre y siempre llega tarde. Nunca se mencionan marcas reales: los pedidos llegan de «la tienda», en cajas genéricas sin logotipos.
 
 ```
 player.html                        Reproductor genérico: ?mundo=<m>&ep=<e> (+ preview, w, h). Render, cámara, subtítulos, título, moraleja, fundidos y API window.renderFrame(t)
 motor/
-  personajes.js                    makeHuman() (humanos de bloques articulados), makeClaude() (robot con pantalla que flota), caras dibujadas, boca
-  animacion.js                     Resortes, fotogramas clave (kf), boca según la voz, parpadeo, animHuman()
+  personajes.js                    makeHuman() (humanos de bloques), makeClaude() (robot con pantalla que flota), makeBocina() (bocina con cara de luz), caras dibujadas, boca
+  animacion.js                     Resortes, fotogramas clave (kf), boca según la voz, parpadeo, animHuman(), animBocina()
 mundos/<mundo>/
   mundo.json                       Ficha del mundo: descripción, escenario, chistes visuales posibles, personajes (rol, personalidad, voz) y capacidades
-  set.js                           construirSet(): escenario + iluminación del mundo; devuelve actualizarLuz()
-  elenco.js                        ELENCO: los personajes del mundo (humanos y Claude)
+  set.js                           construirSet(): escenario + iluminación del mundo; devuelve actualizarLuz() y, si tiene, utilería y lugares
+  elenco.js                        ELENCO: los personajes del mundo (humanos, bocinas y Claude)
   ideas.md                         Banco de ideas: Pendientes, Usadas y Descartadas
   episodios/<ep>/
     episodio.json                  Guion: título, moraleja, líneas (quién habla, archivo de voz, texto, pausas)
@@ -27,13 +32,14 @@ mundos/<mundo>/
     sonidos.mjs                    Plan de efectos de sonido del episodio
 herramientas/                      Scripts de Node (línea de tiempo, sonido, render, vista previa, lista de mundos)
 .claude/skills/ideas-episodios/    Skill para proponer ideas y escribir guiones
+referencia_casa/                   Hojas de personajes aprobadas del mundo casa (familia, caras, Alexia)
 build/<mundo>/<ep>/                Generado (timeline.json, voces recortadas, mezcla.wav, pruebas/, cuadros/); no se edita a mano
 salida/<mundo>/<ep>.mp4            Video final generado
 ```
 
 ## Comandos
 
-Todos los comandos de episodio reciben **`mundo/episodio`**, por ejemplo `obra/la-fila-40`.
+Todos los comandos de episodio reciben **`mundo/episodio`**, por ejemplo `obra/la-fila-40` o `casa/presentacion`.
 
 | Comando | Qué hace |
 |---|---|
@@ -51,19 +57,21 @@ Si se escribe solo el episodio (`la-fila-40`), el comando explica el formato cor
 
 1. **Ideas y guion** con el skill `ideas-episodios`: lee `mundo.json` e `ideas.md`, propone ideas, escribe el guion y, cuando el usuario lo aprueba, crea `mundos/<mundo>/episodios/<ep>/episodio.json` y la lista de voces para ElevenLabs. Formato de `episodio.json`:
    - `titulo`, `moraleja` opcional (`["Moraleja:", "frase corta."]`), `inicio` (segundos antes de la primera línea, 2.4) y `colaFinal` (3.2).
-   - `lineas`: una entrada por línea con `id` (dos dígitos, `"01"`), `quien` (una llave de `elenco.js`: `jefe`, `emp`, `claude`…), `archivo` (el MP3) y `texto` (el subtítulo, exactamente lo que se dice).
+   - `lineas`: una entrada por línea con `id` (dos dígitos, `"01"`), `quien` (una llave de `elenco.js`: `jefe`, `papa`, `alexia`, `claude`…), `archivo` (el MP3) y `texto` (el subtítulo, exactamente lo que se dice).
    - Opcionales por línea: `pausaAntes` (silencio antes de la voz, para un gesto o una reacción) y `pausaDespues` (tiempo extra después del plano, por ejemplo para una toma aérea o un chiste visual).
    - No lleva campo `set`: el escenario lo define el mundo.
-2. **El usuario genera las voces** y las pone en `voces/` con los nombres del JSON. Verifica con `npm run mundos`.
+2. **El usuario genera las voces** y las pone en `voces/` con los nombres del JSON. Verifica con `npm run mundos`. (Para probar encuadres sin voces reales se pueden generar voces de marcador con ffmpeg, como en `casa/presentacion`.)
 3. **Línea de tiempo:** `npm run linea-tiempo -- <mundo>/<ep>`.
-4. **Coreografía** (`coreografia.js`). Usa `mundos/obra/episodios/la-fila-40/coreografia.js` como ejemplo de referencia: cópialo y reescribe `simulate(t, dt)` y la lista de planos (`SH_(desde, hasta, (p) => [posCámara, puntoAMirar])`). Toma los personajes de `cast` con las llaves del elenco (`const { jefe, emp, claude: cl } = cast;`). Usa `T('05')` para obtener los tiempos de la línea 05:
-   - `t0`: empieza su plano.
-   - `aud`: empieza la voz.
-   - `end`: termina la voz.
-   - `t1`: termina el plano.
+4. **Coreografía** (`coreografia.js`). Ejemplos de referencia: `mundos/obra/episodios/la-fila-40/coreografia.js` (exteriores, Claude volando, toma aérea) y `mundos/casa/episodios/presentacion/coreografia.js` (interior, niños, bocina, puerta y cajas). Copia el más parecido y reescribe `simulate(t, dt)` y la lista de planos (`SH_(desde, hasta, (p) => [posCámara, puntoAMirar], fov)`; `fov` es opcional, 36 por defecto).
+   - La función recibe `{ THREE, LN, LINES, DUR, anim, kit, cast, set }`. Toma los personajes de `cast` con las llaves del elenco (`const { papa, mama, alexia, claude: cl } = cast;`) y la utilería y los lugares de `set` (lo que devuelve `construirSet` del mundo).
+   - Usa `T('05')` para obtener los tiempos de la línea 05:
+     - `t0`: empieza su plano.
+     - `aud`: empieza la voz.
+     - `end`: termina la voz.
+     - `t1`: termina el plano.
 
    Nunca uses segundos fijos para algo que dependa del diálogo.
-5. **Sonidos** (`sonidos.mjs`): elige el `ambiente` del mundo (`'obra'` o `'ninguno'`), pon pasos donde caminen, un `whoosh` cuando Claude vuele o la cámara se mueva mucho, un `blip` cuando Claude cambie de emoción y un remate (`trombonTriste`, `destello`, `boing`) en los chistes visuales. Corre `npm run sonido -- <mundo>/<ep>`.
+5. **Sonidos** (`sonidos.mjs`): elige el `ambiente` del mundo (`'obra'`, `'casa'` o `'ninguno'`), pon pasos donde caminen, un `whoosh` cuando Claude vuele o la cámara se mueva mucho, un `blip` cuando Claude cambie de emoción y un remate (`trombonTriste`, `destello`, `boing`) en los chistes visuales. Corre `npm run sonido -- <mundo>/<ep>`.
 6. **Imágenes de prueba:** `npm run render -- <mundo>/<ep> --prueba=…`, con un segundo dentro de cada plano. Mira las imágenes y aplica la lista de revisión de abajo.
 7. **Vista previa:** `npm run vista-previa -- <mundo>/<ep>` para revisar ritmo, actuación y pausas.
 8. **Render final:** `npm run render -- <mundo>/<ep>` (o `npm run episodio -- <mundo>/<ep>` para todo junto).
@@ -71,12 +79,12 @@ Si se escribe solo el episodio (`la-fila-40`), el comando explica el formato cor
 ## Cómo agregar un mundo nuevo
 
 1. Crea `mundos/<id>/` con:
-   - `mundo.json`: copia la estructura de `mundos/obra/mundo.json` (id, nombre, descripción, escenario con elementos y chistes visuales posibles, personajes con rol, personalidad y voz, capacidades). El skill de ideas depende de esta ficha.
-   - `set.js`: exporta `construirSet({ THREE, RoundedBoxGeometry, Sky, scene, renderer })`, que construye el escenario **y su luz** (cielo o techo, luces, sombras, niebla, `scene.environment`, `renderer.toneMappingExposure`) y devuelve `{ actualizarLuz(posCamara, puntoMirado) }`. `player.html` no crea luces: llama a `actualizarLuz` en cada cuadro antes de renderizar (por ejemplo, para centrar la cámara de sombras en lo que se ve). Usa `mundos/obra/set.js` como referencia. Un interior no necesita `Sky`.
+   - `mundo.json`: copia la estructura de `mundos/obra/mundo.json` o `mundos/casa/mundo.json` (id, nombre, descripción, escenario con elementos y chistes visuales posibles, personajes con rol, personalidad y voz, capacidades). El skill de ideas depende de esta ficha.
+   - `set.js`: exporta `construirSet({ THREE, RoundedBoxGeometry, Sky, scene, renderer })`, que construye el escenario **y su luz** (cielo o techo, luces, sombras, niebla, `scene.environment`, `renderer.toneMappingExposure`) y devuelve `{ actualizarLuz(posCamara, puntoMirado), … }`. `player.html` no crea luces: llama a `actualizarLuz` en cada cuadro antes de renderizar (por ejemplo, para centrar la cámara de sombras en lo que se ve). Todo lo demás que devuelva (utilería, lugares) le llega a la coreografía como `set`. Referencias: `mundos/obra/set.js` (exterior con `Sky`) y `mundos/casa/set.js` (interior con `RoomEnvironment`, sin cielo).
    - `elenco.js`: exporta `ELENCO` (ver «Personajes»).
    - `ideas.md` con las secciones `## Pendientes`, `## Usadas` y `## Descartadas`.
    - `episodios/`.
-2. Crea un **episodio corto de prueba** (dos o tres líneas) para verificar encuadres y luz con `--prueba`.
+2. Crea un **episodio corto de prueba** (dos a seis líneas) para verificar encuadres y luz con `--prueba`.
 3. Si el mundo necesita un **ambiente sonoro** nuevo, agrégalo en `herramientas/sonido.mjs`, en el objeto `AMBIENTES` (ahí está marcado el lugar, por ejemplo `'oficina'`).
 
 ## Personajes
@@ -85,15 +93,25 @@ Cada mundo declara a su elenco en `elenco.js`. Las llaves deben coincidir exacta
 
 ```js
 export const ELENCO = {
-  jefe:   { tipo: 'humano', skin: 0xc08560, skinHex: '#c08560', /* … */ },
-  emp:    { tipo: 'humano', /* … */ },
+  papa:   { tipo: 'humano', casco: false, peinado: 'corto', lentes: 'cuadrados', skin: 0xc68e62, skinHex: '#c68e62', /* … */ },
+  alexia: { tipo: 'bocina' },
   claude: { tipo: 'claude' },
 };
 ```
 
-`player.html` lo construye de forma genérica: `tipo: 'claude'` usa `makeClaude()` y `tipo: 'humano'` usa `makeHuman(spec)`. **Claude puede aparecer en cualquier mundo.** Para un personaje nuevo, copia una entrada humana y cambia los valores. Los colores numéricos (`0x…`) son del material 3D; los de texto (`'#…'`) se usan al dibujar la cara.
+`player.html` lo construye de forma genérica según el `tipo`:
 
-Parámetros de `makeHuman`:
+| `tipo` | Constructor | Qué es |
+|---|---|---|
+| `'humano'` | `makeHuman(spec)` | Persona de bloques articulados, con cara dibujada |
+| `'claude'` | `makeClaude()` | El robot con pantalla que flota. **Claude puede aparecer en cualquier mundo** y no se modifica |
+| `'bocina'` | `makeBocina(spec)` | Bocina inteligente con cara de luz (Alexia en `casa`) |
+
+Para un personaje nuevo, copia una entrada parecida y cambia los valores. Los colores numéricos (`0x…`) son del material 3D; los de texto (`'#…'`) se usan al dibujar la cara.
+
+### Humanos: parámetros de `makeHuman`
+
+Base (todos los humanos):
 
 | Parámetro | Tipo | Qué controla |
 |---|---|---|
@@ -103,9 +121,9 @@ Parámetros de `makeHuman`:
 | `shirt` | texto `'#…'` | Color de la camisa (torso, panza y mangas); también la franja central del chaleco |
 | `pants` | número | Color del pantalón |
 | `shoe` | número | Color de los zapatos |
-| `belt` | número | Color del cinturón |
-| `hair` | número | Color del pelo (parte de arriba y de atrás de la cabeza) |
-| `hat` | número | Color del casco. Hoy todos los humanos llevan casco de obra |
+| `belt` | número | Color del cinturón (en niños, el mismo del pantalón para que no se note) |
+| `hair` | número | Color del pelo |
+| `hat` | número | Color del casco de obra (si lo lleva) |
 | `legX` | metros | Separación de cada pierna desde el centro (0.12 delgado, 0.15 ancho) |
 | `legW` | metros | Grosor de las piernas (0.19 delgado, 0.22 robusto) |
 | `torsoW` | metros | Ancho del torso (0.54 delgado, 0.66 robusto); también separa los hombros |
@@ -118,9 +136,73 @@ Parámetros de `makeHuman`:
 | `beardC` | número | Color 3D de la barba (si `beard`) |
 | `beardHex` | texto | Color de la barba en la textura (si `beard`; debe coincidir con `beardC`) |
 | `browHex` | texto | Color de las cejas |
-| `browThick` | píxeles | Grosor de las cejas (9 delgadas, 13 gruesas) |
+| `browThick` | píxeles | Grosor de las cejas (8 delgadas, 13 gruesas) |
 
-Si un mundo necesita algo que `makeHuman` no tiene (sin casco, otro peinado, delantal, lentes…), agrégalo como un parámetro opcional nuevo en `motor/personajes.js` que no cambie a los personajes existentes, y documéntalo en esta tabla.
+Opcionales (sin ellos, el personaje sale **idéntico** a como salía antes de que existieran; así se garantiza que `obra` no cambie):
+
+| Parámetro | Valores | Qué hace |
+|---|---|---|
+| `casco` | `false` | Quita el casco de obra |
+| `peinado` | `'corto'`, `'largo'`, `'despeinado'`, `'chongos'` | Peinado de bloques. Corto: casquete, nuca y patillas. Largo: caída hasta los hombros, mechones al frente y fleco de lado. Despeinado: mechones parados. Chongos: dos chongos con moños. Sin `peinado` queda el pelo de siempre (pensado para ir bajo el casco) |
+| `monoC` | número | Color de los moños de `'chongos'` |
+| `lentes` | `'cuadrados'`, `'redondos'` | Lentes: armazón, puente sobre la nariz y patitas pegadas a la cabeza hasta las orejas |
+| `lentesC` | número | Color del armazón |
+| `cuello` | número | Cuello de playera polo |
+| `escala` | número (1 = adulto) | Tamaño total del personaje. Niño de 8 años ≈ 0.66; de 5 años ≈ 0.56 |
+| `cabeza` | número (1 = normal) | Tamaño de la cabeza relativo al cuerpo (niños: 1.28–1.34) |
+| `ojos` | número (1 = normal) | Tamaño de los ojos. Las cejas suben solas para dejarles espacio |
+| `ojosRedondos` | `true` | Ojos redondos con pupila grande y dos brillos |
+| `pestanas` | `true` | Párpado marcado fino y dos pestañas en la esquina exterior (sutil, no se ve adormilado) |
+| `pecas` | `true` | Pecas en las mejillas (`pecasHex` para otro color) |
+| `cejaAlta` | píxeles | Sube las cejas en reposo (más amable o sorprendido) |
+| `cejaCurva` | `true` | Cejas en arco en lugar de rectas |
+| `bocaAncha` | número (1 = normal) | Boca y sonrisa más amplias |
+| `rubor` | 0 a 1 | Cachetes rosados y redondos con esa intensidad |
+| `sonrisa` | −1 a 1 | Sonrisa base cuando la coreografía no pone `P.smile` (normal 0.3) |
+| `parpadeo` | segundos | Desfase del parpadeo, para que no parpadeen todos a la vez |
+
+Todo lo que se dibuja en la cara (pestañas, pecas, rubor, ojos redondos, cejas) se hace dentro del dibujado normal de la cara: sobrevive al parpadeo y a la boca.
+
+**Altura de la cabeza:** cada humano tiene `R.alturaCabeza` (metros sobre el piso del centro de su cabeza), que ya toma en cuenta `escala` y `cabeza`. Úsalo para cámaras y miradas: `R.root.position.clone().add(new THREE.Vector3(0, R.alturaCabeza, 0))`. (En `la-fila-40` se usa el valor fijo 1.72, que es el de un adulto.)
+
+Si un mundo necesita algo que `makeHuman` no tiene (delantal, gorra, bigote sin barba…), agrégalo como un parámetro opcional nuevo en `motor/personajes.js` que no cambie a los personajes existentes, y documéntalo en estas tablas.
+
+### Bocinas: `makeBocina` y sus estados
+
+Domo bajo forrado de tela (menta por defecto), con base y botón superior blancos, del tamaño de una bocina real sobre una mesa (unos 32 cm de ancho y 14 de alto). Diseño propio: no imita ninguna bocina comercial. Opciones: `color`/`telaHex` (tela), `luzHex` (color de la luz), `zonaHex` (zona de tela más oscura detrás de la luz) y `radio`.
+
+Su **cara es solo luz**, en el frente del domo, sobre una zona de tela un poco más oscura para que contraste. Estados:
+
+| Estado | Cómo se ve |
+|---|---|
+| `apagada` | Casi nada: una barra apenas visible |
+| `escuchando` | Barra que pulsa suave |
+| `procesando` | Una luz recorre la barra, como cargando |
+| `hablando` | Barras de ecualizador que reaccionan al volumen de su voz |
+| `feliz` | La barra se curva en sonrisa («entendí perfecto», aunque haya entendido mal) |
+| `confundida` | Barra ondulada con un «?» |
+| `pedido` | Palomita ✓ de luz al confirmar una compra |
+
+Tiene un **resplandor** tenue del color de su luz que sube al escuchar o hablar, y una luz muy suave que tiñe la mesa.
+
+En la coreografía, colócala sobre su mesa (`alexia.root.position.set(x, alturaMesa, z)`) y en cada cuadro llama a `animBocina(alexia, 'alexia', t, dt, { estado: kf(t, [[0, 'apagada'], [T('05').t0, 'escuchando'], …]) })`. **Mientras su voz suena, se pone sola en `hablando`.** Devuelve el estado que mostró.
+
+### Claude
+
+Robot con pantalla que flota entre 1.0 y 1.2 m del piso, con emociones en la pantalla: `happy`, `excited`, `deadpan`, `surprised`, `thinking`, `embarrassed`, `proud` y `neutral`. Cambia de emoción en cada momento clave de la escena. Se aplasta y estira al hablar, inclina el cuerpo al volar y su antena rebota. Su animación completa está en las coreografías de referencia (vuelo de llegada, saltitos, brazos, «no» con el cuerpo). En el mundo se declara solo como `claude: { tipo: 'claude' }`.
+
+## Utilería y lugares del mundo `casa`
+
+`mundos/casa/set.js` devuelve, además de `actualizarLuz`:
+
+- **`lugares`**: `mesa` ([x, z] de la mesita de centro, donde vive Alexia), `alturaMesa` (0.45 m), `puerta` ([x, z] de la puerta de entrada), `sofa` y `tele`.
+- **`puerta`**: `puerta.abrir(k)` con `k` de 0 (cerrada) a 1 (abierta hacia la sala), por ejemplo `set.puerta.abrir(ease((t - ABRE) / 0.55))`. `puerta.bisagra` es el grupo que gira, por si quieres animarla a mano.
+- **`cajas`**: 16 cajas de cartón genéricas (sin logotipos) de varios tamaños, **ocultas por defecto**:
+  - `cajas.avalancha(t, tApertura)`: aparecen apiladas afuera, contra la puerta, y a partir de `tApertura + 0.25` se vienen rodando hacia la sala; quedan regadas frente a la puerta, doce en el piso y cuatro encima. Depende solo de `t`, así que se puede adelantar o regresar.
+  - `cajas.colocar(i, x, y, z, giroY, giroX)`: pone la caja `i` visible en ese lugar (`y` = altura de su base), para llenar la sala o apilarlas a mano.
+  - `cajas.ocultar()` y `cajas.lista` (las mallas; `userData` tiene `w`, `h` y `d`).
+
+Distribución de la sala (mirando desde la cámara, +z hacia la cámara): muro del fondo en z = −3.6 con la tele (izquierda), la planta, el sillón con la ventana encima (centro) y la puerta de entrada (derecha, x ≈ 2.3). La mesita está al frente (x 0.15, z 0.3), sobre un tapete de franjas. La familia se para entre el sillón y la mesita (z ≈ −1.6 a −0.9), con ~1 m entre cada uno para que en los planos medios nadie quede cortado en la orilla.
 
 ## Cómo se anima (léelo antes de tocar la coreografía)
 
@@ -130,41 +212,72 @@ Si un mundo necesita algo que `makeHuman` no tiene (sin casco, otro peinado, del
   - `hombroX` negativo sube el brazo hacia el frente.
   - `hombroZ` abre el brazo hacia afuera: es positivo para el brazo `1` y negativo para el `-1`.
   - `codo` negativo dobla el antebrazo hacia el frente.
-  - Ejemplos: apuntar al frente `[-1.5, -0.25, 0.05]` (brazo `-1`); puños arriba `[-0.6, ±0.3, -1.9]`; mano a la cara (facepalm) `[-2.2, -0.35, -1.75]` (brazo `1`).
+  - Ejemplos: apuntar al frente `[-1.5, -0.25, 0.05]` (brazo `-1`); puños arriba `[-0.6, ±0.3, -1.9]`; mano al pecho `[-1.0, -0.3, -1.6]` (brazo `1`); mano a la cara (facepalm) `[-2.2, -0.35, -1.75]` (brazo `1`); saludar con la mano: brazo `1` en `[-2.7, 0.15 ↔ 0.6, -0.35]`, alternando `hombroZ` cada 0.22 s.
 - **Mirada:** `P.look` es el ángulo hacia donde mira el personaje. Usa `yawTo2(miPos, posDelOtro)`. La cabeza voltea primero y el cuerpo la sigue (`P.yaw`). Quien escucha mira a quien habla.
-- **Caminar:** cambia `P.pos` con el tiempo (por ejemplo `lerp` con `ease`) y las piernas, el balanceo y los brazos salen solos.
+- **Caminar:** cambia `P.pos` con el tiempo (por ejemplo `lerp` con `ease`) y las piernas, el balanceo y los brazos salen solos. Los personajes con `escala` menor dan pasos proporcionalmente más cortos.
 - **Cara de los humanos:**
   - `browY`: cejas arriba (sorpresa) o abajo (enojo).
   - `browTilt`: positivo = preocupación, negativo = enojo.
   - `lid`: 0 = abierto, 0.5 = sospecha o cansancio.
-  - `smile`: de -1 a 1.
+  - `smile`: de -1 a 1 (si no se pone, se usa `sonrisa` del elenco o 0.3).
   - La boca sale sola de la voz.
-- **`animHuman(R, quien, t, dt, frame, P)`:** `quien` es la llave del elenco (`'jefe'`, `'emp'`): con ella se busca su voz para mover la boca.
-- **Claude** (robot con pantalla que flota entre 1.0 y 1.2 m del piso), con emociones en la pantalla: `happy`, `excited`, `deadpan`, `surprised`, `thinking`, `embarrassed`, `proud` y `neutral`. Cambia de emoción en cada momento clave de la escena. Se aplasta y estira al hablar, inclina el cuerpo al volar y su antena rebota. Su animación completa está en la coreografía de referencia (`la-fila-40`).
+- **`animHuman(R, quien, t, dt, frame, P)`:** `quien` es la llave del elenco (`'jefe'`, `'papa'`): con ella se busca su voz para mover la boca.
+- **`animBocina(B, quien, t, dt, { estado })`:** ver «Bocinas».
+
+## Sonido (`herramientas/sonido.mjs`)
+
+Todo se genera por código. En `sonidos.mjs` de cada episodio se elige:
+
+- **`ambiente`**:
+  - `'obra'`: viento, maquinaria, golpes metálicos, pájaros y pitidos de reversa (opción `reversa: [segundos]`).
+  - `'casa'`: refrigerador muy bajo, tic-tac de reloj lejano, autos ocasionales por la ventana y pajaritos muy bajos.
+  - `'ninguno'`.
+- **`efectos`**: lista de `{ tipo, t, gain }` (y `d` cuando aplica). Tipos:
+
+| Tipo | Sonido |
+|---|---|
+| `pasos` | Pasos de `desde` a `hasta`, cada `cada` segundos |
+| `zumbido` | Zumbido de Claude flotando, más fuerte en `vuelos: [[a, b]]` |
+| `whoosh` | Movimiento rápido (`d` = duración) |
+| `blip` | Notas cortas (`notas`, `d`, `onda`): cambios de emoción de Claude |
+| `womp`, `boing`, `trombonTriste`, `destello` | Remates |
+| `clank`, `pajaro`, `pitidoReversa` | Sueltos de obra |
+| `timbre` | Ding-dong de la puerta |
+| `cajasCayendo` | Golpes sordos de cartón durante `d` segundos (avalancha) |
+| `alexiaEscucha` | Tono suave que sube (la bocina empieza a escuchar) |
+| `alexiaConfirma` | Dos notas alegres (pedido confirmado) |
+
+- **`bajarMusica`**: tramos `[[a, b]]` donde la música casi desaparece (remates visuales). `musica: false` la quita.
+- **Voces:** el tinte de cada voz depende del `tipo` del personaje en el elenco: `claude` lleva su tinte electrónico de siempre y `bocina` suena a bocina (banda angosta, resonancia y un eco muy corto). Los humanos van limpios.
 
 ## Reglas
 
-- **No dupliques código del motor dentro de un mundo.** Un mundo solo tiene su ficha, su escenario con su luz, su elenco (datos), sus ideas y sus episodios. Si un mundo necesita algo nuevo del motor (otra animación, otro accesorio, otro efecto de sonido), se agrega en `motor/` o `herramientas/` de forma genérica para que lo puedan usar todos los mundos.
+- **No dupliques código del motor dentro de un mundo.** Un mundo solo tiene su ficha, su escenario con su luz y su utilería, su elenco (datos), sus ideas y sus episodios. Si un mundo necesita algo nuevo del motor (otra animación, otro accesorio, otro efecto de sonido), se agrega en `motor/` o `herramientas/` de forma genérica para que lo puedan usar todos los mundos.
 - **Ninguna ruta fija a un mundo** en `player.html` ni en `herramientas/`: todo sale de `mundo/episodio`.
+- **Opciones nuevas, siempre opcionales:** cualquier cambio al motor debe dejar idénticos a los personajes y escenas que no lo usan. Antes de terminar, compara imágenes de prueba de `obra/la-fila-40` contra las de antes del cambio (el render es determinista: deben salir iguales byte a byte).
 
 ## Reglas de estilo (no romperlas)
 
 - **Encuadre a distancia media.**
-  - Humano que habla: de la cintura para arriba, cámara a unos 3.3–3.6 m.
+  - Humano adulto que habla: de la cintura para arriba, cámara a unos 3.3–3.6 m, un poco abajo de su cabeza.
+  - **Niños:** cámara **a la altura de su cabeza** (`R.alturaCabeza`), a unos 2.6–3.0 m. Nunca desde la altura de un adulto mirando hacia abajo.
   - Claude: completo, con la cámara a la altura de su pantalla, a unos 2.8–3.0 m.
-  - Grupo de tres: cámara a unos 14–16 m de distancia en z, porque el video es vertical y es angosto.
+  - **Alexia:** close-up **desde la altura de la mesita** (cámara ~0.25 m arriba de la mesa, a ~1.2–1.4 m), con la bocina en la mitad de arriba del cuadro para que los subtítulos no la tapen.
+  - Grupo en exteriores (obra): cámara a unos 14–16 m en z, porque el video es vertical y es angosto.
+  - Grupo en interiores (casa): cámara dentro del cuarto, a 7–9 m de la familia, con `fov` 50–52.
   - Nada de cámaras pegadas a la cara.
-- **Ninguna cabeza ni casco cortado** arriba del cuadro, salvo en un close-up intencional.
+- **Ninguna cabeza ni casco cortado** arriba del cuadro, ni medias caras en las orillas, salvo en un close-up intencional. En grupos apretados, separa a los personajes o cambia el ángulo.
 - **Un plano por línea** como base. Corta a otro plano en los chistes visuales (por ejemplo, una toma aérea o un detalle).
 - **Subtítulos** abajo (en la zona de y=1460) y exactamente iguales al texto del JSON.
 - **El remate visual necesita tiempo:** usa `pausaDespues` y baja la música en ese tramo (`bajarMusica` en `sonidos.mjs`).
 - **Todo el sonido y la música se generan por código** (`herramientas/sonido.mjs`). No metas audio de terceros sin licencia.
-- **Personajes originales:** no copies ni imites personajes, mascotas o logotipos de marcas o franquicias (por ejemplo, la mascota oficial de Claude Code). El Claude de este proyecto es el robot de pantalla de `makeClaude()`.
+- **Personajes originales:** no copies ni imites personajes, mascotas o logotipos de marcas o franquicias (por ejemplo, la mascota oficial de Claude Code). El Claude de este proyecto es el robot de pantalla de `makeClaude()`. Alexia es diseño propio y no se parece a ninguna bocina comercial.
+- **Sin marcas reales** en textos, ideas, guiones ni utilería: en `casa`, los pedidos llegan de «la tienda» en cajas sin logotipos.
 
 ## Lista de revisión antes del render final
 
 1. Cada plano: nadie cortado de forma rara, el que habla bien visible y los subtítulos legibles.
-2. La boca se mueve solo cuando ese personaje habla.
-3. Nadie atraviesa a nadie ni a la utilería (revisa las posiciones si caminan o vuelan).
-4. Los gestos y las emociones van acordes al texto de cada línea.
+2. La boca se mueve solo cuando ese personaje habla (y Alexia se pone en `hablando` solo con su voz).
+3. Nadie atraviesa a nadie ni a la utilería (revisa las posiciones si caminan, vuelan o caen cajas).
+4. Los gestos, las emociones y los estados de Alexia van acordes al texto de cada línea.
 5. `vista-previa`: el ritmo se siente bien y los chistes tienen su pausa.

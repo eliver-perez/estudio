@@ -1,5 +1,5 @@
 // Kit de animación: resortes (movimiento con inercia), fotogramas clave, boca según la voz, parpadeo y animHuman().
-export function crearKitAnimacion({ LINES, drawHumanFace }) {
+export function crearKitAnimacion({ LINES, drawHumanFace, drawBocina }) {
 const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -30,9 +30,10 @@ function animHuman(R, who, t, dt, frame, P) {
   const r = R;
   // root position + walking
   const pos = P.pos, prev = P.prev ?? pos; const dist = Math.hypot(pos[0] - prev[0], pos[1] - prev[1]);
-  P.phase += dist / 0.95 * Math.PI * 2;
+  const esc = R.escala ?? 1;  // los personajes chicos dan pasos más cortos
+  P.phase += dist / (0.95 * esc) * Math.PI * 2;
   const speed = dist / dt;
-  const amp = sp(who + 'amp', 3, 0.9).step(clamp(speed / 1.3, 0, 1), dt);
+  const amp = sp(who + 'amp', 3, 0.9).step(clamp(speed / (1.3 * esc), 0, 1), dt);
   r.root.position.set(pos[0], 0, pos[1]);
   const yaw = sp(who + 'yaw', P.yawF ?? 1.1, 0.62, P.yaw0).step(P.yaw, dt);
   r.root.rotation.y = yaw;
@@ -64,10 +65,23 @@ function animHuman(R, who, t, dt, frame, P) {
   }
   // face
   const lookX = clamp((P.look - yaw - headYaw) * 1.6, -1, 1);
-  drawHumanFace(r, { blink: blinkAt(t, who === 'jefe' ? 0.4 : 1.9), lid: P.lid ?? 0, lookX, lookY: 0,
+  drawHumanFace(r, { blink: blinkAt(t, r.o.parpadeo ?? (who === 'jefe' ? 0.4 : 1.9)), lid: P.lid ?? 0, lookX, lookY: 0,
     browY: sp(who + 'by', 3, 0.5).step((P.browY ?? 0) + env * 0.04, dt), browTilt: sp(who + 'bt', 3, 0.5).step(P.browTilt ?? 0, dt),
-    mouth: mouthShape(who, t, frame), smile: P.smile ?? 0.3 });
+    mouth: mouthShape(who, t, frame), smile: P.smile ?? r.o.sonrisa ?? 0.3 });
   P.prev = pos;
 }
-  return { ease, clamp, lerp, Spring, SP, sp, speaking, envAt, MS, mouthShape, blinkAt, kf, animHuman };
+
+// Bocina: P.estado viene de kf() en la coreografía; mientras su voz suena se pone sola en 'hablando'.
+// El resplandor sube al escuchar o hablar (con resorte, para que no parpadee).
+const BRILLO_BOCINA = { apagada: 0.04, escuchando: 0.8, procesando: 0.55, hablando: 0.65, feliz: 0.55, confundida: 0.45, pedido: 0.75 };
+function animBocina(B, who, t, dt, P = {}) {
+  const env = envAt(who, t);
+  const estado = speaking(who, t) ? 'hablando' : (P.estado ?? 'apagada');
+  const brillo = sp(who + 'brillo', 2.5, 0.8).step((BRILLO_BOCINA[estado] ?? 0.4) + (estado === 'hablando' ? env * 0.5 : 0), dt);
+  if (P.pos) B.root.position.set(P.pos[0], P.y ?? B.root.position.y, P.pos[1]);
+  if (P.yaw != null) B.root.rotation.y = P.yaw;
+  drawBocina(B, { estado, env, t, brillo });
+  return estado;
+}
+  return { ease, clamp, lerp, Spring, SP, sp, speaking, envAt, MS, mouthShape, blinkAt, kf, animHuman, animBocina };
 }
