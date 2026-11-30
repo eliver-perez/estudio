@@ -497,7 +497,57 @@ function drawBocina(B, st = {}) {
   g.restore(); B.cara.t.needsUpdate = true;
   const brillo = st.brillo ?? (estado === 'apagada' ? 0.05 : 0.5);
   B.halo.material.opacity = 0.04 + brillo * 0.32; B.luz.intensity = brillo * 0.35;
+  B.franja.material.emissiveIntensity = 1.5 * (st.tenue ?? 1);   // tenue (opcional, 0–1): la cara de luz más apagada
 }
 
-  return { makeHuman, drawHumanFace, drawMouth, makeClaude, drawClaudeFace, poseClaude, makeBocina, drawBocina, ESTADOS_BOCINA, RB, mat, part, joint, faceCanvas, rr };
+// ---------- audífonos (accesorio opcional) ----------
+// makeAudifonos({ color, para: R }): diadema y dos copas, de caricatura y sin marcas, a la medida de la cabeza de R:
+// las copas van sobre las orejas (miden el peinado y los lentes a esa altura) y la diadema libra la coronilla; en total,
+// poco más ancho que la cabeza. Hay UN solo par por personaje: si se vuelve a pedir (por ejemplo, cuando el reproductor
+// reinicia la coreografía al regresar en el tiempo), devuelve el mismo, no crea otro. Viven sueltos en la escena: la
+// coreografía los pone cada cuadro con sujetar(aud.root, anclaA, anclaB, k) entre dos anclas: aud.ancla (puestos en la
+// cabeza de R), aud.agarre(Q, s) (en la mano s de cualquier personaje Q, tomados de la diadema) o cualquier Object3D.
+// Si nadie los usa, no existen: los personajes de siempre no cambian.
+function medidasCabeza(R) {
+  const h = R.head; h.updateWorldMatrix(true, true);
+  const inv = h.matrixWorld.clone().invert(), cajas = [], m = new THREE.Matrix4();
+  h.traverse(o => { if (!o.isMesh) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); cajas.push(o.geometry.boundingBox.clone().applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld))); });
+  return cajas;   // cajas de cada pieza de la cabeza, en coordenadas de la cabeza (cubo de 0.62: x ±0.31, y 0–0.62)
+}
+function makeAudifonos({ color = 0xff6b4a, acolchado = 0xf6f2ea, para } = {}) {
+  if (para.audifonos) { para.audifonos.material.color.setHex(color); return para.audifonos; }
+  const y0 = 0.3, cajas = medidasCabeza(para);                                    // y0: altura de las orejas (coordenadas de la cabeza)
+  // a los lados: lo más ancho a la altura de las orejas (oreja, pelo largo, patitas de los lentes); arriba: el casquete de pelo
+  // (las piezas anchas), sin contar chongos ni mechones parados, que quedan por encima o se asoman
+  const lado = Math.max(0.33, ...cajas.filter(b => b.min.y < y0 + 0.12 && b.max.y > y0 - 0.12).map(b => Math.max(-b.min.x, b.max.x)));
+  const coronilla = Math.max(0.62, ...cajas.filter(b => b.max.x - b.min.x > 0.4).map(b => b.max.y));
+  const R0 = 0.13, G = 0.09, a = lado + G / 2 + 0.005, alto = coronilla - y0 + 0.05;   // copas de 26 cm sobre cada oreja
+  const root = new THREE.Group(); scene.add(root);
+  const m = mat(color, 0.4), mc = mat(acolchado, 0.85), brillo = new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.35);
+  // la diadema: un arco casi cuadrado (superelipse), para que libre las esquinas de la cabeza de bloque en vez de atravesarlas
+  const arco = []; for (let i = 0; i <= 40; i++) { const u = Math.PI * i / 40, c = Math.cos(u), sn = Math.sin(u); arco.push(new THREE.Vector3(Math.sign(c) * Math.abs(c) ** 0.5 * a, sn ** 0.5 * alto, 0)); }
+  part(root, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arco), 80, 0.035, 12), m);
+  for (const s of [-1, 1]) {
+    const copa = part(root, new THREE.CylinderGeometry(R0, R0, G, 36), m, [s * a, 0, 0]); copa.rotation.z = Math.PI / 2;
+    const cojin = part(root, new THREE.CylinderGeometry(R0 * 0.85, R0 * 0.95, 0.03, 32), mc, [s * (a - G / 2 - 0.01), 0, 0]); cojin.rotation.z = Math.PI / 2;
+    const tapa = part(root, new THREE.CylinderGeometry(R0 * 0.62, R0 * 0.62, 0.015, 28), mat(brillo, 0.3), [s * (a + G / 2 + 0.006), 0, 0]); tapa.rotation.z = Math.PI / 2;
+  }
+  const esc = (para.escala ?? 1) * (para.o.cabeza ?? 1); root.scale.setScalar(esc);
+  const ancla = new THREE.Object3D(); ancla.position.set(0, y0, -0.02); ancla.rotation.x = -0.15; para.head.add(ancla);   // la diadema, apenas hacia atrás
+  // agarre en la mano s de Q: la diadema en la palma y las copas colgando (una sola ancla por mano)
+  const agarres = new Map();
+  const agarre = (Q, s = 1) => {
+    const k = Q.arms[s].wr; if (agarres.has(k)) return agarres.get(k);
+    const o = new THREE.Object3D(); o.rotation.z = Math.PI; o.position.set(0, -0.08 - alto * esc / (Q.escala ?? 1), 0.04); k.add(o); agarres.set(k, o); return o;
+  };
+  return (para.audifonos = { root, ancla, agarre, material: m });
+}
+// sujetar(obj, a, b, k): pone obj (suelto en la escena) entre dos anclas: en a con k = 0, en b con k = 1 (posición y giro).
+const _pa = new THREE.Vector3(), _pb = new THREE.Vector3(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _s = new THREE.Vector3();
+function sujetar(obj, a, b = null, k = 0) {
+  a.updateWorldMatrix(true, false); a.matrixWorld.decompose(_pa, _qa, _s);
+  if (b && k > 0) { b.updateWorldMatrix(true, false); b.matrixWorld.decompose(_pb, _qb, _s); _pa.lerp(_pb, k); _qa.slerp(_qb, k); }
+  obj.position.copy(_pa); obj.quaternion.copy(_qa);
+}
+  return { makeHuman, drawHumanFace, drawMouth, makeClaude, drawClaudeFace, poseClaude, makeBocina, drawBocina, ESTADOS_BOCINA, RB, mat, part, joint, faceCanvas, rr, makeAudifonos, sujetar };
 }

@@ -29,7 +29,7 @@
         "planta en maceta de barro y cuadros en la pared",
         "puerta de entrada con bisagra (se abre hacia la sala)",
         "cajas de cartón genéricas de varios tamaños, ocultas hasta que la escena las necesita",
-        "cuarenta almohadas de colores pastel, ocultas hasta que la escena las necesita (se pueden regar por toda la sala)"
+        "cuarenta almohadas de colores pastel, ocultas hasta que la escena las necesita (se pueden regar por toda la sala)", "modo tele (opcional): el sillón, más grande, se recorre al frente con la tele prendida delante (el programa cambia y su luz parpadea sobre la familia); detrás del sillón queda espacio bajo la ventana para apilar cosas, y en la mesita hay ropa doblada"
       ],
       "horas": [
         "dia"
@@ -124,6 +124,10 @@
     "abrir y cerrar la puerta de entrada",
     "cajas de cartón que aparecen, se apilan o caen en avalancha desde la puerta (también encima de alguien, que queda sepultado con piernas y brazos afuera)",
     "cajas abiertas, con las solapas hacia afuera, y almohadas regadas por la sala",
+    "audífonos gigantes de caricatura, de un color por personaje: salen de una caja, pasan de mano en mano (o se avientan) y se ponen en la cabeza con las manos; quedan bien con cualquier peinado y con lentes",
+    "sentarse en el piso recargado en el sillón, o sentarse poco a poco al llegar caminando",
+    "la tele prendida a todo volumen (voces, risas grabadas y música) que baja sola bajo los diálogos; amortiguada desde que la familia se pone los audífonos",
+    "una pila de cajas grandes detrás del sillón que crece hasta tapar la ventana",
     "timbre (ding-dong) y golpes de cajas",
     "subtítulos",
     "título y moraleja al final",

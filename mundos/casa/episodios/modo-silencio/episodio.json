@@ -1,0 +1,21 @@
+{
+  "titulo": "Modo silencio",
+  "inicio": 2.4,
+  "colaFinal": 3.2,
+  "notas": "Escena única: la sala de día, con la tele a todo volumen. Alexia entiende «baja el volumen» como bajar el suyo y desde entonces todo lo dice en susurros; nadie la oye, solo Claude. Remate: la familia con audífonos en el sofá, en paz, y una montaña de cajas detrás. Sin moraleja.",
+  "lineas": [
+    { "id": "01", "quien": "papa", "archivo": "01_papa.mp3", "texto": "¡Alexia, baja el volumen!", "textoVoz": "[shouting] ¡Alexia, baja el volumen!" },
+    { "id": "02", "quien": "alexia", "archivo": "02_alexia.mp3", "texto": "Listo. Ya bajé el mío.", "textoVoz": "[whispers] Listo. Ya bajé el mío.", "pausaAntes": 0.5 },
+    { "id": "03", "quien": "papa", "archivo": "03_papa.mp3", "texto": "¿Qué? ¡No te oigo!", "textoVoz": "[shouting] ¿Qué? ¡No te oigo!" },
+    { "id": "04", "quien": "alexia", "archivo": "04_alexia.mp3", "texto": "Entendido: no me oyen. Pedido confirmado: audífonos para toda la familia.", "textoVoz": "[whispers] Entendido: no me oyen. [whispers] Pedido confirmado: audífonos para toda la familia.", "pausaAntes": 0.4 },
+    { "id": "05", "quien": "claude", "archivo": "05_claude.mp3", "texto": "¡Papá! ¡Alexia acaba de comprar algo!", "textoVoz": "[panicked] ¡Papá! ¡Alexia acaba de comprar algo!", "pausaAntes": 0.3 },
+    { "id": "06", "quien": "papa", "archivo": "06_papa.mp3", "texto": "¿Eh? ¡Luego, Claude! ¡Está buenísimo!", "textoVoz": "[distracted] ¿Eh? ¡Luego, Claude! [excited] ¡Está buenísimo!", "pausaDespues": 3.4 },
+    { "id": "07", "quien": "nino", "archivo": "07_nino.mp3", "texto": "¡Audífonos!", "textoVoz": "[excited] ¡Audífonos!", "pausaAntes": 0.3 },
+    { "id": "08", "quien": "nina", "archivo": "08_nina.mp3", "texto": "¡Ya no se oye nada!", "textoVoz": "[happy] ¡Ya no se oye nada!" },
+    { "id": "09", "quien": "mama", "archivo": "09_mama.mp3", "texto": "Ah… qué paz.", "textoVoz": "[relieved] Ah… qué paz.", "pausaDespues": 2.2 },
+    { "id": "10", "quien": "alexia", "archivo": "10_alexia.mp3", "texto": "Nadie dice que no. Pedido confirmado: todo lo del carrito.", "textoVoz": "[whispers] Nadie dice que no. [whispers] Pedido confirmado: todo lo del carrito." },
+    { "id": "11", "quien": "claude", "archivo": "11_claude.mp3", "texto": "¡Alexia está comprando de todo! ¡Volteen!", "textoVoz": "[shouting] ¡Alexia está comprando de todo! ¡Volteen!", "pausaDespues": 8.6 },
+    { "id": "12", "quien": "claude", "archivo": "12_claude.mp3", "texto": "Sugerencia: no se quiten los audífonos… hasta que llegue la factura.", "textoVoz": "[sighs] Sugerencia: no se quiten los audífonos… [deadpan] hasta que llegue la factura.", "pausaAntes": 0.3 },
+    { "id": "13", "quien": "alexia", "archivo": "13_alexia.mp3", "texto": "De nada.", "textoVoz": "[whispers] De nada.", "pausaAntes": 0.8, "pausaDespues": 1.2 }
+  ]
+}

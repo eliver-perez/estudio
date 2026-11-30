@@ -117,8 +117,9 @@ const puerta = { bisagra, abrir(k) { bisagra.rotation.y = Math.max(0, Math.min(1
 }
 
 // ---------- sillón con cojines ----------
+let gSofa;   // modoTele() lo recorre al frente
 {
-  const g = grupo(0.15, ZF + 0.62), tapiz = M(0xb5674a, 0.9), tapiz2 = M(0xc47556, 0.9), pata = M(0x4a3020, 0.5);
+  const g = gSofa = grupo(0.15, ZF + 0.62), tapiz = M(0xb5674a, 0.9), tapiz2 = M(0xc47556, 0.9), pata = M(0x4a3020, 0.5);
   add(rbox(2.2, 0.4, 0.95, 0.06), tapiz, g, [0, 0.3, 0]);
   for (const s of [-1, 1]) add(rbox(1.04, 0.17, 0.82, 0.07), tapiz2, g, [s * 0.53, 0.58, 0.06]);
   add(rbox(2.2, 0.6, 0.24, 0.07), tapiz, g, [0, 0.75, -0.36]);
@@ -130,6 +131,7 @@ const puerta = { bisagra, abrir(k) { bisagra.rotation.y = Math.max(0, Math.min(1
 }
 
 // ---------- tele con su mueble ----------
+let teleMuro;
 {
   const g = grupo(-2.55, ZF + 0.3), madera = M(0x6b4a32, 0.55), oscuro = M(0x4e3424, 0.55);
   add(rbox(1.5, 0.48, 0.45, 0.03), madera, g, [0, 0.32, 0]);
@@ -139,6 +141,7 @@ const puerta = { bisagra, abrir(k) { bisagra.rotation.y = Math.max(0, Math.min(1
   add(rbox(1.25, 0.73, 0.06, 0.02), M(0x1b1b1f, 0.35), g, [0, 1.03, -0.02]);
   const pantalla = canvasTex(256, 150, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#1d2733'); gr.addColorStop(0.45, '#2c3a48'); gr.addColorStop(0.5, '#141b23'); gr.addColorStop(1, '#0d1218'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
   add(new THREE.PlaneGeometry(1.17, 0.65), M(0xffffff, 0.15, { map: pantalla }), g, [0, 1.03, 0.012]).castShadow = false;
+  teleMuro = g.children.slice();   // modoTele() la quita del muro (el reloj se queda)
   // reloj de pared (de ahí sale el tic-tac del ambiente)
   const reloj = canvasTex(256, 256, (c, w) => { c.fillStyle = '#fbf6ec'; c.beginPath(); c.arc(128, 128, 124, 0, 7); c.fill(); c.fillStyle = '#3a2a20'; for (let i = 0; i < 12; i++) { c.save(); c.translate(128, 128); c.rotate(i * Math.PI / 6); c.fillRect(-4, -110, 8, i % 3 ? 14 : 24); c.restore(); }
     c.lineCap = 'round'; c.strokeStyle = '#3a2a20'; c.lineWidth = 9; c.beginPath(); c.moveTo(128, 128); c.lineTo(128 + 50, 128 - 40); c.stroke(); c.lineWidth = 6; c.beginPath(); c.moveTo(128, 128); c.lineTo(128 - 20, 128 - 88); c.stroke(); });
@@ -234,10 +237,16 @@ const abiertas = MEDIDAS.map(([w, h, d], i) => {
 const cajas = {
   grupo: grupoCajas, lista, abiertas,
   ocultar() { for (const c of lista) c.visible = false; for (const a of abiertas) a.visible = false; },
+  // tono(i, color): tiñe la caja i (cartón más oscuro, para que se distinga contra el muro); tono(i, null) la regresa a su color
+  tono(i, color) {
+    const c = lista[i]; c.userData.base ??= c.material; c.userData.tonos ??= {};   // se reutilizan (no crea materiales cada vez)
+    c.material = color == null ? c.userData.base : (c.userData.tonos[color] ??= c.userData.base.map(m => { const k = m.clone(); k.color.setHex(color); return k; }));
+  },
   // y = altura de la base de la caja
-  colocar(i, x, y, z, ry = 0, rx = 0) { const c = lista[i]; c.visible = true; abiertas[i].visible = false; c.position.set(x, y + c.userData.h / 2, z); c.rotation.set(rx, ry, 0); },
+  // escala (opcional): cajas más grandes (2 = el doble)
+  colocar(i, x, y, z, ry = 0, rx = 0, escala = 1) { const c = lista[i]; c.visible = true; abiertas[i].visible = false; c.scale.setScalar(escala); c.position.set(x, y + c.userData.h * escala / 2, z); c.rotation.set(rx, ry, 0); },
   // la misma caja, abierta (sin tapa y con las solapas hacia afuera); y = altura de su base
-  colocarAbierta(i, x, y, z, ry = 0, rx = 0, rz = 0) { lista[i].visible = false; const a = abiertas[i]; a.visible = true; a.position.set(x, y, z); a.rotation.set(rx, ry, rz); },
+  colocarAbierta(i, x, y, z, ry = 0, rx = 0, rz = 0, escala = 1) { lista[i].visible = false; const a = abiertas[i]; a.visible = true; a.scale.setScalar(escala); a.position.set(x, y, z); a.rotation.set(rx, ry, rz); },
   // tApertura: cuando se abre la puerta. Las cajas aparecen apiladas afuera y empiezan a caer 0.25 s después.
   // lugares (opcional): 16 destinos [x, z, encimaDe] en el orden en que caen (encimaDe = índice del lugar donde cae la caja de abajo, o null).
   avalancha(t, tApertura, lugares = SLOTS) {
@@ -273,9 +282,58 @@ const almohadas = {
   colocar(i, x, y, z, ry = 0, rx = 0, rz = 0) { const a = listaAlmohadas[i]; a.visible = true; a.position.set(x, y + 0.085, z); a.rotation.set(rx, ry, rz); },
 };
 
+// ---------- modo tele (opcional): el sillón al frente y una tele frente a él ----------
+// modoTele(true): el sillón se recorre al frente (z = SOFA_TELE) y deja espacio atrás, bajo la ventana, para apilar cosas;
+// la tele del muro se va a un mueble bajo frente al sillón (adelante a la derecha), con la pantalla prendida, y en la
+// mesita queda ropa doblada. En este modo el sillón es más grande (ESC_SOFA_TELE: más ancho, más hondo y un poco más alto),
+// para que se vea del tamaño de los papás. Cada cuadro, tele.actualizar(t) cambia el programa y hace parpadear su luz sobre la familia.
+// Sin modoTele, la sala es la de siempre.
+const SOFA_TELE = -1.75, TELE = [1.9, 1.4], ESC_SOFA_TELE = [1.3, 1.1, 1.2];
+const grupoTele = new THREE.Group(); grupoTele.visible = false; raiz.add(grupoTele);
+grupoTele.position.set(TELE[0], 0, TELE[1]); grupoTele.rotation.y = Math.atan2(0.15 - TELE[0], SOFA_TELE - TELE[1]);   // mira al sillón
+const programa = document.createElement('canvas'); programa.width = 256; programa.height = 144;
+const texPrograma = new THREE.CanvasTexture(programa); texPrograma.colorSpace = THREE.SRGBColorSpace;
+{
+  const madera = M(0x6b4a32, 0.55), negro = M(0x1b1b1f, 0.35);
+  add(rbox(1.3, 0.42, 0.45, 0.03), madera, grupoTele, [0, 0.21, 0]);
+  add(rbox(0.3, 0.04, 0.2, 0.01), M(0x222226, 0.4), grupoTele, [0, 0.44, 0]); add(rbox(0.06, 0.14, 0.04, 0.01), M(0x222226, 0.4), grupoTele, [0, 0.52, -0.02]);
+  add(rbox(1.2, 0.7, 0.07, 0.02), negro, grupoTele, [0, 0.92, -0.02]);
+  const p = add(new THREE.PlaneGeometry(1.12, 0.62), new THREE.MeshBasicMaterial({ map: texPrograma }), grupoTele, [0, 0.92, 0.017]); p.castShadow = false;
+}
+const luzTele = new THREE.PointLight(0x9fc4ff, 0, 5.5, 1.4); luzTele.visible = false; raiz.add(luzTele);
+{ const d = [Math.sin(grupoTele.rotation.y), Math.cos(grupoTele.rotation.y)]; luzTele.position.set(TELE[0] + d[0] * 0.5, 0.95, TELE[1] + d[1] * 0.5); }
+const ropa = new THREE.Group(); ropa.visible = false; raiz.add(ropa);   // ropa doblada sobre la mesita
+[[0x6fa8dc, 0], [0xf2c14e, 0.045], [0xe76f51, 0.09], [0xf4f1ea, 0.135]].forEach(([c, y], i) => add(rbox(0.32, 0.045, 0.26, 0.015), M(c, 0.9), ropa, [-0.24 + (i % 2) * 0.015, ALTURA_MESA + 0.023 + y, MESA[1] + 0.02], [0, 0.1 * (i - 1.5), 0]));
+const ESCENAS_TELE = [['#3d8bd9', '#f6c443'], ['#e85d75', '#ffe8a3'], ['#43aa8b', '#f9f7f3'], ['#7b5ea7', '#ffb86b']];
+const tele = {
+  // dibuja el programa (escenas inventadas que cambian cada ~1.3 s, con un presentador de caricatura) y mueve la luz
+  actualizar(t) {
+    const g = programa.getContext('2d'), k = Math.floor(t / 1.3), [fondo, figura] = ESCENAS_TELE[(k * 7 + 3) % 4], w = 256, h = 144;
+    g.fillStyle = fondo; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,255,255,0.18)'; for (let i = 0; i < 5; i++) g.fillRect(((i * 61 + k * 37) % 300) - 20, 18 + i * 22, 60, 10);
+    const x = 70 + ((k * 53) % 120), bote = Math.abs(Math.sin(t * 6)) * 6;
+    g.fillStyle = figura; g.beginPath(); g.arc(x, 62 - bote, 20, 0, 7); g.fill(); g.fillRect(x - 22, 82 - bote, 44, 50);
+    g.fillStyle = '#1b1b1f'; g.fillRect(x - 8, 56 - bote, 4, 4); g.fillRect(x + 4, 56 - bote, 4, 4);
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, 118, w, 26); g.fillStyle = '#fff'; g.fillRect(10 + ((t * 40) % 60), 126, 120, 8);   // cintillo
+    texPrograma.needsUpdate = true;
+    const parpadeo = 0.75 + 0.25 * Math.sin(t * 13.7) * Math.sin(t * 5.3) + (t % 1.3 < 0.08 ? 0.5 : 0);   // destello en cada corte
+    luzTele.intensity = 2.2 * parpadeo; luzTele.color.set(fondo).lerp(new THREE.Color(0xffffff), 0.55);
+  },
+};
+function modoTele(activo = true) {
+  gSofa.position.z = activo ? SOFA_TELE : ZF + 0.62;
+  gSofa.scale.set(...(activo ? ESC_SOFA_TELE : [1, 1, 1]));
+  for (const m of teleMuro) m.visible = !activo;
+  grupoTele.visible = luzTele.visible = ropa.visible = activo;
+}
+
 return {
-  raiz, puerta, cajas, almohadas,
-  puntos: { mesa: MESA, alturaMesa: ALTURA_MESA, puerta: [(PUERTA.x0 + PUERTA.x1) / 2, ZF], sofa: [0.15, ZF + 0.62], tele: [-2.55, ZF + 0.3] },
+  raiz, puerta, cajas, almohadas, tele, modoTele,
+  puntos: { mesa: MESA, alturaMesa: ALTURA_MESA, puerta: [(PUERTA.x0 + PUERTA.x1) / 2, ZF], sofa: [0.15, ZF + 0.62], tele: [-2.55, ZF + 0.3],
+    alturaAsiento: 0.665,
+    // con modoTele: el sillón (centro, altura del asiento, orilla de enfrente y centro de cada cojín) y la tele
+    sofaTele: [0.15, SOFA_TELE], asientoTele: 0.665 * ESC_SOFA_TELE[1], frenteSofaTele: SOFA_TELE + 0.475 * ESC_SOFA_TELE[2],
+    cojinesTele: [0.15 - 0.53 * ESC_SOFA_TELE[0], 0.15 + 0.53 * ESC_SOFA_TELE[0]], teleFrente: TELE },
   // La sala tiene una sola luz: de día (luz cálida de ventana alta a la izquierda).
   horas: {
     dia() { renderer.toneMappingExposure = 1.0; scene.background = fondo; scene.environment = entorno; scene.environmentIntensity = 0.35; },

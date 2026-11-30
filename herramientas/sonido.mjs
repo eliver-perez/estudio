@@ -127,6 +127,58 @@ function musica(N, DUR, dips = []) {
   return out;
 }
 
+// ---------- tele (opcional) ----------
+// Un programa inventado: dos voces ininteligibles que se turnan (pulsos de voz con formantes que cambian por sílaba),
+// risas grabadas de vez en cuando y una música de fondo suave. Nada reconocible. Usa su propio azar, así que no cambia
+// el resto del sonido del episodio.
+function teleSonido(N, DUR) {
+  const r = rngSeed(11), voz = new Float32Array(N), risas = new Float32Array(N), mus = new Float32Array(N);
+  const VOCALES = [[800, 1200], [500, 1900], [320, 2300], [520, 900], [360, 800]];
+  for (let k = 0, t = 0.1; t < DUR; k++) {   // frases de 1.2–3 s, alternando un locutor grave y uno agudo
+    const f0 = k % 2 ? 205 : 118, fin = Math.min(DUR, t + 1.2 + r() * 1.8);
+    for (let ts = t; ts < fin; ) {
+      const d = 0.12 + r() * 0.14, [F1, F2] = VOCALES[Math.floor(r() * 5)], sube = (r() - 0.5) * 0.3;
+      const src = tono(u => f0 * (1 + sube * u / d) * (1 + 0.03 * Math.sin(u * 31)), d, 'saw');
+      const y1 = biquad(src, 'bp', F1, 4), y2 = biquad(src, 'bp', F2, 5), y = y1.map((v, i) => v + y2[i] * 0.6);
+      poner(voz, envolvente(y, 0.015, 0.05), ts, 0.6 + r() * 0.4);
+      ts += d + (r() < 0.15 ? 0.12 : 0.01);
+    }
+    t = fin + 0.15 + r() * 0.4;
+  }
+  for (let t = 2 + r() * 3; t < DUR - 1; t += 5 + r() * 4) {   // risas grabadas: muchas personas, «ja ja ja» de 1–1.8 s
+    const d = 1 + r() * 0.8;
+    for (let p = 0; p < 14; p++) {
+      const o = r() * 0.3, f = 900 + r() * 700, ritmo = 4.5 + r() * 1.5, n = Math.floor((d - o) * SR);
+      const ruido = Float32Array.from({ length: n }, () => (r() + r() + r() + r() - 2) * 1.2);
+      const ja = biquad(ruido, 'bp', f, 2).map((v, i) => { const u = i / SR; return v * Math.max(0, Math.sin(2 * Math.PI * ritmo * u)) ** 2 * Math.sin(Math.PI * i / n); });
+      poner(risas, ja, t + o, 0.5 + r() * 0.5);
+    }
+  }
+  const acordes = [[220, 277, 330], [196, 247, 294], [175, 220, 262], [196, 247, 330]];   // música de fondo: acordes suaves
+  for (let t = 0, k = 0; t < DUR; t += 2, k++) for (const f of acordes[k % 4]) poner(mus, envolvente(tono(f, 2.1), 0.3, 0.4), t, 0.2);
+  const v = norm(voz, 1), ri = norm(risas, 0.55), m = norm(biquad(mus, 'lp', 1500), 0.22);
+  return norm(Float32Array.from({ length: N }, (_, i) => v[i] + ri[i] + m[i]), 1);
+}
+// plan.tele = { volumen, amortiguado, volumenAmortiguado, bajoVoz, bajoSusurro, susurros: [ids] }: la tele suena todo el
+// episodio; baja sola bajo cualquier diálogo (más bajo los susurros) y desde «amortiguado» (segundos) queda con pasa-bajos y
+// más baja, como si quien ve también trajera audífonos.
+function capaTele(cfg, N, DUR, lineas) {
+  const x = teleSonido(N, DUR), sordo = biquad(biquad(x, 'lp', 420), 'lp', 420);
+  const objetivo = new Float32Array(N).fill(1);
+  for (const l of lineas) {
+    const bajo = (cfg.susurros ?? []).includes(l.id) ? (cfg.bajoSusurro ?? 0.12) : (cfg.bajoVoz ?? 0.35);
+    for (let i = Math.max(0, Math.floor((l.aud - 0.15) * SR)); i < Math.min(N, Math.ceil((l.end + 0.1) * SR)); i++) objetivo[i] = Math.min(objetivo[i], bajo);
+  }
+  const out = new Float32Array(N), ta = cfg.amortiguado ?? Infinity; let g = 1;
+  for (let i = 0; i < N; i++) {
+    const t = i / SR, c = objetivo[i] < g ? 1 / (0.08 * SR) : 1 / (0.35 * SR);   // baja rápido y sube despacio
+    g += (objetivo[i] - g) * Math.min(1, c * 5);
+    const k = Math.min(1, Math.max(0, (t - ta) / 0.4)), vol = (cfg.volumen ?? 0.3) * (1 - k) + (cfg.volumenAmortiguado ?? 0.12) * k;
+    out[i] = (x[i] * (1 - k) + sordo[i] * 2.2 * k) * vol * g * Math.min(1, t / 0.3, (DUR - t) / 0.6);
+  }
+  return out;
+}
+
 // Ambiente de un lugar a una hora, según mundo.json → lugares.<lugar>.ambiente (texto, o { hora: ambiente }).
 function ambienteDeLugar(ficha, lugar, hora) {
   const L = ficha?.lugares?.[lugar];
@@ -177,6 +229,7 @@ export async function sonido({ dir, build, datos }) {
       }
     });
   }
+  if (plan.tele) { const tv = capaTele(plan.tele, N, DUR, TL.lines); for (let i = 0; i < N; i++) amb[i] += tv[i]; }
   const sfx = new Float32Array(N);
   for (const c of plan.efectos || []) {
     if (c.tipo === 'pasos') for (let t = c.desde; t < c.hasta; t += c.cada ?? 0.42) poner(sfx, EFECTOS.paso(c.gain ?? 0.35), t);
@@ -203,7 +256,8 @@ export async function sonido({ dir, build, datos }) {
     inp.push('-i', path.join(RAIZ, l.wav));
     const tipo = ELENCO[l.who]?.tipo ?? (l.who === 'claude' ? 'claude' : 'humano');
     const fx = TINTES[tipo] ?? '';
-    fl.push(`[${i}]volume=1.0${fx},adelay=${Math.round(l.aud * 1000)}:all=1[v${i}]`); lab.push(`[v${i}]`);
+    const vol = plan.volumenVoces?.[l.id] ?? plan.volumenVoces?.[l.who];   // opcional: { '02': 1.5 } o { alexia: 1.3 }
+    fl.push(`[${i}]volume=${vol != null ? vol : '1.0'}${fx},adelay=${Math.round(l.aud * 1000)}:all=1[v${i}]`); lab.push(`[v${i}]`);
   });
   const k = TL.lines.length;
   fl.push(`${lab.join('')}amix=inputs=${k}:normalize=0,apad,atrim=0:${DUR},asplit=2[vo][key]`);

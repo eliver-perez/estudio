@@ -11,7 +11,7 @@ Un **mundo** es un lugar con su propio escenario, su luz, su elenco, su banco de
 | Mundo | Lugar | Elenco (llaves de `elenco.js`) | Episodios |
 |---|---|---|---|
 | `obra` | Parque solar en construcción, al aire libre, luz de tarde | `jefe`, `emp`, `claude` | `la-fila-40` |
-| `casa` | Casa mexicana, interior cálido. Lugares: `sala` (de día) y `dormitorio` de los niños (de noche y de día) | `papa`, `mama`, `nino`, `nina`, `alexia` (bocina), `claude` | `presentacion` (episodio de prueba), `musica-para-dormir` (dormitorio → sala, avalancha y sala llena de almohadas) |
+| `casa` | Casa mexicana, interior cálido. Lugares: `sala` (de día) y `dormitorio` de los niños (de noche y de día) | `papa`, `mama`, `nino`, `nina`, `alexia` (bocina), `claude` | `presentacion` (episodio de prueba), `musica-para-dormir` (dormitorio → sala, avalancha y sala llena de almohadas), `modo-silencio` (sala en modo tele, audífonos y pila de cajas detrás del sillón) |
 
 **Casa**, en una línea: una familia con una bocina inteligente, Alexia, que entiende lo que se le da la gana y hace pedidos que nadie pidió; Claude es el otro asistente de la casa, el sensato que ve venir el desastre y siempre llega tarde. Nunca se mencionan marcas reales: los pedidos llegan de «la tienda», en cajas genéricas sin logotipos.
 
@@ -81,7 +81,7 @@ Si se escribe solo el episodio (`la-fila-40`), el comando explica el formato cor
 2. **Voces:** `npm run voces -- <mundo>/<ep>`. Si a un personaje le falta `vozElevenLabs`, el comando se detiene antes de gastar créditos y dice cuál falta (ver «Voces con ElevenLabs»).
 3. **El usuario escucha** con `npm run voces -- <mundo>/<ep> --escuchar` y regenera las líneas que no le gusten con `--linea=05`, ajustando antes su `textoVoz` si hace falta (otro tag, otra puntuación). Verifica con `npm run mundos` que estén todas.
 4. **Línea de tiempo:** `npm run linea-tiempo -- <mundo>/<ep>`. Hay que volver a correrla cada vez que se regenera una voz.
-5. **Coreografía** (`coreografia.js`). Ejemplos de referencia: `mundos/obra/episodios/la-fila-40/coreografia.js` (exteriores, Claude volando, toma aérea) y `mundos/casa/episodios/presentacion/coreografia.js` (interior, niños, bocina, puerta y cajas) y `mundos/casa/episodios/musica-para-dormir/coreografia.js` (dos lugares con escenas, niños acostados con cara de sueño, la avalancha que sepulta al papá, el papá sentado y aturdido, `taparseCara`, la sala llena de cajas abiertas y almohadas). Copia el más parecido y reescribe `simulate(t, dt)` y la lista de planos (`SH_(desde, hasta, (p, t) => [posCámara, puntoAMirar], fov)`; `p` va de 0 a 1 dentro del plano y `t` es el segundo, para paneos; `fov` es opcional, 36 por defecto).
+5. **Coreografía** (`coreografia.js`). Ejemplos de referencia: `mundos/obra/episodios/la-fila-40/coreografia.js` (exteriores, Claude volando, toma aérea) y `mundos/casa/episodios/presentacion/coreografia.js` (interior, niños, bocina, puerta y cajas) y `mundos/casa/episodios/musica-para-dormir/coreografia.js` (dos lugares con escenas, niños acostados con cara de sueño, la avalancha que sepulta al papá, el papá sentado y aturdido, `taparseCara`, la sala llena de cajas abiertas y almohadas) y `mundos/casa/episodios/modo-silencio/coreografia.js` (sala en modo tele, audífonos que salen de una caja y pasan de mano en mano, gente que llega caminando y se sienta en el sillón o en el piso, Claude que va y viene con cajas). Copia el más parecido y reescribe `simulate(t, dt)` y la lista de planos (`SH_(desde, hasta, (p, t) => [posCámara, puntoAMirar], fov)`; `p` va de 0 a 1 dentro del plano y `t` es el segundo, para paneos; `fov` es opcional, 36 por defecto).
    - La función recibe `{ THREE, LN, LINES, DUR, anim, kit, cast, set, escenas, escenaEn }`. Toma los personajes de `cast` con las llaves del elenco (`const { papa, mama, alexia, claude: cl } = cast;`) y la utilería y los puntos de `set` (lo que devuelve `construirSet` del mundo; en mundos con lugares, `set.sala`, `set.dormitorio`…).
    - Con escenas, `escenaEn(t)` dice qué escena está al aire (`{ lugar, hora, t, fundido }`) y `escenas` es la lista completa (con el segundo `t` en que empieza cada una). Úsalo para poner a cada personaje en el lugar de la escena y para escoger la bocina: `animBocina(alexia.en(escenaEn(t).lugar), 'alexia', …)`. Los personajes que no salen en una escena pueden quedarse donde sea: el lugar que no está en escena no se ve.
    - Usa `T('05')` para obtener los tiempos de la línea 05:
@@ -245,6 +245,8 @@ Todo lo que se dibuja en la cara (pestañas, pecas, rubor, ojos redondos, cejas)
 **Acostado** (opcional, en la coreografía): `P.acostado = set.dormitorio.camas.izquierda` (cualquier cama del set: `{ altura, alturaAlmohada, almohada: [x, z], yaw }`). El personaje queda boca arriba, con la cabeza en la almohada y el torso un poco levantado (`P.lean`, 0.35 por defecto; más alto = más sentado). Se ignoran `P.pos` y `P.yaw`. `P.look - cama.yaw` voltea la cabeza sobre la almohada (positivo = hacia su derecha). Los brazos, la cara y la boca funcionan igual, y las piernas quedan bajo la cobija. Para dormirlo, `P.cara = 'dormido'` (ver «Expresiones»). Brazos rectos a los lados, encima de la cobija: `[-0.42, ±0.1, 0]`. Al quitar `P.acostado` queda de pie al instante, así que el cambio va en un corte de escena. Sin `P.acostado`, `animHuman` hace exactamente lo de siempre.
 
 **Sentado** (opcional): `P.sentado = 0.665` (la altura del asiento en metros; el sofá de la sala mide eso). Los muslos van al frente y las piernas cuelgan; `P.pos` es donde queda la cadera y `P.yaw` hacia dónde mira. `P.lean` negativo lo recarga en el respaldo. Con asientos altos los pies no llegan al piso: tápalos con almohadas o utilería.
+- `P.sentar` (0 a 1, opcional): lo sienta poco a poco (0 de pie, 1 sentado), para que llegue caminando y se siente; sin `P.sentar`, queda sentado de una vez. Mezcla `P.pos` de donde quedó parado al lugar de la cadera mientras sube `P.sentar` (ver `sentarse()` en `modo-silencio`).
+- `P.rodilla` (opcional): ángulo de las rodillas sentado (π/2 por defecto). Sentado en el piso: `P.sentado = 0` y `P.rodilla = 0` (piernas estiradas al frente); con `P.lean` negativo se recarga, por ejemplo en el sillón.
 
 **Expresiones** (opcional): `P.cara` se suma a lo que ponga la coreografía (`lid`, cejas, sonrisa):
 
@@ -255,6 +257,13 @@ Todo lo que se dibuja en la cara (pestañas, pecas, rubor, ojos redondos, cejas)
 | `'aturdido'` | Párpados pesados, cejas arriba, la mirada y la cabeza se le van de lado |
 
 **Gesto `taparseCara`** (opcional): `P.taparseCara = true` sube la mano del brazo `1` hasta cubrir la cara con la palma; la cabeza baja, los hombros caen y se encorva un poco. Se queda así mientras siga en `true` (con resortes, entra y sale suave). Funciona de pie y sentado.
+
+**Audífonos** (accesorio opcional): `kit.makeAudifonos({ color, para: R })` hace unos audífonos de caricatura (diadema y dos copas, sin marcas) a la medida de la cabeza de `R`: las copas van sobre las orejas (mide el peinado y los lentes a esa altura) y la diadema, casi cuadrada, libra la coronilla; en total son poco más anchos que la cabeza y quedan con cualquier peinado (los chongos y los mechones parados se asoman por arriba). **Hay un solo par por personaje:** si se vuelve a llamar con el mismo `R` devuelve el mismo par (con el color nuevo), no crea otro. Esto importa porque el reproductor vuelve a correr la coreografía cada vez que el tiempo regresa (en la vista previa, al adelantar o regresar, o cuando el audio da un saltito hacia atrás): todo lo que la coreografía agregue a la escena debe reutilizarse, no crearse de nuevo. Viven sueltos en la escena y en cada cuadro se ponen entre dos anclas con `kit.sujetar(aud.root, anclaA, anclaB, k)` (posición y giro; `k` de 0 a 1):
+- `aud.ancla`: puestos en la cabeza de `R`.
+- `aud.agarre(Q, s)`: en la mano `s` de cualquier personaje `Q`, tomados de la diadema (así pasan de mano en mano).
+- cualquier `Object3D` (en una caja, en la mesa…).
+
+Para ponérselos, sube las manos a las orejas mientras van de la mano a la cabeza: adulto `[-2.22, 0, -1.48]`, niño `[-2.54, ±0.24, -0.88]` (ambos brazos). Para aventarlos, súmale a la altura un arco `sin(π·u)` durante el viaje. Son más anchos que una caja de las chicas: déjalos ocultos (`visible = false`) mientras están adentro y que aparezcan en la boca de la caja cuando alguien los toma. `aud.agarre(Q, s)` también devuelve siempre la misma ancla para la misma mano. Referencia: `RUTAS` y `moverAudifonos()` en `modo-silencio`. Si nadie los crea, no existen.
 
 **Altura de la cabeza:** cada humano tiene `R.alturaCabeza` (metros sobre el piso del centro de su cabeza), que ya toma en cuenta `escala` y `cabeza`. Úsalo para cámaras y miradas: `R.root.position.clone().add(new THREE.Vector3(0, R.alturaCabeza, 0))`. (En `la-fila-40` se usa el valor fijo 1.72, que es el de un adulto.)
 
@@ -276,7 +285,7 @@ Su **cara es solo luz**, en el frente del domo, sobre una zona de tela un poco m
 | `confundida` | Barra ondulada con un «?» |
 | `pedido` | Palomita ✓ de luz al confirmar una compra |
 
-Tiene un **resplandor** tenue del color de su luz que sube al escuchar o hablar, y una luz muy suave que tiñe la mesa.
+Tiene un **resplandor** tenue del color de su luz que sube al escuchar o hablar, y una luz muy suave que tiñe la mesa. **`tenue`** (opcional, 0 a 1) en `animBocina(…, { estado, tenue: 0.35 })` apaga toda su luz en esa proporción, por ejemplo para cuando habla en susurros.
 
 En la coreografía, colócala sobre su mesa (`alexia.root.position.set(x, alturaMesa, z)`; la del dormitorio, `alexia.en('dormitorio')`, sobre el buró) y en cada cuadro llama a `animBocina(alexia, 'alexia', t, dt, { estado: kf(t, [[0, 'apagada'], [T('05').t0, 'escuchando'], …]) })`. **Mientras su voz suena, se pone sola en `hablando`.** Devuelve el estado que mostró.
 
@@ -316,19 +325,26 @@ Un mundo puede tener varios **lugares** (cuartos, exteriores…), cada uno en su
 
 ### Sala (`set.sala`)
 
-- **`puntos`**: `mesa` ([x, z] de la mesita de centro, donde vive Alexia), `alturaMesa` (0.45 m), `puerta` ([x, z] de la puerta de entrada), `sofa` y `tele`.
+- **`puntos`**: `mesa` ([x, z] de la mesita de centro, donde vive Alexia), `alturaMesa` (0.45 m), `puerta` ([x, z] de la puerta de entrada), `sofa`, `tele` y `alturaAsiento` (0.665 m). Con modo tele, además: `sofaTele` ([x, z] del sillón), `asientoTele` (altura del asiento), `frenteSofaTele` (z de su orilla de enfrente), `cojinesTele` (x del centro de cada cojín: ahí se sientan los papás) y `teleFrente` ([x, z] de la tele).
 - **`puerta`**: `puerta.abrir(k)` con `k` de 0 (cerrada) a 1 (abierta hacia la sala), por ejemplo `set.puerta.abrir(ease((t - ABRE) / 0.55))`. `puerta.bisagra` es el grupo que gira, por si quieres animarla a mano.
 - **`cajas`**: 16 cajas de cartón genéricas (sin logotipos) de varios tamaños, **ocultas por defecto**:
   - `cajas.avalancha(t, tApertura)`: aparecen apiladas afuera, contra la puerta, y a partir de `tApertura + 0.25` se vienen rodando hacia la sala; quedan regadas frente a la puerta, doce en el piso y cuatro encima. Depende solo de `t`, así que se puede adelantar o regresar.
-  - `cajas.colocar(i, x, y, z, giroY, giroX)`: pone la caja `i` visible en ese lugar (`y` = altura de su base), para llenar la sala o apilarlas a mano.
+  - `cajas.colocar(i, x, y, z, giroY, giroX, escala)`: pone la caja `i` visible en ese lugar (`y` = altura de su base), para llenar la sala o apilarlas a mano. `escala` (opcional, 1 por defecto) la agranda: con 2.2, seis cajas en dos columnas tapan la ventana (la pila de `modo-silencio`). Su altura real es `cajas.lista[i].userData.h * escala`.
+  - `cajas.tono(i, color)`: tiñe la caja `i` (por ejemplo `0xb07a4c`, cartón más oscuro) para que se distinga contra el muro, que es de un color parecido; `cajas.tono(i, null)` la regresa a su color. Llámalo una vez, al principio de la coreografía.
   - `cajas.avalancha(t, tApertura, lugares)`: con `lugares` (16 destinos `[x, z, encimaDe]` en el orden en que caen; `encimaDe` = índice del lugar de la caja de abajo, o `null`) caen donde tú digas, por ejemplo encima de alguien (`SEPULTADO` en `musica-para-dormir`).
-  - `cajas.colocarAbierta(i, x, y, z, giroY, giroX, giroZ)`: la misma caja, abierta (sin tapa y con las solapas hacia afuera). Volteada de lado: `giroZ` = ±π/2 y `y` = la mitad de su ancho.
+  - `cajas.colocarAbierta(i, x, y, z, giroY, giroX, giroZ, escala)`: la misma caja, abierta (sin tapa y con las solapas hacia afuera). Volteada de lado: `giroZ` = ±π/2 y `y` = la mitad de su ancho.
   - `cajas.ocultar()` (cerradas y abiertas), `cajas.lista` (las mallas; `userData` tiene `w`, `h` y `d`) y `cajas.abiertas`.
   - Para que las cajas sigan apiladas afuera desde que se abre la puerta y caigan después, llama `cajas.avalancha(Math.max(t, AV - 0.3), AV)` (así lo hace `musica-para-dormir`). Antes de abrir la puerta, `cajas.ocultar()`: así no se ve ninguna caja en la sala.
 - **`almohadas`**: 40 almohadas de colores pastel (0.6 × 0.17 × 0.4 m), **ocultas por defecto**. Están en `set.sala.almohadas`:
   - `almohadas.colocar(i, x, y, z, giroY, giroX, giroZ)`: pone la almohada `i` visible (`y` = altura de su base si va plana; para una almohada parada, `giroX` ≈ 1.3 y `y` ≈ 0.12).
   - `almohadas.ocultar()` y `almohadas.lista`.
   - Referencia para llenar la sala de cajas y almohadas, con gente «hundida» entre ellas: el remate de `mundos/casa/episodios/musica-para-dormir/coreografia.js` (`CAJAS_REM` y `ALM_REM`).
+- **Modo tele** (opcional): `set.sala.modoTele(true)`, una vez al principio de la coreografía, cambia la sala para ver la tele:
+  - el sillón se recorre al frente (z = −1.75) y crece (1.3× de ancho, 1.2× de fondo y 1.1× de alto, para que se vea del tamaño de los papás); detrás queda espacio bajo la ventana para apilar cajas;
+  - la tele del muro desaparece (el reloj se queda) y aparece otra en un mueble bajo frente al sillón, adelante a la derecha, con la pantalla prendida;
+  - en la mesita aparece ropa doblada.
+  - En cada cuadro, `set.sala.tele.actualizar(t)` cambia el programa (escenas inventadas con un presentador de caricatura, sin marcas) y hace parpadear la luz de la tele sobre la familia.
+  - Sin `modoTele`, la sala es la de siempre (así siguen `presentacion` y `musica-para-dormir`).
 
 Distribución de la sala (mirando desde la cámara, +z hacia la cámara): muro del fondo en z = −3.6 con la tele (izquierda), la planta, el sillón con la ventana encima (centro) y la puerta de entrada (derecha, x ≈ 2.3). La mesita está al frente (x 0.15, z 0.3), sobre un tapete de franjas. La familia se para entre el sillón y la mesita (z ≈ −1.6 a −0.9), con ~1 m entre cada uno para que en los planos medios nadie quede cortado en la orilla.
 
@@ -353,6 +369,7 @@ Mismo estilo de set (muro de fondo en z = −3.0, muros laterales, techo y frent
   - `hombroZ` abre el brazo hacia afuera: es positivo para el brazo `1` y negativo para el `-1`.
   - `codo` negativo dobla el antebrazo hacia el frente.
   - Ejemplos: apuntar al frente `[-1.5, -0.25, 0.05]` (brazo `-1`); puños arriba `[-0.6, ±0.3, -1.9]`; mano al pecho `[-1.0, -0.3, -1.6]` (brazo `1`); para taparse la cara usa el gesto `P.taparseCara` (abajo); saludar con la mano: brazo `1` en `[-2.7, 0.15 ↔ 0.6, -0.35]`, alternando `hombroZ` cada 0.22 s.
+- **Rumbo sin saltos:** `animHuman` suaviza `P.yaw` con un resorte que no da la vuelta corta: si el rumbo salta de +π a −π (alguien que camina de espaldas a la cámara y cambia de dirección), el personaje gira completo y se ladea. Mantén los ángulos continuos de un cuadro al siguiente (ver `continuo()` en `modo-silencio`).
 - **Mirada:** `P.look` es el ángulo hacia donde mira el personaje. Usa `yawTo2(miPos, posDelOtro)`. La cabeza voltea primero y el cuerpo la sigue (`P.yaw`). Quien escucha mira a quien habla.
 - **Caminar:** cambia `P.pos` con el tiempo (por ejemplo `lerp` con `ease`) y las piernas, el balanceo y los brazos salen solos. Los personajes con `escala` menor dan pasos proporcionalmente más cortos.
 - **Cara de los humanos:**
@@ -390,10 +407,16 @@ Todo se genera por código. En `sonidos.mjs` de cada episodio se elige:
 | `alexiaConfirma` | Dos notas alegres (pedido confirmado) |
 
 - **`bajarMusica`**: tramos `[[a, b]]` donde la música casi desaparece (remates visuales). `musica: false` la quita.
+- **`tele`** (opcional): una tele prendida, generada por código: voces que balbucean (dos «locutores» que se turnan), risas grabadas y una música de fondo. Se suma al ambiente y **baja sola bajo cualquier diálogo** (ataque rápido, regreso lento). Campos:
+  - `volumen` (0.3): su nivel normal. `bajoVoz` (0.35 por defecto): cuánto queda bajo una línea; `bajoSusurro` (0.12) y `susurros: ['02', …]`: cuánto queda bajo esas líneas (susurros).
+  - `amortiguado` (segundo, opcional): desde ahí suena tapada, como oída a través de audífonos (pasa-bajos fuerte, en un cruce de 0.4 s), con `volumenAmortiguado`.
+  - Ejemplo: `tele: { volumen: 0.3, amortiguado: T('09').aud, volumenAmortiguado: 0.11, bajoVoz: 0.3, bajoSusurro: 0.07, susurros: ['02', '04', '10', '13'] }`.
+- **`volumenVoces`** (opcional): `{ alexia: 1.8, '02': 2.1 }` sube o baja una voz en la mezcla, por personaje o por línea (la línea manda). Sirve para que los susurros se entiendan sobre la tele.
 - **Voces:** el tinte de cada voz depende del `tipo` del personaje en el elenco: `claude` lleva su tinte electrónico de siempre y `bocina` suena a bocina (banda angosta, resonancia y un eco muy corto). Los humanos van limpios. Por eso la voz de ElevenLabs de Claude y la de Alexia se eligen sin efectos: el filtro lo pone la mezcla.
 
 ## Reglas
 
+- **Responde siempre en español, incluidos los reportes y resúmenes.**
 - **No dupliques código del motor dentro de un mundo.** Un mundo solo tiene su ficha, su escenario con su luz y su utilería, su elenco (datos), sus ideas y sus episodios. Si un mundo necesita algo nuevo del motor (otra animación, otro accesorio, otro efecto de sonido), se agrega en `motor/` o `herramientas/` de forma genérica para que lo puedan usar todos los mundos.
 - **Ninguna ruta fija a un mundo** en `player.html` ni en `herramientas/`: todo sale de `mundo/episodio`.
 - **Opciones nuevas, siempre opcionales:** cualquier cambio al motor debe dejar idénticos a los personajes y escenas que no lo usan. Antes de terminar, compara imágenes de prueba de `obra/la-fila-40` (y de `casa/presentacion` si tocas la casa) contra las de antes del cambio: el render es determinista y deben salir iguales byte a byte. En el audio, `ambiente.wav`, `efectos.wav` y `musica.wav` también salen iguales byte a byte. `mezcla.wav` puede variar en los últimos milisegundos de una corrida a otra (ffmpeg, al cerrar la mezcla); eso no cuenta como cambio.
@@ -427,3 +450,4 @@ Todo se genera por código. En `sonidos.mjs` de cada episodio se elige:
 3. Nadie atraviesa a nadie ni a la utilería (revisa las posiciones si caminan, vuelan o caen cajas).
 4. Los gestos, las emociones y los estados de Alexia van acordes al texto de cada línea, y a cómo suena la voz generada.
 5. `vista-previa`: el ritmo se siente bien y los chistes tienen su pausa.
+6. Si la coreografía agrega cosas a la escena (audífonos u otra utilería), en la `vista-previa` adelanta y regresa varias veces: no debe aparecer nada repetido ni congelado. Las imágenes de `--prueba` siempre van hacia adelante y no lo detectan.
