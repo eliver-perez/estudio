@@ -1,0 +1,28 @@
+{
+  "titulo": "Fiesta sorpresa",
+  "inicio": 2.4,
+  "colaFinal": 2.2,
+  "notas": "Escena única: la sala al anochecer, con luz de lámparas. La mamá y los niños preparan una fiesta sorpresa para el papá, que está en su cuarto (fuera de cuadro en 03 y 07). Alexia revela todo a todo volumen; Claude intenta callarla y termina tapándola con cojines, una cobija y una caja. Apagón, entra el papá: «¡Sorpresa!». Remate: Alexia revela el regalo. Sin moraleja. «fueraDeCuadro»: la voz suena desde otro cuarto (lo pone la mezcla). Antes de la 09b se oyen los pasos del papá por el pasillo y todos voltean a la puerta; la 10 de Alexia responde a la orden de la mamá. «junto»: la línea suena al mismo tiempo que la indicada, sin subtítulo propio (11b y 11c van con 11a; un solo subtítulo «¡Sorpresa!»).",
+  "escenas": [
+    { "desde": "01", "lugar": "sala", "hora": "anochecer" }
+  ],
+  "lineas": [
+    { "id": "01", "quien": "mama", "archivo": "01_mama.mp3", "texto": "Alexia, es sorpresa. Papá no puede enterarse.", "textoVoz": "[whispers] Alexia, es sorpresa. Papá no puede enterarse." },
+    { "id": "02", "quien": "alexia", "archivo": "02_alexia.mp3", "texto": "¡Entendido! Recordatorio: fiesta sorpresa para papá, hoy a las ocho.", "textoVoz": "[cheerful] ¡Entendido! Recordatorio: fiesta sorpresa para papá, hoy a las ocho.", "pausaAntes": 0.4, "pausaDespues": 1.6 },
+    { "id": "03", "quien": "papa", "archivo": "03_papa.mp3", "texto": "¿Dijeron fiesta?", "textoVoz": "[curious] ¿Dijeron fiesta?", "fueraDeCuadro": true },
+    { "id": "04", "quien": "nino", "archivo": "04_nino.mp3", "texto": "¡No! ¡Dijimos… siesta!", "textoVoz": "[panicked] ¡No! ¡Dijimos… siesta!", "pausaAntes": 0.2 },
+    { "id": "05", "quien": "claude", "archivo": "05_claude.mp3", "texto": "Alexia… más bajito.", "textoVoz": "[whispers] Alexia… más bajito.", "pausaAntes": 0.4 },
+    { "id": "06", "quien": "alexia", "archivo": "06_alexia.mp3", "texto": "¡Entendido! El pastel está escondido en el refri, detrás del brócoli.", "textoVoz": "[cheerful] ¡Entendido! El pastel está escondido en el refri, detrás del brócoli.", "pausaAntes": 0.3, "pausaDespues": 0.3 },
+    { "id": "07", "quien": "papa", "archivo": "07_papa.mp3", "texto": "¿Pastel?", "textoVoz": "[curious] ¿Pastel?", "fueraDeCuadro": true },
+    { "id": "08", "quien": "nina", "archivo": "08_nina.mp3", "texto": "¡Brócoli! ¡Solo hay brócoli!", "textoVoz": "[innocent] ¡Brócoli! ¡Solo hay brócoli!", "pausaAntes": 0.2 },
+    { "id": "09", "quien": "mama", "archivo": "09_mama.mp3", "texto": "Claude, ¡tápala bien!", "textoVoz": "[whispers] Claude, ¡tápala bien!", "pausaDespues": 2.6 },
+    { "id": "09b", "quien": "mama", "archivo": "09b_mama.mp3", "texto": "¡Ahí viene! ¡Apaguen la luz!", "textoVoz": "[whispers] ¡Ahí viene! ¡Apaguen la luz!", "pausaAntes": 1.1 },
+    { "id": "10", "quien": "alexia", "archivo": "10_alexia.mp3", "texto": "¡Entendido! Apagando luces para la sorpresa.", "textoVoz": "[cheerful] ¡Entendido! Apagando luces para la sorpresa.", "pausaAntes": 0.3 },
+    { "id": "11a", "quien": "mama", "archivo": "11a_mama.mp3", "texto": "¡Sorpresa!", "textoVoz": "[excited] ¡Sorpresa!", "pausaAntes": 3.0 },
+    { "id": "11b", "quien": "nino", "archivo": "11b_nino.mp3", "texto": "¡Sorpresa!", "textoVoz": "[excited] ¡Sorpresa!", "junto": "11a" },
+    { "id": "11c", "quien": "nina", "archivo": "11c_nina.mp3", "texto": "¡Sorpresa!", "textoVoz": "[excited] ¡Sorpresa!", "junto": "11a" },
+    { "id": "12", "quien": "papa", "archivo": "12_papa.mp3", "texto": "¡No puede ser! ¡No sospeché nada!", "textoVoz": "[surprised] ¡No puede ser! ¡No sospeché nada!", "pausaAntes": 0.3 },
+    { "id": "13", "quien": "alexia", "archivo": "13_alexia.mp3", "texto": "Y su regalo: calcetines. Talla nueve.", "textoVoz": "[cheerful] Y su regalo: calcetines. Talla nueve.", "pausaAntes": 0.3 },
+    { "id": "14", "quien": "claude", "archivo": "14_claude.mp3", "texto": "Bueno… la única sorpresa era el regalo.", "textoVoz": "[deadpan] Bueno… la única sorpresa era el regalo.", "pausaAntes": 0.5, "pausaDespues": 0.9 }
+  ]
+}

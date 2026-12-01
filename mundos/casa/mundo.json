@@ -29,12 +29,22 @@
         "planta en maceta de barro y cuadros en la pared",
         "puerta de entrada con bisagra (se abre hacia la sala)",
         "cajas de cartón genéricas de varios tamaños, ocultas hasta que la escena las necesita",
-        "cuarenta almohadas de colores pastel, ocultas hasta que la escena las necesita (se pueden regar por toda la sala)", "modo tele (opcional): el sillón, más grande, se recorre al frente con la tele prendida delante (el programa cambia y su luz parpadea sobre la familia); detrás del sillón queda espacio bajo la ventana para apilar cosas, y en la mesita hay ropa doblada"
+        "cuarenta almohadas de colores pastel, ocultas hasta que la escena las necesita (se pueden regar por toda la sala)", "modo tele (opcional): el sillón, más grande, se recorre al frente con la tele prendida delante (el programa cambia y su luz parpadea sobre la familia); detrás del sillón queda espacio bajo la ventana para apilar cosas, y en la mesita hay ropa doblada",
+        "sillón al frente (opcional), sin la tele",
+        "librero alto de madera con libros (opcional), por ejemplo detrás del sillón: tapa la vista desde la puerta del pasillo",
+        "puerta al pasillo (opcional), blanca, a la izquierda del muro del fondo: lleva a los cuartos; al abrirla entra la luz cálida del pasillo",
+        "cojines de sala sueltos (cuadrados, gruesos y suaves) y una cobija, ocultos hasta que la escena los necesita: se pueden echar uno encima de otro en la mesita (se asientan, se aplastan un poco y la cobija cae encima de todo con pliegues)",
+        "decoración de cumpleaños (opcional): ramos de globos, globos sueltos en la mano o en el techo y un letrero de banderitas «¡Feliz cumpleaños!» que se cuelga de dos puntos (o de uno, chueco)",
+        "al anochecer: ventana azul oscuro con casas y estrellas, dos lámparas de pie prendidas; se puede apagar todo (apagón) y quedan solo siluetas"
       ],
       "horas": [
-        "dia"
+        "dia",
+        "anochecer"
       ],
-      "ambiente": "casa"
+      "ambiente": {
+        "dia": "casa",
+        "anochecer": "anochecer"
+      }
     },
     "dormitorio": {
       "descripcion": "El cuarto de los niños. Ahí hay otra bocina igual en el buró: es la misma Alexia (misma voz, mismos pedidos).",
@@ -133,6 +143,10 @@
     "título y moraleja al final",
     "cambiar de lugar a mitad del episodio (sala ↔ dormitorio), con fundido a negro opcional",
     "luz de noche en el dormitorio (lamparita, luna y pasillo) y luz de día",
-    "ambiente sonoro de cada lugar: sala (casa) y cuarto de noche (grillos)"
+    "ambiente sonoro de cada lugar: sala de día (casa), sala al anochecer (tranquila, grillos lejos) y cuarto de noche (grillos)",
+    "apagón en la sala: se apagan las luces de golpe (quedan siluetas con la luz de la ventana) y se prenden de golpe",
+    "abrir la puerta del pasillo: alguien se asoma con la luz del pasillo detrás",
+    "esconderse agachados enfrente del sillón, con el librero detrás (desde la puerta del pasillo no se ven, la cámara sí) y saltar al prender la luz",
+    "voz desde otro cuarto (fuera de cuadro) y voz de Alexia tapada (amortiguada) en la mezcla"
   ]
 }

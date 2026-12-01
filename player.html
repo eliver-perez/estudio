@@ -110,7 +110,7 @@ function draw(t) {
   camera.position.copy(pos); camera.fov = s.fov || 36; camera.updateProjectionMatrix(); camera.lookAt(look);
   if (set && set.actualizarLuz) set.actualizarLuz(pos, look);
   renderer.render(scene, camera); octx.drawImage(renderer.domElement, 0, 0);
-  const l = LINES.find(x => t >= x.t0 + 0.05 && t < x.t1);
+  const l = LINES.find(x => !x.junto && t >= x.t0 + 0.05 && t < x.t1);   // las líneas «junto» suenan con otra y no llevan subtítulo propio
   if (l) text(l.txt, 1460, 54, '#ffffff', Math.min(1, (t - l.t0) / 0.15));
   const t0 = LINES[0].t0;
   if (EPI.titulo && t < t0) text(EPI.titulo, 520, 96, '#ffd166', Math.min(1, t / 0.5) * Math.min(1, (t0 - t) / 0.4));

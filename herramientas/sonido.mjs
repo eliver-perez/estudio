@@ -68,6 +68,48 @@ const EFECTOS = {
   alexiaEscucha: () => { const d = 0.42, x = tono(t => 520 + 420 * (t / d) ** 0.7, d), y = tono(t => 1040 + 840 * (t / d) ** 0.7, d); return norm(envolvente(x.map((v, i) => (v + y[i] * 0.25) * Math.sin(Math.PI * i / x.length)), 0.02, 0.1)); },
   // Alexia confirma: dos notas alegres hacia arriba
   alexiaConfirma: () => { const out = new Float32Array(Math.ceil(0.7 * SR)); [[784, 0], [1175, 0.13]].forEach(([f, t]) => { const a = tono(f, 0.4), b = tono(f * 2, 0.4, 'tri'); poner(out, decae(envolvente(a.map((v, i) => v + b[i] * 0.2), 0.005, 0.05), 7), t); }); return norm(out); },
+  // un cojín que cae: golpe suave y sordo, de tela
+  cojin: () => {
+    const golpe = decae(biquad(noise(0.3 * SR | 0), 'lp', 420), 16), cuerpo = decae(tono(t => 95 - 30 * t, 0.3), 14), tela = decae(biquad(noise(0.3 * SR | 0), 'bp', 1800, 0.8), 30);
+    return norm(golpe.map((v, i) => v * 1.4 + cuerpo[i] * 0.8 + tela[i] * 0.25));
+  },
+  // una cobija que se extiende y cae: roce de tela (d = duración)
+  cobija: (d = 0.7) => {
+    const n = d * SR | 0, x = biquad(biquad(noise(n), 'bp', 2200, 0.5), 'lp', 5000), r = biquad(noise(n), 'lp', 12);
+    const rm = norm(r);
+    return norm(x.map((v, i) => { const u = i / n; return v * Math.sin(Math.PI * Math.min(1, u * 1.6)) ** 2 * (1 - u * 0.5) * (0.6 + 0.4 * Math.abs(rm[i])); }));
+  },
+  // una caja de cartón que cae encima de algo
+  caja: () => {
+    const golpe = decae(biquad(noise(0.25 * SR | 0), 'lp', 330), 20), cuerpo = decae(tono(82, 0.25), 16), carton = decae(biquad(noise(0.12 * SR | 0), 'bp', 900, 1.2), 40);
+    return norm(biquad(golpe.map((v, i) => v * 1.6 + cuerpo[i] * 0.9 + (carton[i] ?? 0) * 0.6), 'lp', 3000));
+  },
+  // apagador de luz: un clic seco
+  apagador: () => {
+    const clic = decae(biquad(noise(0.04 * SR | 0), 'hp', 2500), 260), cuerpo = decae(tono(1900, 0.04), 200);
+    return norm(clic.map((v, i) => v + cuerpo[i] * 0.4));
+  },
+  // puerta de cuarto que se abre: el pestillo y un rechinido corto de bisagra (d = duración del rechinido)
+  puerta: (d = 0.8) => {
+    const out = new Float32Array(Math.ceil((d + 0.2) * SR));
+    poner(out, decae(biquad(noise(0.05 * SR | 0), 'bp', 2600, 1.5), 140), 0, 0.8);                       // pestillo
+    poner(out, decae(tono(1300, 0.05, 'square'), 120), 0.008, 0.15);
+    const n = d * SR | 0, f = (t) => 380 + 260 * Math.sin(Math.PI * Math.min(1, t / d)) + 40 * Math.sin(t * 37);
+    const rech = biquad(tono(f, d, 'saw'), 'bp', 1500, 2).map((v, i) => v * Math.sin(Math.PI * i / n) ** 1.5 * (0.6 + 0.4 * Math.sin(i / SR * 55)));
+    poner(out, rech, 0.08, 0.35);
+    return norm(out);
+  },
+  // golpe musical corto de fiesta: «¡ta-dá!» de metales sintetizados, un «pop» y destellos (nada reconocible)
+  fiesta: () => {
+    const out = new Float32Array(Math.ceil(1.8 * SR));
+    const metal = (notas, d) => { const s = notas.map(f => { const a = tono(f, d, 'saw', 0.012), b = tono(f * 1.003, d, 'saw'); return a.map((v, i) => v + b[i]); }).reduce((a, b) => a.map((v, i) => v + b[i]));
+      const n = s.length; return envolvente(s.map((v, i) => v * (0.55 + 0.45 * Math.exp(-i / SR * 6))), 0.008, Math.min(0.25, d * 0.5)).map((v, i) => v * (1 - 0.35 * i / n)); };
+    poner(out, biquad(metal([392, 494, 587], 0.13), 'lp', 3200), 0, 0.55);
+    poner(out, biquad(metal([523, 659, 784, 1047], 0.95), 'lp', 3600), 0.16, 0.7);
+    poner(out, decae(biquad(noise(0.2 * SR | 0), 'bp', 1200, 0.7), 30), 0.15, 0.6);                      // pop
+    [2093, 2637, 3136, 3520, 4186].forEach((f, k) => poner(out, decae(tono(f, 0.5), 7), 0.2 + k * 0.06, 0.12));
+    return norm(out);
+  },
 };
 
 // ---------- ambiente ----------
@@ -83,7 +125,7 @@ function ambienteObra(N, DUR, { reversa = [] } = {}) {
   return amb;
 }
 // Sala de casa: refrigerador muy bajo, tic-tac de reloj lejano, autos ocasionales por la ventana y pajaritos muy bajos.
-function ambienteCasa(N, DUR) {
+function ambienteCasa(N, DUR, { pajaros = true } = {}) {
   const amb = new Float32Array(N);
   const zumbido = norm(biquad(noise(N), 'lp', 140));
   for (let i = 0; i < N; i++) { const t = i / SR; amb[i] += (Math.sin(2 * Math.PI * 60 * t) * 0.5 + Math.sin(2 * Math.PI * 120 * t) * 0.3 + Math.sin(2 * Math.PI * 180 * t) * 0.1 + zumbido[i] * 0.6) * 0.008 * (0.9 + 0.1 * Math.sin(2 * Math.PI * 0.05 * t)); }
@@ -94,7 +136,7 @@ function ambienteCasa(N, DUR) {
     const d = 2.6 + rnd(), x = biquad(biquad(noise(d * SR | 0), 'lp', 650), 'hp', 70), n = x.length;
     poner(amb, norm(x.map((v, i) => v * Math.sin(Math.PI * i / n) ** 3)), t0, 0.035);
   }
-  for (let t0 = 3; t0 < DUR; t0 += 5.5 + rnd() * 3) { const n = 2 + Math.floor(rnd() * 3); for (let k = 0; k < n; k++) poner(amb, EFECTOS.pajaro(), t0 + k * 0.15, 0.007); }
+  if (pajaros) for (let t0 = 3; t0 < DUR; t0 += 5.5 + rnd() * 3) { const n = 2 + Math.floor(rnd() * 3); for (let k = 0; k < n; k++) poner(amb, EFECTOS.pajaro(), t0 + k * 0.15, 0.007); }
   return amb;
 }
 // Cuarto de noche: casi silencio (un rumor muy bajo de la casa) y grillos afuera, lejos.
@@ -102,15 +144,25 @@ function ambienteNoche(N, DUR) {
   const amb = new Float32Array(N);
   const rumor = norm(biquad(noise(N), 'lp', 180));
   for (let i = 0; i < N; i++) amb[i] += rumor[i] * 0.005;
+  ponerGrillos(amb, DUR, 1);
+  return amb;
+}
+// Grillos afuera, lejos (vol: 1 = los del cuarto de noche)
+function ponerGrillos(amb, DUR, vol) {
   const grillo = (f) => { const d = 0.15; return tono(f, d).map((v, i, a) => v * Math.max(0, Math.sin(2 * Math.PI * 26 * i / SR)) ** 2 * Math.sin(Math.PI * i / a.length)); };
   for (const [f, cada, g] of [[4300, 0.8, 0.018], [4750, 1.07, 0.012], [3900, 1.33, 0.008]]) {
     const s = biquad(grillo(f), 'lp', 6000);
-    for (let t0 = rnd() * cada; t0 < DUR; t0 += cada * (0.9 + rnd() * 0.2)) poner(amb, s, t0, g * (0.7 + rnd() * 0.3));
+    for (let t0 = rnd() * cada; t0 < DUR; t0 += cada * (0.9 + rnd() * 0.2)) poner(amb, s, t0, g * vol * (0.7 + rnd() * 0.3));
   }
+}
+// Sala al anochecer: la casa tranquila (refrigerador, reloj, algún auto lejano), sin pajaritos y con grillos muy lejos.
+function ambienteAnochecer(N, DUR) {
+  const amb = ambienteCasa(N, DUR, { pajaros: false });
+  ponerGrillos(amb, DUR, 0.45);
   return amb;
 }
 // ---------- música: cuerdas punteadas (Karplus-Strong), C-Am-F-G ----------
-function musica(N, DUR, dips = []) {
+function musica(N, DUR, dips = [], silencios = []) {
   const m = new Float32Array(N), bpm = 104, beat = 60 / bpm, nota = k => 440 * 2 ** ((k - 69) / 12);
   const cache = {};
   const pluck = (k, d) => cache[k + '_' + d] ??= (() => { const f = nota(k), n = d * SR | 0, p = Math.round(SR / f), b = Float32Array.from({ length: p }, () => rnd() * 2 - 1), y = new Float32Array(n);
@@ -123,7 +175,34 @@ function musica(N, DUR, dips = []) {
     for (let k = 0; k < 4; k++) poner(m, pluck(mel[(bar * 4 + k) % mel.length], 0.45), tb + k * beat, 0.3);
   }
   const out = norm(m, 0.3);
-  for (let i = 0; i < N; i++) { const t = i / SR; let g = Math.min(1, t / 0.8, (DUR - t) / 1.2); for (const [a, b] of dips) { const k = t < a - 0.2 || t > b + 0.4 ? 1 : t < a + 0.6 ? 1 - 0.75 * (t - a + 0.2) / 0.8 : t < b - 0.2 ? 0.25 : 0.25 + 0.75 * (t - b + 0.2) / 0.6; g *= Math.max(0.25, Math.min(1, k)); } out[i] *= Math.max(0, g); }
+  for (let i = 0; i < N; i++) { const t = i / SR; let g = Math.min(1, t / 0.8, (DUR - t) / 1.2); for (const [a, b] of dips) { const k = t < a - 0.2 || t > b + 0.4 ? 1 : t < a + 0.6 ? 1 - 0.75 * (t - a + 0.2) / 0.8 : t < b - 0.2 ? 0.25 : 0.25 + 0.75 * (t - b + 0.2) / 0.6; g *= Math.max(0.25, Math.min(1, k)); }
+    for (const [a, b] of silencios) g *= Math.min(1, Math.max(0, (a - t) / 0.5) + Math.max(0, (t - b) / 0.5));   // silencio total (baja en 0.5 s y sube en 0.5 s)
+    out[i] *= Math.max(0, g); }
+  return out;
+}
+// Música de fiesta (opcional, plan.fiesta = { desde, volumen }): un ritmo alegre y suave desde «desde» hasta el final:
+// bajo que rebota, acordes a contratiempo, palmas y platillo cerrado. Usa su propio azar (no cambia el resto del sonido).
+function musicaFiesta(N, DUR, { desde = 0, volumen = 0.22 } = {}) {
+  const r = rngSeed(29), m = new Float32Array(N), bpm = 124, beat = 60 / bpm, nota = k => 440 * 2 ** ((k - 69) / 12);
+  const prog = [[48, [60, 64, 67]], [45, [57, 60, 64]], [41, [57, 60, 65]], [43, [59, 62, 67]]];   // C – Am – F – G
+  const bajo = (k, d) => decae(envolvente(biquad(tono(nota(k), d, 'tri'), 'lp', 600), 0.005, 0.05), 3);
+  const acorde = (ks, d) => biquad(ks.map(k => tono(nota(k), d, 'square')).reduce((a, b) => a.map((v, i) => v + b[i])), 'lp', 1800).map((v, i, a) => v * Math.exp(-i / SR * 9) * Math.min(1, i / 90));
+  const palma = () => decae(biquad(Float32Array.from({ length: 0.12 * SR | 0 }, () => (r() + r() + r() + r() - 2) * 1.2), 'bp', 1400, 1.1), 28);
+  const plat = () => decae(biquad(Float32Array.from({ length: 0.06 * SR | 0 }, () => r() * 2 - 1), 'hp', 7000), 70);
+  const mel = [72, 74, 76, 79, 76, 74, 72, 74, 76, 76, 74, 72, 74, 71, 72, 74];
+  for (let tb = desde, bar = 0; tb < DUR; tb += 4 * beat, bar++) {
+    const [b, ch] = prog[bar % 4];
+    for (let k = 0; k < 4; k++) {
+      const tk = tb + k * beat;
+      poner(m, bajo(b + (k % 2 ? 12 : 0), beat * 0.9), tk, 0.55);
+      poner(m, acorde(ch, beat * 0.45), tk + beat / 2, 0.16);
+      poner(m, plat(), tk + beat / 2, 0.12);
+      if (k % 2) poner(m, palma(), tk, 0.35);
+      poner(m, decae(envolvente(tono(nota(mel[(bar * 4 + k) % mel.length]), beat * 0.8, 'tri'), 0.01, 0.08), 4), tk, 0.18);
+    }
+  }
+  const out = norm(m, volumen);
+  for (let i = 0; i < N; i++) { const t = i / SR; out[i] *= Math.max(0, Math.min(1, (t - desde) / 0.8, (DUR - t) / 1.2)); }
   return out;
 }
 
@@ -199,6 +278,7 @@ export async function sonido({ dir, build, datos }) {
     obra: () => ambienteObra(N, DUR, plan),
     casa: () => ambienteCasa(N, DUR),
     noche: () => ambienteNoche(N, DUR),
+    anochecer: () => ambienteAnochecer(N, DUR),
     ninguno: () => new Float32Array(N),
     // aquí se agregan ambientes de otros mundos, por ejemplo 'oficina'
   };
@@ -232,7 +312,7 @@ export async function sonido({ dir, build, datos }) {
   if (plan.tele) { const tv = capaTele(plan.tele, N, DUR, TL.lines); for (let i = 0; i < N; i++) amb[i] += tv[i]; }
   const sfx = new Float32Array(N);
   for (const c of plan.efectos || []) {
-    if (c.tipo === 'pasos') for (let t = c.desde; t < c.hasta; t += c.cada ?? 0.42) poner(sfx, EFECTOS.paso(c.gain ?? 0.35), t);
+    if (c.tipo === 'pasos') for (let t = c.desde; t < c.hasta; t += c.cada ?? 0.42) poner(sfx, c.lejos ? biquad(EFECTOS.paso(c.gain ?? 0.35), 'lp', 900) : EFECTOS.paso(c.gain ?? 0.35), t);   // lejos: pasos detrás de una pared (en otro cuarto)
     else if (c.tipo === 'zumbido') {  // hover hum of Claude: base level + louder segments while flying
       const hum = norm(Float32Array.from({ length: N }, (_, i) => { const t = i / SR; return (Math.sin(2 * Math.PI * 180 * t) * 0.5 + Math.sin(2 * Math.PI * 360 * t) * 0.25) * (1 + 0.1 * Math.sin(2 * Math.PI * 3 * t)); }));
       const nz = norm(biquad(noise(N), 'lp', 900), 0.4);
@@ -242,7 +322,8 @@ export async function sonido({ dir, build, datos }) {
     else if (EFECTOS[c.tipo]) poner(sfx, EFECTOS[c.tipo](c.d), c.t, c.gain ?? 0.15);
     else console.warn('Efecto desconocido:', c.tipo);
   }
-  const mus = plan.musica === false ? new Float32Array(N) : musica(N, DUR, plan.bajarMusica || []);
+  const mus = plan.musica === false ? new Float32Array(N) : plan.silencioMusica ? musica(N, DUR, plan.bajarMusica || [], plan.silencioMusica) : musica(N, DUR, plan.bajarMusica || []);
+  if (plan.fiesta) { const f = musicaFiesta(N, DUR, plan.fiesta); for (let i = 0; i < N; i++) mus[i] += f[i]; }
   escribirWav(path.join(build, 'ambiente.wav'), amb); escribirWav(path.join(build, 'efectos.wav'), sfx); escribirWav(path.join(build, 'musica.wav'), mus);
   // voces + mezcla. El tinte de cada voz depende del tipo de personaje en el elenco del mundo:
   // Claude lleva un tinte electrónico ligero; una bocina suena a bocina (banda angosta, resonancia y un eco muy corto).
@@ -251,20 +332,38 @@ export async function sonido({ dir, build, datos }) {
     claude: ',asetrate=44100*1.04,aresample=44100,aecho=0.8:0.6:18:0.25,highpass=f=150',
     bocina: ',highpass=f=320,lowpass=f=5200,equalizer=f=2400:t=q:w=1.1:g=6,equalizer=f=700:t=q:w=1:g=-3,aecho=0.7:0.45:7:0.2,volume=1.25',
   };
+  // fueraDeCuadro (episodio.json): la voz se oye desde otro cuarto (pasa-bajos suave, más baja y un poco de reverberación).
+  const FUERA = ',lowpass=f=2100,highpass=f=140,aecho=0.85:0.6:38|71:0.3|0.17,volume=0.75';
+  // plan.amortiguar = { alexia: [[segundo, nivel], …] }: desde ese segundo, las voces de ese personaje (o de esa línea, con su id)
+  // suenan tapadas (nivel 0 = normal, 1 = muy tapada pero entendible). Cuenta el nivel vigente cuando empieza cada voz.
+  const amortiguado = (l) => { const v = plan.amortiguar?.[l.id] ?? plan.amortiguar?.[l.who]; if (!v) return 0; let n = 0; for (const [t, k] of v) if (l.aud >= t) n = k; return n; };
+  const tapada = (n) => { const f = Math.round(5200 * (900 / 5200) ** n); return `,lowpass=f=${f},lowpass=f=${Math.round(f * 1.3)},equalizer=f=280:t=q:w=1:g=${(3 * n).toFixed(1)},volume=${(1 - 0.25 * n).toFixed(2)}`; };
+  const lineaJSON = Object.fromEntries((epi.lineas || []).map(l => [l.id, l]));
   const inp = [], fl = [], lab = [];
   TL.lines.forEach((l, i) => {
     inp.push('-i', path.join(RAIZ, l.wav));
     const tipo = ELENCO[l.who]?.tipo ?? (l.who === 'claude' ? 'claude' : 'humano');
-    const fx = TINTES[tipo] ?? '';
+    const n = amortiguado(l);
+    const fx = (TINTES[tipo] ?? '') + (n > 0 ? tapada(n) : '') + (lineaJSON[l.id]?.fueraDeCuadro ? FUERA : '');
     const vol = plan.volumenVoces?.[l.id] ?? plan.volumenVoces?.[l.who];   // opcional: { '02': 1.5 } o { alexia: 1.3 }
     fl.push(`[${i}]volume=${vol != null ? vol : '1.0'}${fx},adelay=${Math.round(l.aud * 1000)}:all=1[v${i}]`); lab.push(`[v${i}]`);
   });
   const k = TL.lines.length;
-  fl.push(`${lab.join('')}amix=inputs=${k}:normalize=0,apad,atrim=0:${DUR},asplit=2[vo][key]`);
+  // SONIDO_PISTAS=1 (opcional, para medir niveles): además de la mezcla escribe pistas/voces.wav y pistas/musica.wav
+  // (la música ya con el ducking, tal como entra a la mezcla)
+  const pistas = !!process.env.SONIDO_PISTAS;
+  // La música es fondo: entra 6 dB más baja y se agacha fuerte y rápido bajo cualquier voz (también los susurros; el umbral
+  // de 0.0063 la deja unos 2 dB arriba de lo que bajaría con 0.005, solo mientras hablan), y regresa
+  // suave al terminar la línea. Los efectos pueden sobresalir un momento, pero también ceden un poco bajo la voz.
+  fl.push(`${lab.join('')}amix=inputs=${k}:normalize=0,apad,atrim=0:${DUR},asplit=${pistas ? 4 : 3}[vo][key][keyfx]${pistas ? '[vp]' : ''}`);
   inp.push('-i', path.join(build, 'ambiente.wav'), '-i', path.join(build, 'efectos.wav'), '-i', path.join(build, 'musica.wav'));
-  fl.push(`[${k + 2}][key]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[md]`);
-  fl.push(`[vo][${k}][${k + 1}][md]amix=inputs=4:normalize=0,alimiter=limit=0.92[a]`);
-  await ffmpeg([...inp, '-filter_complex', fl.join(';'), '-map', '[a]', '-ar', String(SR), path.join(build, 'mezcla.wav')]);
+  fl.push(`[${k + 2}]volume=0.5[mu]`);
+  fl.push(`[mu][key]sidechaincompress=threshold=0.0063:ratio=20:attack=5:release=700:knee=3${pistas ? ',asplit=2[md][mp]' : '[md]'}`);
+  fl.push(`[${k + 1}][keyfx]sidechaincompress=threshold=0.02:ratio=3:attack=5:release=250[fx]`);
+  fl.push(`[vo][${k}][fx][md]amix=inputs=4:normalize=0,alimiter=limit=0.92[a]`);
+  const salidas = ['-map', '[a]', '-ar', String(SR), path.join(build, 'mezcla.wav')];
+  if (pistas) { fs.mkdirSync(path.join(build, 'pistas'), { recursive: true }); salidas.push('-map', '[vp]', path.join(build, 'pistas', 'voces.wav'), '-map', '[mp]', path.join(build, 'pistas', 'musica.wav')); }
+  await ffmpeg([...inp, '-filter_complex', fl.join(';'), ...salidas]);
   console.log('Audio listo: ' + rel(path.join(build, 'mezcla.wav')));
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) sonido(episodioDesdeArgs()).catch(e => { console.error(e.message); process.exit(1); });

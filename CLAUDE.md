@@ -11,7 +11,7 @@ Un **mundo** es un lugar con su propio escenario, su luz, su elenco, su banco de
 | Mundo | Lugar | Elenco (llaves de `elenco.js`) | Episodios |
 |---|---|---|---|
 | `obra` | Parque solar en construcción, al aire libre, luz de tarde | `jefe`, `emp`, `claude` | `la-fila-40` |
-| `casa` | Casa mexicana, interior cálido. Lugares: `sala` (de día) y `dormitorio` de los niños (de noche y de día) | `papa`, `mama`, `nino`, `nina`, `alexia` (bocina), `claude` | `presentacion` (episodio de prueba), `musica-para-dormir` (dormitorio → sala, avalancha y sala llena de almohadas), `modo-silencio` (sala en modo tele, audífonos y pila de cajas detrás del sillón) |
+| `casa` | Casa mexicana, interior cálido. Lugares: `sala` (de día) y `dormitorio` de los niños (de noche y de día) | `papa`, `mama`, `nino`, `nina`, `alexia` (bocina), `claude` | `presentacion` (episodio de prueba), `musica-para-dormir` (dormitorio → sala, avalancha y sala llena de almohadas), `modo-silencio` (sala en modo tele, audífonos y pila de cajas detrás del sillón), `fiesta-sorpresa` (sala al anochecer con puerta al pasillo, decoración de cumpleaños, montañita sobre Alexia y apagón) |
 
 **Casa**, en una línea: una familia con una bocina inteligente, Alexia, que entiende lo que se le da la gana y hace pedidos que nadie pidió; Claude es el otro asistente de la casa, el sensato que ve venir el desastre y siempre llega tarde. Nunca se mencionan marcas reales: los pedidos llegan de «la tienda», en cajas genéricas sin logotipos.
 
@@ -77,12 +77,14 @@ Si se escribe solo el episodio (`la-fila-40`), el comando explica el formato cor
    - `lineas`: una entrada por línea con `id` (dos dígitos, `"01"`), `quien` (una llave de `elenco.js`: `jefe`, `papa`, `alexia`, `claude`…), `archivo` (el MP3) y `texto` (el subtítulo, exactamente lo que se dice, sin tags).
    - `textoVoz` (opcional, pero el skill siempre lo llena cuando hay emoción): el texto que se manda a ElevenLabs, con *audio tags* en inglés entre corchetes, por ejemplo `"[proud] ¡Eso! Así se trabaja."`. Fuera de los tags dice lo mismo que `texto`. Si no hay `textoVoz`, se usa `texto`.
    - Opcionales por línea: `pausaAntes` (silencio antes de la voz, para un gesto o una reacción) y `pausaDespues` (tiempo extra después del plano, por ejemplo para una toma aérea o un chiste visual).
+   - **Líneas al mismo tiempo** (varios personajes dicen lo mismo a la vez): una línea por personaje, cada una con su voz (`11a`, `11b`, `11c`); las que suenan junto con otra llevan `"junto": "11a"`. La línea de tiempo las arranca a la vez que la 11a, no mueve el cursor (si alguna dura más, la siguiente espera) y no tienen subtítulo propio: solo se ve el de la 11a. En la coreografía cada una tiene su `T('11b')`.
+   - `"fueraDeCuadro": true` (opcional): la voz se oye desde otro cuarto (la mezcla le pone pasa-bajos suave, menos volumen y un poco de reverberación).
    - No lleva campo `set`: el escenario lo define el mundo.
    - `escenas` (opcional, solo en mundos con lugares): en qué lugar y a qué hora pasa cada tramo, y si el cambio lleva fundido a negro. Ver «Lugares y escenas». Sin `escenas`, todo pasa en el lugar inicial del mundo, como siempre.
 2. **Voces:** `npm run voces -- <mundo>/<ep>`. Si a un personaje le falta `vozElevenLabs`, el comando se detiene antes de gastar créditos y dice cuál falta (ver «Voces con ElevenLabs»).
 3. **El usuario escucha** con `npm run voces -- <mundo>/<ep> --escuchar` y regenera las líneas que no le gusten con `--linea=05`, ajustando antes su `textoVoz` si hace falta (otro tag, otra puntuación). Verifica con `npm run mundos` que estén todas.
 4. **Línea de tiempo:** `npm run linea-tiempo -- <mundo>/<ep>`. Hay que volver a correrla cada vez que se regenera una voz.
-5. **Coreografía** (`coreografia.js`). Ejemplos de referencia: `mundos/obra/episodios/la-fila-40/coreografia.js` (exteriores, Claude volando, toma aérea) y `mundos/casa/episodios/presentacion/coreografia.js` (interior, niños, bocina, puerta y cajas) y `mundos/casa/episodios/musica-para-dormir/coreografia.js` (dos lugares con escenas, niños acostados con cara de sueño, la avalancha que sepulta al papá, el papá sentado y aturdido, `taparseCara`, la sala llena de cajas abiertas y almohadas) y `mundos/casa/episodios/modo-silencio/coreografia.js` (sala en modo tele, audífonos que salen de una caja y pasan de mano en mano, gente que llega caminando y se sienta en el sillón o en el piso, Claude que va y viene con cajas). Copia el más parecido y reescribe `simulate(t, dt)` y la lista de planos (`SH_(desde, hasta, (p, t) => [posCámara, puntoAMirar], fov)`; `p` va de 0 a 1 dentro del plano y `t` es el segundo, para paneos; `fov` es opcional, 36 por defecto).
+5. **Coreografía** (`coreografia.js`). Ejemplos de referencia: `mundos/obra/episodios/la-fila-40/coreografia.js` (exteriores, Claude volando, toma aérea) y `mundos/casa/episodios/presentacion/coreografia.js` (interior, niños, bocina, puerta y cajas) y `mundos/casa/episodios/musica-para-dormir/coreografia.js` (dos lugares con escenas, niños acostados con cara de sueño, la avalancha que sepulta al papá, el papá sentado y aturdido, `taparseCara`, la sala llena de cajas abiertas y almohadas) y `mundos/casa/episodios/modo-silencio/coreografia.js` (sala en modo tele, audífonos que salen de una caja y pasan de mano en mano, gente que llega caminando y se sienta en el sillón o en el piso, Claude que va y viene con cajas) y `mundos/casa/episodios/fiesta-sorpresa/coreografia.js` (sala al anochecer, Claude carga cosas y las deja caer con rebote, apagón, puerta del pasillo, esconderse detrás del sillón y saltar, abrazo). Copia el más parecido y reescribe `simulate(t, dt)` y la lista de planos (`SH_(desde, hasta, (p, t) => [posCámara, puntoAMirar], fov)`; `p` va de 0 a 1 dentro del plano y `t` es el segundo, para paneos; `fov` es opcional, 36 por defecto).
    - La función recibe `{ THREE, LN, LINES, DUR, anim, kit, cast, set, escenas, escenaEn }`. Toma los personajes de `cast` con las llaves del elenco (`const { papa, mama, alexia, claude: cl } = cast;`) y la utilería y los puntos de `set` (lo que devuelve `construirSet` del mundo; en mundos con lugares, `set.sala`, `set.dormitorio`…).
    - Con escenas, `escenaEn(t)` dice qué escena está al aire (`{ lugar, hora, t, fundido }`) y `escenas` es la lista completa (con el segundo `t` en que empieza cada una). Úsalo para poner a cada personaje en el lugar de la escena y para escoger la bocina: `animBocina(alexia.en(escenaEn(t).lugar), 'alexia', …)`. Los personajes que no salen en una escena pueden quedarse donde sea: el lugar que no está en escena no se ve.
    - Usa `T('05')` para obtener los tiempos de la línea 05:
@@ -371,7 +373,7 @@ Un mundo puede tener varios **lugares** (cuartos, exteriores…), cada uno en su
 
 ## Utilería y lugares del mundo `casa`
 
-`mundos/casa/set.js` junta dos lugares: **`sala`** (`lugares/sala.js`, en el origen, hora `dia`) y **`dormitorio`** (`lugares/dormitorio.js`, en x = 60, horas `noche` y `dia`). Lo de cada uno está en `set.sala` y `set.dormitorio`. Por compatibilidad, `set.puerta`, `set.cajas` y `set.lugares` siguen siendo los de la sala (`set.lugares` = `set.sala.puntos`).
+`mundos/casa/set.js` junta dos lugares: **`sala`** (`lugares/sala.js`, en el origen, horas `dia` y `anochecer`) y **`dormitorio`** (`lugares/dormitorio.js`, en x = 60, horas `noche` y `dia`). Lo de cada uno está en `set.sala` y `set.dormitorio`. Por compatibilidad, `set.puerta`, `set.cajas` y `set.lugares` siguen siendo los de la sala (`set.lugares` = `set.sala.puntos`).
 
 ### Sala (`set.sala`)
 
@@ -397,6 +399,20 @@ Un mundo puede tener varios **lugares** (cuartos, exteriores…), cada uno en su
   - Sin `modoTele`, la sala es la de siempre (así siguen `presentacion` y `musica-para-dormir`).
 
 Distribución de la sala (mirando desde la cámara, +z hacia la cámara): muro del fondo en z = −3.6 con la tele (izquierda), la planta, el sillón con la ventana encima (centro) y la puerta de entrada (derecha, x ≈ 2.3). La mesita está al frente (x 0.15, z 0.3), sobre un tapete de franjas. La familia se para entre el sillón y la mesita (z ≈ −1.6 a −0.9), con ~1 m entre cada uno para que en los planos medios nadie quede cortado en la orilla.
+
+- **Hora `anochecer`** (`"escenas": [{ "desde": "01", "lugar": "sala", "hora": "anochecer" }]`): ventana azul oscuro con casas y estrellas, dos lámparas de pie prendidas y luz cálida; por la ventana entra una luz azulada. Ambiente `anochecer`.
+- **`luces(k)`**: en cada cuadro, `k` = 1 luces prendidas, 0 apagón (queda la luz de la ventana y del pasillo: se ven siluetas). Funciona con cualquier hora.
+- **`sofaAlFrente(true, { respaldo })`** (una vez): solo el sillón al frente del modo tele, sin la tele ni la ropa; detrás queda espacio libre. `respaldo` (opcional, 1.0 m si no se dice) lo hace de respaldo alto (más de ~1.2 m ya no parece sofá).
+- **`pasillo(true)`** (una vez): una puerta blanca al pasillo en el muro del fondo, entre la tele y la ventana (centro en `puntos.puertaPasillo`, dintel a `puntos.altoPuertaPasillo`); la tele del muro y el cuadro de la izquierda se quitan y la planta se va a la esquina. Hay un apagador a su izquierda. `puertaPasillo.abrir(k)` la abre hacia el pasillo (lejos de la cámara); detrás hay un pasillo corto con luz cálida que entra a la sala por la puerta (con sombras).
+- **`librero`** (oculto): `librero.colocar(x, z, giro)` pone un librero de madera de 1.65 m (1.4 de ancho, 0.32 de fondo) con libros, adornos y una plantita arriba, con la espalda cerrada. Detrás de la mitad izquierda del sillón al frente (`colocar(-0.85, sofaTele[1] - 0.73)`) tapa la vista desde la puerta del pasillo: quien se esconde agachado ENFRENTE del sillón (sentado en el piso, `P.sentado = 0`, `P.rodilla = 0`, `P.lean` ≈ 1, a la mitad del respaldo) no se ve desde la puerta, ni con el que entra asomándose, y la cámara de frente sí lo ve. Con el respaldo normal (1.0 m) solo no alcanza: los ojos de un adulto en la puerta quedan muy arriba del respaldo. `librero.ocultar()`.
+- **`monton()`**: una superficie de alturas sobre la mesita (la mesita y el piso) para echar cosas suaves una encima de otra sin que floten ni se atraviesen. `m.agregar(alto)` la sube con algo nuevo (`alto(x, z)` = altura de su cara de arriba, o `-Infinity` donde no está) y `m.alto(x, z)` dice qué tan alto está todo ahí. Lo que va debajo (por ejemplo, la bocina) se agrega primero.
+- **`cojines`**: 5 cojines sueltos de sala (turquesa, coral, mostaza, morado, crema), cuadrados (0.44 × 0.44), gruesos y suaves: orillas redondeadas y el centro abultado. Ocultos.
+  - `cojines.colocar(i, x, y, z, giroX, giroY, giroZ)`: acostado, con su centro en `y` (su base queda 0.035 abajo); los giros van en orden X, Y y Z. Para tenerlo en el sillón o cargarlo.
+  - `cojines.asentar(i, { x, z, giro, soporte, rigidez, aplasta })`: calcula una vez cómo queda echado encima de lo que hay abajo (`soporte` = `m.alto`): se apoya en lo más alto, se recarga y se dobla hacia lo más bajo. Devuelve su `alto(x, z)` (ya con `aplasta`) para `m.agregar`.
+  - `cojines.asentado(i, { sube, aplasta, dx, dz })`: lo muestra asentado; `sube`/`dx`/`dz` lo desplazan para animarlo cayendo y `aplasta` (0–1) le quita grosor sobre lo que tiene abajo (squash al asentarse; nunca se hunde).
+- **`cobija`**: `cobija.doblada(x, y, z, giroY)`; `cobija.preparar(cx, cz, soporte, { pendiente, meseta })` calcula una vez cómo queda echada encima de todo (1.45 × 0.8 m): cubre lo más alto y cae por los lados con pliegues, como una sábana (`pendiente` más alta = tela más pesada); devuelve su `alto(x, z)`. `cobija.cubrir({ cae })` la muestra (`cae` la sube, para animarla cayendo). `cobija.ocultar()`.
+- **`cumple`** (decoración de cumpleaños, oculta): `cumple.letrero.colgar(a, b)` cuelga el letrero de banderitas «¡Feliz cumpleaños!» entre dos puntos (si están más cerca que su largo, se pandea: un extremo en su clavo y el otro en una mano, o atorado chueco); `cumple.ramo(i, [x, y, z], t)` pone un ramo de tres globos (0–2); `cumple.globo(i, [x, y, z], t, centro)` un globo suelto (0–3) con la punta del hilo en ese punto (una mano), que se queda en el techo si sube; con `centro` (opcional) el globo flota ahí y el hilo va tenso desde la mano; `cumple.ocultar()`. **Globos de mano:** el brazo que lo sostiene va abierto hacia el lado y el globo flota arriba de la mano y de la coronilla, a un lado de la cabeza; nunca atraviesa cabezas, cuerpos ni a Claude y sigue a la mano con retraso y balanceo (resortes). Referencia: `globoDeMano()`, `apartar()` y `BRAZO_GLOBO` en `fiesta-sorpresa`.
+- Referencia de todo lo anterior: `mundos/casa/episodios/fiesta-sorpresa/coreografia.js` (la montañita sobre Alexia con `monton()`: cojines, cobija y una caja apoyada en lo más alto; el apagón, la puerta del pasillo, esconderse enfrente del sillón, tapados por el librero, y saltar).
 
 ### Dormitorio de los niños (`set.dormitorio`)
 
@@ -439,6 +455,7 @@ Todo se genera por código. En `sonidos.mjs` de cada episodio se elige:
   - `'obra'`: viento, maquinaria, golpes metálicos, pájaros y pitidos de reversa (opción `reversa: [segundos]`).
   - `'casa'`: refrigerador muy bajo, tic-tac de reloj lejano, autos ocasionales por la ventana y pajaritos muy bajos.
   - `'noche'`: cuarto de noche, casi en silencio, con grillos lejos.
+  - `'anochecer'`: la casa tranquila al anochecer (refrigerador, reloj, algún auto lejano), sin pajaritos y con grillos muy lejos.
   - `'ninguno'`.
   - **Con escenas**, el ambiente no se elige aquí: cada tramo lleva el de su lugar a esa hora (`mundo.json` → `lugares.<lugar>.ambiente`) o el `ambiente` de la escena. Si `sonidos.mjs` trae `ambiente`, avisa que se ignora.
 - **`efectos`**: lista de `{ tipo, t, gain }` (y `d` cuando aplica). Tipos:
@@ -455,13 +472,27 @@ Todo se genera por código. En `sonidos.mjs` de cada episodio se elige:
 | `cajasCayendo` | Golpes sordos de cartón durante `d` segundos (avalancha) |
 | `alexiaEscucha` | Tono suave que sube (la bocina empieza a escuchar) |
 | `alexiaConfirma` | Dos notas alegres (pedido confirmado) |
+| `cojin` | Golpe suave de un cojín que cae |
+| `cobija` | Roce de tela al extenderse (`d` = duración) |
+| `caja` | Una caja de cartón que cae encima de algo |
+| `apagador` | Clic de apagador de luz |
+| `puerta` | Pestillo y rechinido de una puerta de cuarto que se abre (`d` = duración del rechinido) |
+| `fiesta` | Golpe musical corto de fiesta («¡ta-dá!» sintetizado, un «pop» y destellos) |
+
+`pasos` acepta `lejos: true` para pasos detrás de una pared (en otro cuarto).
 
 - **`bajarMusica`**: tramos `[[a, b]]` donde la música casi desaparece (remates visuales). `musica: false` la quita.
+- **La música es fondo** (en la mezcla, para todos los episodios): entra 6 dB más baja que `musica.wav` y se agacha fuerte y rápido bajo cualquier voz, incluidos los susurros (ducking con umbral 0.0063, ataque de 5 ms y ratio 20), y regresa suave (0.7 s) al terminar la línea. Bajo los diálogos queda unos 30–38 dB por debajo de las voces; sin voz, de fondo. Los efectos ceden un poco bajo la voz (ratio 3), así que pueden sobresalir un momento sin taparla.
+- **Medir niveles:** `SONIDO_PISTAS=1 npm run sonido -- <mundo>/<ep>` escribe, además de la mezcla, `build/<mundo>/<ep>/pistas/voces.wav` y `pistas/musica.wav` (la música ya con el ducking, tal como entra a la mezcla).
 - **`tele`** (opcional): una tele prendida, generada por código: voces que balbucean (dos «locutores» que se turnan), risas grabadas y una música de fondo. Se suma al ambiente y **baja sola bajo cualquier diálogo** (ataque rápido, regreso lento). Campos:
   - `volumen` (0.3): su nivel normal. `bajoVoz` (0.35 por defecto): cuánto queda bajo una línea; `bajoSusurro` (0.12) y `susurros: ['02', …]`: cuánto queda bajo esas líneas (susurros).
   - `amortiguado` (segundo, opcional): desde ahí suena tapada, como oída a través de audífonos (pasa-bajos fuerte, en un cruce de 0.4 s), con `volumenAmortiguado`.
   - Ejemplo: `tele: { volumen: 0.3, amortiguado: T('09').aud, volumenAmortiguado: 0.11, bajoVoz: 0.3, bajoSusurro: 0.07, susurros: ['02', '04', '10', '13'] }`.
 - **`volumenVoces`** (opcional): `{ alexia: 1.8, '02': 2.1 }` sube o baja una voz en la mezcla, por personaje o por línea (la línea manda). Sirve para que los susurros se entiendan sobre la tele.
+- **`amortiguar`** (opcional): `{ alexia: [[T('05').end, 0.45], [T('09').end, 0.82]] }`: desde ese segundo, las voces de ese personaje (o de esa línea, con su id) suenan tapadas, como bajo cojines (0 = normal, 1 = muy tapada pero entendible). Cuenta el nivel vigente cuando empieza cada voz y va encima del tinte de bocina. Súbele `volumenVoces` a esas líneas para que se entiendan.
+- **`silencioMusica`** (opcional): tramos `[[a, b]]` en los que la música se calla del todo (baja y sube en 0.5 s), por ejemplo en un apagón.
+- **`fiesta`** (opcional): `{ desde, volumen }` (0.2 por defecto): música de fiesta generada por código (bajo, acordes a contratiempo, palmas) desde ese segundo hasta el final; baja sola bajo los diálogos como la otra.
+- **Voces fuera de cuadro:** las líneas con `fueraDeCuadro` en `episodio.json` suenan desde otro cuarto (no hace falta nada en `sonidos.mjs`).
 - **Voces:** el tinte de cada voz depende del `tipo` del personaje en el elenco: `claude` lleva su tinte electrónico de siempre y `bocina` suena a bocina (banda angosta, resonancia y un eco muy corto). Los humanos van limpios. Por eso la voz de ElevenLabs de Claude y la de Alexia se eligen sin efectos: el filtro lo pone la mezcla.
 
 ## Reglas
@@ -492,6 +523,13 @@ Todo se genera por código. En `sonidos.mjs` de cada episodio se elige:
 - **Todo el sonido y la música se generan por código** (`herramientas/sonido.mjs`). Las voces salen de ElevenLabs con `npm run voces`. No metas audio de terceros sin licencia.
 - **Personajes originales:** no copies ni imites personajes, mascotas o logotipos de marcas o franquicias (por ejemplo, la mascota oficial de Claude Code). El Claude de este proyecto es el robot de pantalla de `makeClaude()`. Alexia es diseño propio, no se parece a ninguna bocina comercial y su voz no imita a ninguna asistente real.
 - **Sin marcas reales** en textos, ideas, guiones ni utilería: en `casa`, los pedidos llegan de «la tienda» en cajas sin logotipos.
+
+## Niveles de revisión
+
+- **Corrección chica** (unos pocos detalles visuales, de cámara o de audio): arregla solo lo pedido y revisa solo los cuadros del tramo afectado, una pasada. No corras el detector completo, ni la revisión en orden aleatorio, ni la comparación de otros episodios.
+- Si para arreglar algo tendrías que reacomodar más de lo pedido (mover personajes, cambiar la coreografía de otros tramos), avisa y pregunta antes de hacerlo.
+- **Episodio nuevo o cambio al motor:** revisión completa (un cuadro por segundo, orden aleatorio, detector de choques y otros episodios idénticos).
+- Los choques de pocos centímetros que no se notan en la imagen no se corrigen; solo se mencionan.
 
 ## Lista de revisión antes del render final
 

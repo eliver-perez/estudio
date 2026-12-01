@@ -16,9 +16,14 @@ export async function lineaTiempo({ dir, build, datos }) {
     const a = await leerPCM(wav); const hop = Math.floor(SR / 30); const env = [];
     for (let i = 0; i < a.length; i += hop) { let s = 0; const e = Math.min(a.length, i + hop); for (let j = i; j < e; j++) s += a[j] * a[j]; env.push(Math.sqrt(s / (e - i))); }
     const mx = Math.max(...env) || 1; const d = a.length / SR;
-    const t0 = t, aud = t0 + (l.pausaAntes ?? 0) + 0.15, end = aud + d, t1 = end + 0.35;
-    lines.push({ id: l.id, who: l.quien, txt: l.texto, wav: `${rel(vozDir).split(path.sep).join('/')}/${l.id}.wav`, t0: +t0.toFixed(3), aud: +aud.toFixed(3), end: +end.toFixed(3), t1: +t1.toFixed(3), env: env.map(v => +(v / mx).toFixed(3)) });
-    t = t1 + (l.pausaDespues ?? 0);
+    // "junto": "11a" → la línea suena al mismo tiempo que la 11a (misma entrada de voz), no mueve el cursor y no tiene
+    // subtítulo propio (lleva junto en timeline.json para que el reproductor no lo muestre). Si dura más que la 11a,
+    // la línea siguiente espera a que termine.
+    const ref = l.junto != null ? lines.find(x => x.id === l.junto) : null;
+    if (l.junto != null && !ref) throw new Error(`La línea ${l.id} dice "junto": "${l.junto}", pero esa línea no existe o no va antes que ella`);
+    const t0 = ref ? ref.t0 : t, aud = ref ? ref.aud : t0 + (l.pausaAntes ?? 0) + 0.15, end = aud + d, t1 = end + 0.35;
+    lines.push({ id: l.id, who: l.quien, txt: l.texto, wav: `${rel(vozDir).split(path.sep).join('/')}/${l.id}.wav`, t0: +t0.toFixed(3), aud: +aud.toFixed(3), end: +end.toFixed(3), t1: +t1.toFixed(3), env: env.map(v => +(v / mx).toFixed(3)), ...(ref ? { junto: ref.id } : {}) });
+    t = ref ? Math.max(t, t1 + (datos.lineas.find(x => x.id === ref.id).pausaDespues ?? 0)) : t1 + (l.pausaDespues ?? 0);
   }
   const dur = +(t + (datos.colaFinal ?? 3.2)).toFixed(2);
   fs.writeFileSync(path.join(build, 'timeline.json'), JSON.stringify({ lines, dur }));

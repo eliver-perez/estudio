@@ -20,6 +20,7 @@ Antes de proponer nada, lee:
   - `lugares` (si el mundo los tiene; por ejemplo, en `casa`: `sala` y `dormitorio`): cada lugar trae `descripcion`, `elementos` (lo que hay ahí), `horas` (las luces que tiene: `dia`, `noche`…; la primera es la de siempre) y `ambiente` (su sonido). Un episodio puede pasar en un lugar o cambiar de lugar a media historia (por ejemplo, de noche en el dormitorio y a la mañana siguiente en la sala).
   - Si el mundo no tiene `lugares`, todo pasa en su único escenario.
 - `mundos/<mundo>/ideas.md`: las **Pendientes** se pueden retomar o mejorar; las **Usadas** y **Descartadas** no se repiten (ni el mismo chiste con otra ropa).
+  - Si `ideas.md` trae secciones propias del mundo (el rasgo de un personaje, **categorías** de chistes o **reglas para proponer ideas**), son obligatorias igual que las de este skill. Por ejemplo, en `casa`: el rasgo de Alexia es entender todo al pie de la letra (las compras son solo una categoría), no más de un episodio de [Compras] cada cuatro, y nunca la misma categoría en dos episodios seguidos. Para aplicarlas, revisa la categoría de cada episodio de «Usadas», en orden de fecha.
 - Los títulos de los episodios existentes: el campo `titulo` de `mundos/<mundo>/episodios/*/episodio.json`.
 
 ## 3. Proponer de 3 a 5 ideas
@@ -27,6 +28,7 @@ Antes de proponer nada, lee:
 Mezcla ideas nuevas con pendientes de `ideas.md` (dilo cuando una venga de ahí). Para cada una:
 
 - **Título.**
+- **Categoría** (si `ideas.md` del mundo tiene categorías). Varía las categorías entre las ideas de una misma tanda.
 - **Premisa** en una o dos líneas.
 - **Remate visual**: qué se ve al final que cierra el chiste.
 - **Personajes** que participan (con las llaves de `mundo.json`: `jefe`, `emp`, `claude`…).
@@ -100,6 +102,7 @@ Escena 2: sala, de día (a la mañana siguiente).
 
 ## 7. Actualizar `ideas.md`
 
-- La idea elegida pasa a **Usadas** con la fecha (AAAA-MM-DD) y la carpeta del episodio.
+- La idea elegida pasa a **Usadas** con la fecha (AAAA-MM-DD), la carpeta del episodio y su categoría (si el mundo usa categorías).
+- Las ideas nuevas que agregues a **Pendientes** llevan su categoría.
 - Las no elegidas quedan en **Pendientes** (agrega las nuevas que valgan la pena) o pasan a **Descartadas** si el usuario las rechazó, con una nota breve del motivo.
 - Si solo se pidieron ideas y el usuario no eligió ninguna, no muevas nada; como mucho agrega las nuevas a Pendientes si el usuario lo pide.
