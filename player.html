@@ -31,6 +31,7 @@ const FPS = 30;
 
 // ---------- episode data ----------
 const EPI = await (await fetch(`${RUTA_EP}/episodio.json`)).json();
+const FICHA = await (await fetch(`${RUTA_MUNDO}/mundo.json`)).json();   // la ficha del mundo (por ahora, solo para la marca de agua)
 const TL = await (await fetch(`${RUTA_BUILD}/timeline.json`)).json();
 const LINES = TL.lines, DUR = TL.dur;
 const LN = Object.fromEntries(LINES.map(l => [l.id, l]));
@@ -55,7 +56,8 @@ const cast = {};
 const CONSTRUCTORES = { claude: () => kit.makeClaude(), humano: (spec) => kit.makeHuman(spec), bocina: (spec) => kit.makeBocina(spec) };
 for (const [id, spec] of Object.entries(ELENCO)) {
   if (!CONSTRUCTORES[spec.tipo]) throw new Error(`Tipo de personaje desconocido «${spec.tipo}» en ${id} (usa humano, claude o bocina)`);
-  cast[id] = CONSTRUCTORES[spec.tipo](spec);
+  // atuendos (opcional): episodio.json → "atuendos": { "nene": ["jersey", "sol"] } viste al personaje con esas variantes de su elenco
+  cast[id] = CONSTRUCTORES[spec.tipo](EPI.atuendos?.[id] ? kit.conAtuendo(spec, EPI.atuendos[id]) : spec);
 }
 // copias: el mismo personaje en otros lugares (por ejemplo, Alexia también en el buró del dormitorio). Comparten voz y llave;
 // cada copia solo se ve cuando su lugar está en escena. cast.alexia.en('dormitorio') da la copia (o la original).
@@ -99,6 +101,14 @@ function text(txt, y, size, color, alpha, maxW = 900) {
   octx.restore();
 }
 
+// Marca de agua del mundo (mundo.json → marcaAgua): texto fijo todo el video, en la esquina de arriba (y = borde de arriba del texto).
+const MARCA = FICHA.marcaAgua && FICHA.marcaAgua.texto ? { x: 60, y: 220, tamano: 38, opacidad: 0.7, sombra: 0.6, color: '#ffffff', ...FICHA.marcaAgua } : null;
+function marcaAgua() {
+  const m = MARCA; octx.save(); octx.globalAlpha = m.opacidad; octx.font = `bold ${m.tamano * S}px ${FONT}`; octx.textAlign = 'left'; octx.textBaseline = 'top';
+  octx.shadowColor = `rgba(0,0,0,${m.sombra})`; octx.shadowBlur = 6 * S; octx.shadowOffsetX = 0; octx.shadowOffsetY = 2 * S;
+  octx.fillStyle = m.color; octx.fillText(m.texto, m.x * S, m.y * S); octx.restore();
+}
+
 function draw(t) {
   const dt = 1 / FPS;
   if (ESC) ponerEscena(t);
@@ -119,6 +129,7 @@ function draw(t) {
   let fade = t < 0.4 ? 1 - t / 0.4 : t > DUR - 0.6 ? (t - (DUR - 0.6)) / 0.6 : 0;
   if (ESC) fade = Math.max(fade, fundidoEn(ESC, t));   // fundidos entre escenas
   if (fade > 0) { octx.fillStyle = `rgba(0,0,0,${Math.min(1, fade)})`; octx.fillRect(0, 0, W, H); }
+  if (MARCA) marcaAgua();   // encima de todo, también de los fundidos
 }
 
 // ---------- API for the renderer ----------

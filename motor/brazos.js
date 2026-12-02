@@ -196,6 +196,17 @@ export function crearBrazos({ THREE, LINES, EPI, sp, SP, envAt, clamp, lerp }) {
     cintura: { brazos: (R, s) => REPOSO.cintura(R, s) },
     cruzados: { dos: true, solo: 'cintura', brazos: (R, s) => REPOSO.cruzados(R, s) },
     entrelazadas: { dos: true, solo: null, brazos: (R, s) => REPOSO.entrelazadas(R, s) },
+    // ver el reloj: el antebrazo del reloj (R.o.relojLado, izquierdo por defecto) cruza frente al pecho y la cabeza baja a verlo
+    reloj: { brazos: (R, s) => { const lado = R.o.relojLado ?? -1; if (s !== lado) return null; const { frente } = medidas(R);
+      return { en: 'spine', p: [s * 0.02, 0.4, frente + 0.2], polo: [s, -0.35, -0.2], muneca: 0.15 }; }, cuerpo: { nod: 0.45, tilt: 0.04 } },
+    // ver el celular: la mano del celular (R.o.celular: 1 o -1) frente al pecho y la cabeza baja a la pantalla
+    celular: { brazos: (R, s) => { const lado = R.o.celular === -1 || R.o.celular?.lado === -1 ? -1 : 1; if (s !== lado) return null; const { frente } = medidas(R);
+      return { en: 'spine', p: [s * 0.09, 0.32, frente + 0.33], polo: [s, -0.9, -0.2], muneca: 0.1 }; }, cuerpo: { nod: 0.5 } },
+    // desesperación: las dos manos a los lados de la cabeza (con un brazo ocupado, solo una)
+    cabeza: { dos: true, solo: 'cabeza1', brazos: (R, s) => ({ en: 'cabeza', p: [s * 0.4, 0.42, 0.02], polo: [s, 0.1, -0.4], muneca: -0.3 }), cuerpo: { hombros: 0.05 } },
+    cabeza1: { brazos: (R, s, c) => s === c.main ? { en: 'cabeza', p: [s * 0.4, 0.42, 0.02], polo: [s, 0.1, -0.4], muneca: -0.3 } : null },
+    // pensar: la mano en la barbilla
+    barbilla: { brazos: (R, s, c) => s === c.main ? { en: 'cabeza', p: [s * 0.03, 0.05, 0.37], polo: [s * 0.5, -1, 0.9], muneca: -0.35 } : null, cuerpo: { tilt: 0.08 } },
     caidos: { brazos: () => null, cuerpo: { hombros: -0.03 } },
     alivio: { brazos: () => null, cuerpo: { alivio: true } },
     nada: { brazos: () => null },
@@ -214,7 +225,7 @@ export function crearBrazos({ THREE, LINES, EPI, sp, SP, envAt, clamp, lerp }) {
     }
   }
   // Con un brazo ocupado por la coreografía solo se agregan gestos discretos de una mano.
-  const DE_UNA_MANO = new Set(['curioso', 'boca', 'ojo', 'secreto', 'cintura', 'caidos', 'alivio', 'nada']);
+  const DE_UNA_MANO = new Set(['curioso', 'boca', 'ojo', 'secreto', 'cintura', 'caidos', 'alivio', 'nada', 'reloj', 'celular', 'barbilla']);
 
   // El tono activo de quien habla: { nombre, a, b, h } (a–b: el tramo de la línea con ese tag).
   function tonoEn(who, t) {
@@ -320,6 +331,11 @@ export function crearBrazos({ THREE, LINES, EPI, sp, SP, envAt, clamp, lerp }) {
         G = [crudo[s][0] + v[0], crudo[s][1] + v[1] * s, crudo[s][2] + v[2], crudo[s][3] ?? 0];
         muneca = crudo[s][2] * 0.3;
         if (!acostado) G = sinAtravesar(R, s, G);
+      }
+      if (ctx.desplome) {   // desplome (animHuman): los antebrazos sobre la superficie, a los lados de la cabeza
+        const D = ik(R, s, { en: 'cabeza', p: [s * 0.5, 0.22, 0.12], polo: [s, 0.3, -0.6], muneca: 0.2 });
+        for (let i = 0; i < 4; i++) G[i] = lerp(G[i] ?? 0, D[i], ctx.desplome);
+        muneca = lerp(muneca, 0.2, ctx.desplome); enGesto = true;
       }
       const libre = rep[s].si && !enGesto;
       (R.brazosEstado ??= {})[s] = enGesto ? 'gesto' : rep[s].si ? (acostado ? 'acostado' : 'reposo') : 'coreografia';   // para las herramientas de revisión

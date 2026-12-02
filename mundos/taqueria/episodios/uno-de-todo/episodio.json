@@ -1,0 +1,27 @@
+{
+  "titulo": "Orden surtida",
+  "inicio": 2.4,
+  "colaFinal": 2.4,
+  "musicaDesde": 0,
+  "notas": "Escena única: la esquina de mañana. El indeciso pide «una orden surtida» (5 tacos: 2 de deshebrada, 1 de chicharrón, 1 de deshebrada con papa y 1 de frijol) y cambia el pedido una y otra vez mientras la fila crece detrás de él. Pausas: después de la 02, Chago sirve los cinco tacos en una charola; después de la 04 llega el trailero y se forma; después de la 06 llegan la señora con el niño y luego el oficinista (la fila crece); antes de la 13, toda la fila mira al indeciso y Chago se queda inmóvil con la charola; antes de la 15, todos miran al trailero. Remate (después de la 15): Chago pone los ojos en blanco y deja caer la cabeza sobre el mostrador. Sin ayudante ni Claude. Sin moraleja.",
+  "escenas": [
+    { "desde": "01", "lugar": "esquina", "hora": "dia" }
+  ],
+  "lineas": [
+    { "id": "01", "quien": "chago", "archivo": "01_chago.mp3", "texto": "¡Pásele, pásele, güerito! ¿Qué le vamos a dar?", "textoVoz": "[cheerful] ¡Pásele, pásele, güerito! ¿Qué le vamos a dar?" },
+    { "id": "02", "quien": "indeciso", "archivo": "02_indeciso.mp3", "texto": "Mmm… dame… una orden surtida.", "textoVoz": "[thoughtful] Mmm… dame… una orden surtida.", "pausaDespues": 2.4, "nota": "Chago sirve los cinco tacos de la orden surtida" },
+    { "id": "03", "quien": "indeciso", "archivo": "03_indeciso.mp3", "texto": "Pensándolo bien… sin frijol.", "textoVoz": "[hesitant] Pensándolo bien… sin frijol." },
+    { "id": "04", "quien": "chago", "archivo": "04_chago.mp3", "texto": "Sale, sin frijol, jefe. Ahí se lo quito.", "textoVoz": "[friendly] Sale, sin frijol, jefe. Ahí se lo quito.", "pausaDespues": 1.8, "nota": "llega el trailero y se forma" },
+    { "id": "05", "quien": "indeciso", "archivo": "05_indeciso.mp3", "texto": "¿Y si mejor… todos de harina?", "textoVoz": "[hesitant] ¿Y si mejor… todos de harina?" },
+    { "id": "06", "quien": "chago", "archivo": "06_chago.mp3", "texto": "De harina… lo que usted mande, patrón.", "textoVoz": "[tense] De harina… lo que usted mande, patrón.", "pausaDespues": 3.0, "nota": "llegan la señora con el niño y luego el oficinista; la fila crece" },
+    { "id": "07", "quien": "oficinista", "archivo": "07_oficinista.mp3", "texto": "¿Todavía no?", "textoVoz": "[annoyed] ¿Todavía no?" },
+    { "id": "08", "quien": "indeciso", "archivo": "08_indeciso.mp3", "texto": "Es que… ¿cuál me recomienda?", "textoVoz": "[thoughtful] Es que… ¿cuál me recomienda?" },
+    { "id": "09", "quien": "chago", "archivo": "09_chago.mp3", "texto": "Todos están buenos, mi rey… todos.", "textoVoz": "[sighs] Todos están buenos, mi rey… todos." },
+    { "id": "10", "quien": "indeciso", "archivo": "10_indeciso.mp3", "texto": "Entonces… regrésame el de frijol.", "textoVoz": "[hesitant] Entonces… regrésame el de frijol." },
+    { "id": "11", "quien": "hijo", "archivo": "11_hijo.mp3", "texto": "Mamá, ¿por qué el señor no se decide?", "textoVoz": "[curious] Mamá, ¿por qué el señor no se decide?" },
+    { "id": "12", "quien": "senora", "archivo": "12_senora.mp3", "texto": "Shhh…", "textoVoz": "[whispers] Shhh…" },
+    { "id": "13", "quien": "indeciso", "archivo": "13_indeciso.mp3", "texto": "¡Ya sé! Me das… lo mismo que él.", "textoVoz": "[confident] ¡Ya sé! Me das… lo mismo que él.", "pausaAntes": 1.4, "nota": "antes: toda la fila mira al indeciso; Chago inmóvil con la charola" },
+    { "id": "14", "quien": "trailero", "archivo": "14_trailero.mp3", "texto": "…Yo todavía no pido.", "textoVoz": "[confused] …Yo todavía no pido." },
+    { "id": "15", "quien": "trailero", "archivo": "15_trailero.mp3", "texto": "Mmm… dame… una orden surtida.", "textoVoz": "[thoughtful] Mmm… dame… una orden surtida.", "pausaAntes": 1.2, "pausaDespues": 2.6, "nota": "antes: todos miran al trailero. Después, el remate: Chago pone los ojos en blanco y deja caer la cabeza sobre el mostrador" }
+  ]
+}

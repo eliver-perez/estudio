@@ -19,16 +19,27 @@ function makeHuman(o) {
   const esc = o.escala ?? 1, cab = o.cabeza ?? 1; R.escala = esc;
   if (esc !== 1) root.scale.setScalar(esc);
   // Altura (en metros, sobre el piso) del centro de la cabeza: para cámaras y miradas con cualquier escala.
-  R.alturaCabeza = esc * (0.72 + 0.02 + 0.64 + 0.05 + 0.31 * cab);
-  const hips = joint(root, [0, 0.72, 0]); R.hips = hips;
-  const pants = mat(o.pants), shoe = mat(o.shoe, 0.7), skin = mat(o.skin, 0.55), shirt = mat(o.shirt, 0.7);
+  // Proporciones opcionales: piernas (largo, 1 = normal), cuelloLargo (metros de más o de menos), cabezaForma [ancho, alto, fondo].
+  const L = o.piernas ?? 1, Ly = (v) => L === 1 ? v : v * L, cl = o.cuelloLargo ?? 0, forma = o.cabezaForma;
+  if (L !== 1) { R.cadera = 0.72 * L; R.muslo = 0.36 * L; }
+  R.alturaCabeza = o.piernas || o.cuelloLargo || forma ? esc * (0.72 * L + 0.02 + 0.64 + 0.05 + cl + 0.31 * cab * (forma ? forma[1] : 1))
+    : esc * (0.72 + 0.02 + 0.64 + 0.05 + 0.31 * cab);
+  const hips = joint(root, [0, R.cadera ?? 0.72, 0]); R.hips = hips;
+  const pants = o.polvo ? telaMat(o.pants, { polvo: true }) : mat(o.pants), shoe = mat(o.shoe, 0.7), skin = mat(o.skin, 0.55);
+  const shirt = o.estampado || o.polvo ? telaMat(o.shirt, { ...o.estampado, polvo: o.polvo }) : mat(o.shirt, 0.7);
   R.legs = {};
   for (const s of [-1, 1]) {
     const hj = joint(hips, [s * o.legX, 0, 0]);
-    part(hj, RB(o.legW, 0.38, o.legW + 0.02, 0.05), pants, [0, -0.17, 0]);
-    const kj = joint(hj, [0, -0.36, 0]);
-    part(kj, RB(o.legW - 0.01, 0.3, o.legW + 0.01, 0.05), pants, [0, -0.13, 0]);
-    part(kj, RB(o.legW + 0.03, 0.1, 0.32, 0.04), shoe, [0, -0.31, 0.05]);
+    part(hj, RB(o.legW, Ly(0.38), o.legW + 0.02, 0.05), pants, [0, Ly(-0.17), 0]);
+    const kj = joint(hj, [0, Ly(-0.36), 0]);
+    const pie = (dy) => L === 1 ? -0.36 + dy : -0.36 * L + dy;   // alturas desde la suela (la suela, en -0.36 × largo)
+    part(kj, RB(o.legW - 0.01, Ly(0.3), o.legW + 0.01, 0.05), o.short ? skin : pants, [0, Ly(-0.13), 0]);
+    part(kj, RB(o.legW + 0.03, 0.1, 0.32, 0.04), shoe, [0, L === 1 ? -0.31 : pie(0.05), 0.05]);
+    if (o.short || o.calcetas != null) part(kj, RB(o.legW + 0.005, 0.07, o.legW + 0.025, 0.02), mat(o.calcetas ?? 0xf4f4f2, 0.8), [0, pie(0.125), 0]);
+    if (o.botas) {   // botas de trabajo: caña hasta el tobillo y suela oscura
+      part(kj, RB(o.legW + 0.035, 0.13, o.legW + 0.05, 0.04), shoe, [0, pie(0.145), 0]);
+      part(kj, RB(o.legW + 0.05, 0.03, 0.335, 0.012), mat(o.suela ?? 0x3a2a1e, 0.8), [0, pie(0.015), 0.05]);
+    }
     R.legs[s] = { hj, kj };
   }
   const spine = joint(hips, [0, 0.02, 0]); R.spine = spine;
@@ -45,37 +56,60 @@ function makeHuman(o) {
     v.position.set(0, 0.36, 0); v.castShadow = true; spine.add(v);
   }
   if (o.badge) part(spine, RB(0.05, 0.06, 0.02, 0.01), mat(0x4fb3ff, 0.4), [0.15, 0.46, o.torsoD / 2 + 0.005]);
+  ropaTorso(R, spine, hips, o, shirt);
   // arms
   R.arms = {};
   for (const s of [-1, 1]) {
     const sh = joint(spine, [s * (o.torsoW / 2 + 0.085), 0.56, 0]);
-    part(sh, RB(0.17, 0.32, 0.18, 0.05), o.sleeveLong ? shirt : shirt, [0, -0.12, 0]);
+    const brazo = part(sh, RB(0.17, 0.32, 0.18, 0.05), o.sleeveLong ? shirt : shirt, [0, -0.12, 0]);
     if (o.cuff) part(sh, RB(0.18, 0.04, 0.19, 0.015), mat(o.cuff, 0.5), [0, -0.27, 0]);
     const el = joint(sh, [0, -0.28, 0]);
-    part(el, RB(0.145, 0.27, 0.155, 0.05), skin, [0, -0.12, 0]);
+    const ante = part(el, RB(0.145, 0.27, 0.155, 0.05), o.mangaLarga ? shirt : skin, [0, -0.12, 0]);
+    if (o.brazoGrueso) { brazo.scale.set(o.brazoGrueso, 1, o.brazoGrueso); ante.scale.set(o.brazoGrueso, 1, o.brazoGrueso); }   // brazos más gruesos (1 = normal)
+    if (o.mangaLarga) part(el, RB(0.155, 0.035, 0.165, 0.012), o.puno != null ? mat(o.puno, 0.6) : shirt, [0, -0.235, 0]);   // puño de la manga larga
     const wr = joint(el, [0, -0.26, 0]);
     part(wr, RB(0.15, 0.15, 0.15, 0.05), skin, [0, -0.06, 0.005]);
     R.arms[s] = { sh, el, wr };
+    if (o.reloj != null && s === (o.relojLado ?? -1)) {   // reloj de pulsera (en la muñeca izquierda si no se dice otra)
+      part(el, RB(0.16, 0.04, 0.17, 0.015), mat(o.reloj, 0.4), [0, -0.225, 0]);
+      const caratula = part(el, RB(0.025, 0.075, 0.075, 0.012), mat(o.relojCara ?? 0xe8eef2, 0.25), [s * 0.083, -0.225, 0.0]);
+      caratula.material.emissive = new THREE.Color(o.relojCara ?? 0xe8eef2); caratula.material.emissiveIntensity = 0.15;
+    }
   }
+  enManos(R, o);
   // head
   const neck = joint(spine, [0, 0.64, 0]); R.neck = neck;
-  part(neck, RB(0.18, 0.08, 0.18, 0.03), skin, [0, 0.02, 0]);
+  if (cl) part(neck, RB(0.18, Math.max(0.03, 0.08 + cl), 0.18, 0.015), skin, [0, Math.max(0.03, 0.08 + cl) / 2 - 0.02, 0]);   // cuello más largo o más corto
+  else part(neck, RB(0.18, 0.08, 0.18, 0.03), skin, [0, 0.02, 0]);
   if (o.cuello != null) {  // cuello de playera polo: banda alrededor del cuello y dos solapas al frente
     const cm = mat(o.cuello, 0.7);
     part(spine, RB(0.3, 0.06, 0.28, 0.025), cm, [0, 0.655, 0]);
     for (const s of [-1, 1]) { const f = part(spine, RB(0.11, 0.075, 0.025, 0.012), cm, [s * 0.065, 0.62, o.torsoD / 2 + 0.005]); f.rotation.z = s * 0.45; }
   }
-  const head = joint(neck, [0, 0.05, 0]); R.head = head;
-  if (cab !== 1) head.scale.setScalar(cab);
+  const head = joint(neck, [0, cl ? 0.05 + cl : 0.05, 0]); R.head = head;
+  if (forma) head.scale.set(cab * forma[0], cab * forma[1], cab * forma[2]);   // cabeza más ancha, más alta o más angosta
+  else if (cab !== 1) head.scale.setScalar(cab);
   R.face = faceCanvas(256, 256);
   const fm = new THREE.MeshStandardMaterial({ map: R.face.t, roughness: 0.55 });
-  const hm = new THREE.Mesh(RB(0.62, 0.62, 0.6, 0.1), [skin, skin, mat(o.hair, 0.8), skin, fm, skin]);
+  const coronilla = o.peinado === 'calvo' ? skin : mat(o.hair, 0.8);   // calvo: la tapa de la cabeza es piel
+  const hm = new THREE.Mesh(RB(0.62, 0.62, 0.6, o.redondez ?? 0.1), [skin, skin, coronilla, skin, fm, skin]);   // redondez: 0.04 cuadrada, 0.17 redonda
   hm.position.y = 0.31; hm.castShadow = hm.receiveShadow = true; head.add(hm);
-  part(head, RB(0.09, 0.1, 0.08, 0.03), mat(o.nose, 0.55), [0, 0.27, 0.32]);
-  for (const s of [-1, 1]) part(head, RB(0.05, 0.12, 0.09, 0.02), skin, [s * 0.32, 0.3, 0]);
+  if (o.mandibula) part(head, RB(o.mandibula, 0.24, 0.585, 0.05), skin, [0, 0.12, -0.005]);   // mandíbula marcada (su ancho, ~0.66)
+  if (o.nariz) nariz(head, o);
+  else part(head, RB(0.09, 0.1, 0.08, 0.03), mat(o.nose, 0.55), [0, 0.27, 0.32]);
+  if (o.orejas) for (const s of [-1, 1]) {   // orejas más grandes (1 = normal), un poco separadas de la cabeza
+    const k = o.orejas, e = part(head, RB(0.05, 0.12 * k, 0.09 * k, 0.02), skin, [s * (0.325 + 0.05 * (k - 1)), 0.3, -0.01]); e.rotation.y = s * 0.75 * (k - 1);
+  } else for (const s of [-1, 1]) part(head, RB(0.05, 0.12, 0.09, 0.02), skin, [s * 0.32, 0.3, 0]);
+  if (o.aretes != null) for (const s of [-1, 1]) {   // aretes chicos en el lóbulo
+    const a = part(head, new THREE.SphereGeometry(0.019, 16, 12), new THREE.MeshStandardMaterial({ color: o.aretes, roughness: 0.25, metalness: 0.6 }), [s * 0.347, 0.238, 0.012]);
+    a.castShadow = false;
+  }
   if (o.peinado) peinado(head, o);
   else part(head, RB(0.64, 0.14, 0.5, 0.05), mat(o.hair, 0.85), [0, 0.5, -0.08]);
-  if (o.lentes) lentes(head, o);
+  if (o.lentes === 'sol') R.lentesSol = lentesSol(head, o);
+  else if (o.lentes) lentes(head, o);
+  if (o.banda != null) part(head, RB(0.645, 0.075, 0.625, 0.03), mat(o.banda, 0.85), [0, 0.5, 0]);   // banda en la frente (un anillo alrededor de la cabeza)
+  if (o.gorra) R.gorra = gorra(head, o.gorra);
   if (o.beard) {
     R.beard = faceCanvas(256, 128);
     const bm = new THREE.MeshStandardMaterial({ map: R.beard.t, roughness: 0.9 }), bs = mat(o.beardC, 0.9);
@@ -83,11 +117,16 @@ function makeHuman(o) {
   }
   // hard hat
   const hat = joint(head, [0, 0.6, 0]); R.hat = hat;  // sin casco queda vacío (la animación lo sigue usando)
-  if (o.casco !== false) {
+  if (o.casco === 'moto') R.cascoMoto = cascoMoto(R, head, o);
+  else if (o.casco !== false) {
     const hc = new THREE.MeshPhysicalMaterial({ color: o.hat, roughness: 0.3, clearcoat: 0.6 });
     const dome = new THREE.Mesh(new THREE.SphereGeometry(0.36, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), hc); dome.scale.set(1, 0.62, 1.04); dome.castShadow = true; hat.add(dome);
     part(hat, RB(0.76, 0.04, 0.82, 0.02), hc, [0, 0.005, 0.05]);
     part(hat, RB(0.07, 0.03, 0.6, 0.012), hc, [0, 0.205, 0]);
+  }
+  if (o.audifonos) {   // audífonos puestos desde el principio (hijos de la cabeza); para quitárselos: scene.attach(R.audifonos.root) y sujetar()
+    const a = makeAudifonos({ ...o.audifonos, para: R });
+    a.ancla.add(a.root); a.root.position.set(0, 0, 0); a.root.rotation.set(0, 0, 0); a.root.scale.setScalar(1);
   }
   return R;
 }
@@ -97,6 +136,7 @@ function peinado(head, o) {
   const hm = mat(o.hair, 0.85);
   const P = (w, h, d, pos, rot = [0, 0, 0], r = 0.05, m = hm) => { const x = part(head, RB(w, h, d, r), m, pos); x.rotation.set(...rot); return x; };
   const tipo = o.peinado;
+  if (PEINADOS_NUEVOS[tipo]) return PEINADOS_NUEVOS[tipo](P, hm, head, o);
   // Base común: casquete arriba y nuca.
   P(0.67, 0.13, 0.65, [0, 0.6, -0.005], [0, 0, 0], 0.06);
   if (tipo === 'corto') {
@@ -153,6 +193,294 @@ function lentes(head, o) {
   part(head, RB(0.06, 0.018, 0.022, 0.008), m, [0, ey + 0.04, z + 0.03]);                   // puente, apoyado en la nariz
 }
 
+// ---------- ropa, accesorios y peinados opcionales (mundo taquería y los que vengan) ----------
+// Ninguno se construye si el personaje no lo pide: los personajes de siempre salen idénticos.
+const azar = (semilla) => { let s = semilla >>> 0 || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; };   // determinista
+const hexDe = (c) => '#' + new THREE.Color(c).getHexString();
+const mezclaColor = (a, b, k) => new THREE.Color(a).lerp(new THREE.Color(b), k);
+const frenteDe = (o, y) => o.torsoD / 2 + (o.belly && y < 0.4 ? 0.045 : 0);   // el frente del torso a esa altura (con panza, más adelante)
+
+// Tela con estampado: { tipo: 'cuadros', colores: [franja, línea] } · { tipo: 'lunares', color, radio } · polvo: true (manchas de cemento)
+function telaMat(color, op = {}) {
+  const c = faceCanvas(256, 256), g = c.g, rnd = azar(op.semilla ?? 7);
+  g.fillStyle = hexDe(color); g.fillRect(0, 0, 256, 256);
+  if (op.tipo === 'cuadros') {
+    const [a, b] = op.colores ?? ['#222222', '#e8dcc0'];
+    g.globalAlpha = 0.5; g.fillStyle = a; for (let i = 0; i < 256; i += 64) { g.fillRect(i, 0, 30, 256); g.fillRect(0, i, 256, 30); }
+    g.globalAlpha = 0.55; g.fillStyle = b; for (let i = 0; i < 256; i += 64) { g.fillRect(i + 44, 0, 5, 256); g.fillRect(0, i + 44, 256, 5); }
+    g.globalAlpha = 1;
+  } else if (op.tipo === 'lunares') {
+    g.fillStyle = op.color ?? '#ffffff';
+    for (let y = 0; y < 256; y += 32) for (let x = (y / 32) % 2 * 16; x < 256; x += 32) { g.beginPath(); g.arc(x + 8, y + 8, op.radio ?? 5, 0, 7); g.fill(); }
+  }
+  if (op.polvo) {   // polvo de cemento: manchas grandes y deslavadas, y salpicado fino
+    for (let i = 0; i < 5; i++) { g.fillStyle = `rgba(214,210,200,${0.08 + rnd() * 0.1})`; g.beginPath(); g.ellipse(rnd() * 256, rnd() * 256, 20 + rnd() * 26, 12 + rnd() * 14, rnd() * 3, 0, 7); g.fill(); }
+    for (let i = 0; i < 420; i++) { g.fillStyle = `rgba(228,224,214,${0.3 + rnd() * 0.45})`; const w = 1 + rnd() * 2.2; g.fillRect(rnd() * 256, rnd() * 256, w, w); }
+  }
+  c.t.wrapS = c.t.wrapT = THREE.RepeatWrapping; c.t.needsUpdate = true;
+  return new THREE.MeshStandardMaterial({ map: c.t, roughness: op.polvo ? 0.9 : 0.72 });
+}
+
+// Lo que va sobre el torso y la cadera: cadena, cuello en V (jersey), corbata, gafete, capucha, mandil, falda y mochila.
+function ropaTorso(R, spine, hips, o, shirt) {
+  const D = o.torsoD / 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
+  if (o.cuelloV) {   // cuello en V de jersey: [color de afuera, color de adentro]; adentro del V se ve la piel
+    const [ca, cb] = o.cuelloV, ma = mat(ca, 0.55), mb = mat(cb, 0.55);
+    part(spine, RB(0.3, 0.055, 0.28, 0.025), ma, [0, 0.655, 0]);
+    const tri = new THREE.Shape([new THREE.Vector2(-0.095, 0.632), new THREE.Vector2(0.095, 0.632), new THREE.Vector2(0, 0.5)]);
+    const piel = new THREE.Mesh(new THREE.ShapeGeometry(tri), mat(o.skin, 0.55)); piel.position.z = D + 0.004; spine.add(piel);
+    for (const s of [-1, 1]) {
+      const a = part(spine, RB(0.032, 0.17, 0.018, 0.006), ma, [s * 0.068, 0.567, D + 0.008]); a.rotation.z = -s * 0.64;
+      const b = part(spine, RB(0.016, 0.15, 0.018, 0.005), mb, [s * 0.052, 0.567, D + 0.011]); b.rotation.z = -s * 0.64;
+    }
+  }
+  if (o.cadena != null) {   // cadena delgada alrededor del cuello, que cae sobre el pecho
+    const pts = [V(-0.13, 0.648, -0.02), V(-0.13, 0.645, D - 0.07), V(-0.12, 0.612, D - 0.014), V(-0.07, 0.53, D + 0.011), V(0, 0.495, D + 0.013),
+      V(0.07, 0.53, D + 0.011), V(0.12, 0.612, D - 0.014), V(0.13, 0.645, D - 0.07), V(0.13, 0.648, -0.02), V(0, 0.652, -0.11)];
+    part(spine, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 64, 0.0105, 8, true), new THREE.MeshStandardMaterial({ color: o.cadena, roughness: 0.28, metalness: 0.65 }));
+  }
+  if (o.corbata != null) {   // corbata: nudo, hoja y punta
+    const m = mat(o.corbata, 0.5), z = frenteDe(o, 0.3) + 0.012;
+    part(spine, RB(0.07, 0.06, 0.03, 0.012), m, [0, 0.605, D + 0.014]);
+    part(spine, RB(0.085, 0.3, 0.018, 0.008), m, [0, 0.43, z]);
+    part(spine, RB(0.06, 0.06, 0.018, 0.005), m, [0, 0.28, z]).rotation.z = Math.PI / 4;
+  }
+  if (o.gafete != null) {   // gafete de trabajo con pinza, del lado izquierdo del pecho
+    const x = -o.torsoW * 0.27, z = D + 0.008;
+    part(spine, RB(0.095, 0.125, 0.012, 0.01), mat(0xf6f6f2, 0.5), [x, 0.44, z]);
+    part(spine, RB(0.095, 0.03, 0.014, 0.008), mat(o.gafete, 0.5), [x, 0.49, z + 0.001]);
+    part(spine, RB(0.035, 0.04, 0.014, 0.006), mat(0xb9c4cc, 0.5), [x, 0.425, z + 0.002]);
+  }
+  if (o.capucha) {   // capucha doblada detrás del cuello, cordones al frente y bolsa de canguro
+    part(spine, RB(o.torsoW * 0.8, 0.15, 0.2, 0.07), shirt, [0, 0.615, -D + 0.015]);
+    const cord = mat(o.cordones ?? 0xf2f0ea, 0.6);
+    for (const s of [-1, 1]) part(spine, RB(0.016, 0.15, 0.016, 0.006), cord, [s * 0.065, 0.5, D + 0.01]);
+    const bolsa = o.estampado ? shirt : mat(mezclaColor(o.shirt, 0x000000, 0.12), 0.72);
+    part(spine, RB(o.torsoW * 0.6, 0.15, 0.024, 0.02), bolsa, [0, 0.14, frenteDe(o, 0.14) + 0.006]);
+  }
+  if (o.mandil != null) {   // mandil: peto en el pecho, tiras al cuello, cinta en la cintura y faldón
+    const m = mat(o.mandil, 0.82), F = frenteDe(o, 0.3);
+    part(spine, RB(o.torsoW * 0.64, 0.42, 0.02, 0.01), m, [0, 0.31, F + 0.008]);
+    for (const s of [-1, 1]) part(spine, RB(0.03, 0.12, 0.015, 0.005), m, [s * 0.11, 0.565, D + 0.004]);
+    part(spine, RB(o.torsoW + 0.02, 0.035, o.torsoD + 0.02, 0.012), m, [0, 0.085, 0]);
+    // faldón: cuelga de la cintura y sigue al muslo que va más adelante; abajo de la rodilla cuelga derecho (ver animHuman)
+    const ancho = Math.min(o.torsoW * 0.82, 2 * o.legX + o.legW + 0.12);
+    const f = joint(hips, [0, 0.12, Math.max(F, (o.legW + 0.02) / 2) + 0.014]);
+    part(f, RB(ancho, 0.38, 0.02, 0.01), m, [0, -0.19, 0]);
+    const d = joint(f, [0, -0.38, 0]); part(d, RB(ancho, 0.12, 0.02, 0.01), m, [0, -0.055, 0]);
+    (R.faldones ??= []).push({ j: f, doblez: d, modo: 'min' });
+  }
+  if (o.falda) {   // falda o vestido: cono suave alrededor de las piernas, que se dobla sobre los muslos al sentarse
+    const fa = o.falda, m = fa.color != null ? mat(fa.color, 0.75) : shirt.clone(), largo = fa.largo ?? 0.42;
+    const rx = o.legX + o.legW / 2 + 0.05, rz = (o.legW + 0.02) / 2 + 0.06;
+    const geo = new THREE.CylinderGeometry(1, 1.32, largo, 28, 1, true); geo.translate(0, -largo / 2, 0);
+    const j = joint(hips, [0, 0.07, 0]);
+    const cono = part(j, geo, m); cono.scale.set(rx, 1, rz); cono.material.side = THREE.DoubleSide;
+    (R.faldones ??= []).push({ j, modo: 'media' });
+  }
+  if (o.mochila) {   // mochila a la espalda: 'escolar' (con bolsa al frente) o 'termica' (caja de reparto); tirantes por los hombros
+    const mo = o.mochila, m = mat(mo.color, 0.7), m2 = mat(mo.detalle ?? mezclaColor(mo.color, 0x000000, 0.35), 0.75);
+    if (mo.tipo === 'termica') {
+      const W = 0.52, H = 0.52, P = 0.42, y = 0.37, z = -(D + P / 2 + 0.01);
+      part(spine, RB(W, H, P, 0.05), m, [0, y, z]);
+      part(spine, RB(W + 0.012, 0.045, P + 0.012, 0.02), m2, [0, y + H / 2 - 0.07, z]);                 // cierre de la tapa
+      part(spine, RB(W + 0.008, 0.03, P + 0.008, 0.012), mat(0xdfe4e8, 0.3), [0, y - 0.1, z]);          // franja reflejante
+      part(spine, RB(0.2, 0.05, 0.03, 0.015), m2, [0, y + H / 2 + 0.012, z]);                          // asa
+    } else {
+      const W = 0.42, H = 0.46, P = 0.22, y = 0.36, z = -(D + P / 2 + 0.005);
+      part(spine, RB(W, H, P, 0.06), m, [0, y, z]);
+      part(spine, RB(W * 0.74, 0.18, 0.07, 0.03), m2, [0, y - 0.09, z - P / 2 - 0.02]);
+    }
+    for (const s of [-1, 1]) {
+      part(spine, RB(0.065, 0.035, o.torsoD - 0.04, 0.012), m2, [s * 0.13, 0.643, -0.02]);
+      const dg = part(spine, RB(0.065, 0.1, 0.03, 0.012), m2, [s * 0.13, 0.6, D - 0.03]); dg.rotation.x = -0.75;
+      const bajo = o.belly ? 0.42 : 0.3;
+      part(spine, RB(0.06, 0.57 - bajo, 0.02, 0.008), m2, [s * 0.13, (0.57 + bajo) / 2, D + 0.006]);
+    }
+  }
+}
+
+// Cosas en la mano: celular, botella de agua y bolsa (cuelga derecha, ver animHuman). R.celular, R.botella y R.bolsa
+// quedan a la mano de la coreografía (por ejemplo, .visible = false).
+function enManos(R, o) {
+  const mano = (v) => (v === -1 || v?.lado === -1 ? -1 : 1);
+  if (o.celular != null) {
+    const g = joint(R.arms[mano(o.celular)].wr, [0, -0.1, 0.045]);
+    part(g, RB(0.08, 0.155, 0.016, 0.014), mat(o.celular?.color ?? 0x1c1d22, 0.35));
+    const p = part(g, RB(0.068, 0.135, 0.004, 0.008), new THREE.MeshStandardMaterial({ color: 0x0c1626, emissive: 0x7cc4ff, emissiveIntensity: 0.6, roughness: 0.3 }), [0, 0, 0.009]);
+    p.castShadow = false; g.rotation.x = -0.25; R.celular = g;
+  }
+  if (o.botella != null) {
+    const g = joint(R.arms[mano(o.botella)].wr, [0, -0.07, 0.02]); g.rotation.x = Math.PI / 2 - 0.25;
+    part(g, new THREE.CylinderGeometry(0.042, 0.042, 0.2, 20), new THREE.MeshPhysicalMaterial({ color: o.botella?.color ?? 0x8fd3ff, roughness: 0.12, clearcoat: 1, transparent: true, opacity: 0.72 }), [0, 0.02, 0]);
+    part(g, new THREE.CylinderGeometry(0.045, 0.045, 0.06, 20), mat(o.botella?.etiqueta ?? 0x2f80ed, 0.5), [0, 0.0, 0]);
+    part(g, new THREE.CylinderGeometry(0.026, 0.03, 0.04, 16), mat(o.botella?.tapa ?? 0xf4f4f2, 0.4), [0, 0.14, 0]);
+    R.botella = g;
+  }
+  if (o.bolsa != null) {   // bolsa grande colgada de la mano, de lado (la cara ancha mira hacia afuera)
+    const b = o.bolsa, g = joint(R.arms[mano(b)].wr, [0, -0.085, 0.0]), m = mat(b.color ?? 0xc9963f, 0.6);
+    part(g, RB(0.15, 0.3, 0.4, 0.05), m, [0, -0.26, 0]);
+    part(g, RB(0.155, 0.05, 0.405, 0.02), mat(b.detalle ?? mezclaColor(b.color ?? 0xc9963f, 0x000000, 0.3), 0.6), [0, -0.16, 0]);
+    for (const dz of [-0.07, 0.07]) { const a = part(g, new THREE.TorusGeometry(0.075, 0.012, 8, 20, Math.PI), m, [0, -0.115, dz]); a.rotation.y = Math.PI / 2; a.scale.set(1, 1.2, 1); }
+    (R.colgantes ??= []).push(g); R.bolsa = g;
+  }
+}
+
+// Lentes de sol deportivos: armazón envolvente y mica de espejo de colores. R.lentesSol es el grupo (se pueden quitar con .visible).
+function lentesSol(head, o) {
+  const g = new THREE.Group(); head.add(g);
+  const marco = mat(o.lentesC ?? 0x17171b, 0.35), ey = 0.29, z = 0.334;
+  const c = faceCanvas(128, 64), x = c.g, gr = x.createLinearGradient(0, 0, 128, 64);
+  gr.addColorStop(0, o.micaA ?? '#ff3b2f'); gr.addColorStop(0.55, o.micaB ?? '#ff9f1c'); gr.addColorStop(1, o.micaC ?? '#2f6fe0');
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 64);
+  x.fillStyle = 'rgba(255,255,255,0.35)'; x.beginPath(); x.moveTo(20, 0); x.lineTo(44, 0); x.lineTo(24, 64); x.lineTo(0, 64); x.fill(); c.t.needsUpdate = true;
+  const mica = new THREE.MeshPhysicalMaterial({ map: c.t, roughness: 0.1, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05 });
+  for (const s of [-1, 1]) {
+    const l = part(g, RB(0.165, 0.118, 0.022, 0.04), mica, [s * 0.126, ey, z]); l.rotation.y = s * 0.12;
+    const V = (xx, yy, zz) => new THREE.Vector3(s * xx, yy, zz), y = ey + 0.045;
+    part(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0.2, y, z - 0.01), V(0.262, y, 0.29), V(0.304, y, 0.24), V(0.317, y, 0.15), V(0.318, y - 0.01, 0.03)]), 24, 0.012, 8, false), marco);
+  }
+  part(g, RB(0.43, 0.028, 0.034, 0.012), marco, [0, ey + 0.063, z + 0.004]);   // barra de arriba
+  part(g, RB(0.05, 0.028, 0.02, 0.008), marco, [0, ey + 0.035, z + 0.03]);     // puente sobre la nariz
+  return g;
+}
+
+// Gorra: { color, visera (color), alReves: true }. R.gorra es el grupo.
+function gorra(head, op) {
+  const g = new THREE.Group(); head.add(g);
+  const m = mat(op.color, 0.78), mv = mat(op.visera ?? op.color, 0.7);
+  part(g, RB(0.685, 0.17, 0.665, 0.075), m, [0, 0.645, -0.005]);
+  part(g, RB(0.09, 0.035, 0.09, 0.016), mv, [0, 0.733, -0.005]);
+  part(g, RB(0.5, 0.03, 0.26, 0.014), mv, [0, 0.578, 0.43]).rotation.x = 0.1;
+  if (op.alReves) g.rotation.y = Math.PI;
+  return g;
+}
+
+// Casco de moto abierto (casco: 'moto', color hat): copa, nuca y laterales sobre las orejas; la cara queda libre.
+// Visera transparente: R.visera.rotation.x = -1.15 la deja levantada (así viene, visera: 1) y 0 la baja frente a la cara.
+function cascoMoto(R, head, o) {
+  const g = new THREE.Group(); head.add(g);
+  const m = new THREE.MeshPhysicalMaterial({ color: o.hat ?? 0xf2f2f2, roughness: 0.32, clearcoat: 0.7 });
+  const forro = mat(0x1e1e24, 0.85);
+  part(g, RB(0.8, 0.26, 0.78, 0.125), m, [0, 0.64, -0.02]);
+  part(g, RB(0.8, 0.56, 0.2, 0.09), m, [0, 0.38, -0.31]);
+  for (const s of [-1, 1]) {
+    part(g, RB(0.11, 0.5, 0.48, 0.07), m, [s * 0.345, 0.38, -0.15]);
+    part(g, RB(0.02, 0.44, 0.05, 0.008), forro, [s * 0.3, 0.37, 0.07]);                       // orilla acolchada junto a la cara
+    part(g, new THREE.CylinderGeometry(0.035, 0.035, 0.02, 16), mat(0x2a2a30, 0.4), [s * 0.404, 0.44, 0.0]).rotation.z = Math.PI / 2;   // botón de la visera
+    part(g, RB(0.018, 0.22, 0.018, 0.006), forro, [s * 0.3, 0.1, 0.02]).rotation.x = 0.35;     // barbiquejo
+  }
+  if (o.cascoFranja != null) part(g, RB(0.81, 0.05, 0.79, 0.025), mat(o.cascoFranja, 0.4), [0, 0.6, -0.02]);
+  const piv = joint(g, [0, 0.44, 0]);
+  const vis = part(piv, RB(0.66, 0.36, 0.022, 0.05), new THREE.MeshPhysicalMaterial({ color: o.viseraC ?? 0xa9cfee, roughness: 0.05, transparent: true, opacity: 0.38, clearcoat: 1 }), [0, 0, 0.425]);
+  vis.castShadow = false;
+  piv.rotation.x = -1.15 * (o.visera ?? 1);
+  R.visera = piv;
+  return g;
+}
+
+// Nariz: 'ancha' | 'larga' | 'chica' | 'redonda' (color: nose; una nariz roja es solo otro color)
+function nariz(head, o) {
+  const m = mat(o.nose, 0.55);
+  if (o.nariz === 'redonda') { const b = part(head, new THREE.SphereGeometry(0.062, 24, 16), m, [0, 0.25, 0.322]); b.scale.set(1.05, 0.95, 0.85); return; }
+  const [w, h, d, y] = { ancha: [0.13, 0.085, 0.085, 0.258], larga: [0.075, 0.155, 0.105, 0.245], chica: [0.062, 0.065, 0.06, 0.27] }[o.nariz] ?? [0.09, 0.1, 0.08, 0.27];
+  part(head, RB(w, h, d, 0.028), m, [0, y, 0.28 + d / 2]);
+}
+
+// Peinados nuevos (no tocan los de siempre). P(w, h, d, pos, rot, r, material) pone un bloque en la cabeza.
+const PEINADOS_NUEVOS = {
+  // rapado: arriba muy corto y los lados rebajados (un tono entre el pelo y la piel)
+  rapado: (P, hm, head, o) => {
+    const fade = mat(mezclaColor(o.hair, o.skin, o.rapadoMezcla ?? 0.5), 0.9);
+    P(0.636, 0.24, 0.56, [0, 0.47, -0.035], [0, 0, 0], 0.09, fade);
+    P(0.648, 0.1, 0.618, [0, 0.618, -0.006], [0, 0, 0], 0.045);
+    P(0.44, 0.04, 0.05, [0, 0.582, 0.296], [0, 0, 0], 0.018);          // línea del pelo al frente
+  },
+  // calvo: la coronilla es piel; queda pelo en la nuca y en los lados, y dos pelitos parados al frente
+  calvo: (P) => {
+    P(0.66, 0.3, 0.1, [0, 0.4, -0.27]);
+    for (const s of [-1, 1]) P(0.06, 0.2, 0.44, [s * 0.325, 0.44, -0.05], [0, 0, 0], 0.025);
+    P(0.025, 0.07, 0.025, [-0.02, 0.655, 0.16], [0.2, 0, 0.25], 0.01); P(0.025, 0.06, 0.025, [0.015, 0.65, 0.17], [0.2, 0, -0.3], 0.01);
+  },
+  // chongo: raya en medio, pelo hasta las orejas y un chongo arriba atrás
+  chongo: (P, hm, head) => {
+    P(0.67, 0.13, 0.65, [0, 0.6, -0.005], [0, 0, 0], 0.06);
+    P(0.66, 0.4, 0.1, [0, 0.42, -0.27]);
+    for (const s of [-1, 1]) P(0.05, 0.27, 0.5, [s * 0.326, 0.46, -0.04], [0, 0, 0], 0.02);
+    P(0.32, 0.09, 0.07, [-0.15, 0.565, 0.3], [0, 0, 0.13], 0.035); P(0.32, 0.09, 0.07, [0.15, 0.565, 0.3], [0, 0, -0.13], 0.035);
+    const b = part(head, new THREE.SphereGeometry(0.17, 28, 20), hm, [0, 0.74, -0.15]); b.scale.set(1, 0.82, 1);
+  },
+  // hongo: corte de casquete con fleco recto
+  hongo: (P) => {
+    P(0.69, 0.15, 0.67, [0, 0.6, 0], [0, 0, 0], 0.07);
+    P(0.69, 0.42, 0.11, [0, 0.43, -0.29]);
+    for (const s of [-1, 1]) P(0.07, 0.28, 0.6, [s * 0.34, 0.49, 0], [0, 0, 0], 0.03);
+    P(0.68, 0.12, 0.08, [0, 0.525, 0.31], [0, 0, 0], 0.04);
+  },
+  // coleta: cola de caballo con liga (color monoC) y fleco de lado
+  coleta: (P, hm, head, o) => {
+    P(0.67, 0.13, 0.65, [0, 0.6, -0.005], [0, 0, 0], 0.06);
+    P(0.66, 0.38, 0.1, [0, 0.43, -0.27]);
+    for (const s of [-1, 1]) P(0.05, 0.24, 0.48, [s * 0.325, 0.47, -0.05], [0, 0, 0], 0.02);
+    P(0.42, 0.1, 0.07, [-0.1, 0.565, 0.3], [0, 0, 0.16], 0.035); P(0.26, 0.08, 0.07, [0.2, 0.585, 0.3], [0, 0, -0.05], 0.03);
+    part(head, new THREE.CylinderGeometry(0.065, 0.065, 0.05, 20), mat(o.monoC ?? 0xff5d73, 0.5), [0, 0.55, -0.35]).rotation.x = Math.PI / 2;
+    P(0.16, 0.42, 0.13, [0, 0.36, -0.42], [0.3, 0, 0], 0.06);
+  },
+};
+
+// Ojeras y arrugas (arrugas: 'ojos' patas de gallo, 'frente' líneas en la frente, 'todas')
+function marcasCara(g, o, OJOS, ey, k) {
+  g.lineCap = 'round';
+  for (const [i, ex0] of OJOS.entries()) {
+    const cx = ex0 + 20, ext = i ? 1 : -1, y = ey + 22;
+    if (o.ojeras) { g.strokeStyle = 'rgba(105,55,95,0.38)'; g.lineWidth = 5; g.beginPath(); g.moveTo(cx - 17 * k, y + 24 * k); g.quadraticCurveTo(cx, y + 33 * k, cx + 17 * k, y + 24 * k); g.stroke(); }
+    if (o.arrugas === 'ojos' || o.arrugas === 'todas') {
+      const xo = cx + ext * (20 * k + 5); g.strokeStyle = 'rgba(90,45,30,0.42)'; g.lineWidth = 2.6;
+      for (const [dx, dy] of [[12, -7], [14, 0], [11, 7]]) { g.beginPath(); g.moveTo(xo, y + dy * 0.3); g.lineTo(xo + ext * dx, y + dy); g.stroke(); }
+    }
+  }
+  if (o.arrugas === 'frente' || o.arrugas === 'todas') {
+    g.strokeStyle = 'rgba(90,45,30,0.35)'; g.lineWidth = 3;
+    for (const y of [50, 63]) { g.beginPath(); g.moveTo(84, y + 3); g.quadraticCurveTo(128, y - 4, 172, y + 3); g.stroke(); }
+  }
+}
+
+// Vello dibujado en la cara: bigote: 'ligero' | 'grueso' y perilla: true (color barbaHex, o el de las cejas)
+const BARBA_DIAS = new Map();
+function velloCara(g, o, st) {
+  if (o.barbaDias) {   // barba de días: puntitos en la quijada, el bigote y la barbilla (siempre los mismos)
+    let pts = BARBA_DIAS.get(o);
+    if (!pts) {
+      const rnd = azar(31); pts = [];
+      while (pts.length < 900) { const x = 14 + rnd() * 228, y = 150 + rnd() * 106; if (y > 172 || x < 52 || x > 204) pts.push([x, y, 1 + rnd() * 1.6]); }
+      BARBA_DIAS.set(o, pts);
+    }
+    g.fillStyle = o.barbaHex ?? o.browHex; g.globalAlpha = o.barbaDias === true ? 0.32 : o.barbaDias;
+    for (const [x, y, r] of pts) g.fillRect(x, y, r, r);
+    g.globalAlpha = 1;
+  }
+  g.fillStyle = o.barbaHex ?? o.browHex;
+  if (o.bigote === 'grueso') {   // bigote de herradura: tupido y con las puntas hacia abajo
+    rr(g, 84, 166, 88, 20, 9); rr(g, 80, 172, 17, 30, 8); rr(g, 159, 172, 17, 30, 8);
+  } else if (o.bigote) { g.globalAlpha = 0.85; rr(g, 101, 176, 54, 7, 3.5); rr(g, 97, 179, 10, 8, 4); rr(g, 149, 179, 10, 8, 4); g.globalAlpha = 1; }
+  if (o.perilla) {   // perilla delgada: bajo el labio y en la barbilla
+    rr(g, 120, 213, 16, 7, 3);
+    g.beginPath(); g.moveTo(111, 226); g.quadraticCurveTo(128, 219, 145, 226); g.lineTo(138, 244); g.quadraticCurveTo(128, 248, 118, 244); g.closePath(); g.fill();
+  }
+}
+
+// Atuendos del elenco: spec.atuendos = { jersey: {…}, sol: {…} }. conAtuendo(spec, 'jersey') o (spec, ['jersey', 'sol'])
+// devuelve la ficha con esos cambios encima (un valor null quita la opción). Lo usa player.html con episodio.json → atuendos.
+function conAtuendo(spec, nombres) {
+  let o = { ...spec };
+  for (const n of [].concat(nombres ?? [])) {
+    const a = spec.atuendos?.[n];
+    if (!a) throw new Error(`Atuendo desconocido «${n}» (hay: ${Object.keys(spec.atuendos ?? {}).join(', ') || 'ninguno'})`);
+    o = { ...o, ...a };
+  }
+  return o;
+}
+
 function drawHumanFace(R, st) {
   const g = R.face.g, o = R.o; g.fillStyle = o.skinHex; g.fillRect(0, 0, 256, 256);
   if (o.rubor == null) { g.fillStyle = 'rgba(255,120,120,0.22)'; rr(g, 30, 150, 40, 18, 9); rr(g, 186, 150, 40, 18, 9); }
@@ -166,9 +494,14 @@ function drawHumanFace(R, st) {
       for (const s of [-1, 1]) { g.beginPath(); g.arc(s < 0 ? x : 256 - x, y, r, 0, 7); g.fill(); }
   }
   // eyes
-  const ey = 112, eh = 44 * (1 - st.blink) * (1 - st.lid * 0.5), px = st.lookX * 9, py = st.lookY * 6;
-  const k = o.ojos ?? 1, ew = 40 * k, ekh = eh * k, pw = 18 * k, ph = Math.min(ekh, 26 * k);  // k: tamaño de ojos (1 = normal)
-  for (const ex0 of [64, 152]) {
+  // parpado: párpado base (0–1, ojos entrecerrados); ojosY: altura (px, + abajo); ojosSep: separación (px, − juntos); pupila: tamaño
+  const lid = o.parpado != null ? Math.max(st.lid, o.parpado) : st.lid;
+  const ey = o.ojosY ? 112 + o.ojosY : 112, eh = 44 * (1 - st.blink) * (1 - lid * 0.5), px = st.lookX * 9, py = st.lookY * 6;
+  const k = o.ojos ?? 1, ew = 40 * k, ekh = eh * k, pw = o.pupila ? 18 * k * o.pupila : 18 * k, ph = Math.min(ekh, o.pupila ? 26 * k * o.pupila : 26 * k);  // k: tamaño de ojos (1 = normal)
+  const po = o.pupila ? 20 * k - pw / 2 : 11 * k;
+  const OJOS = o.ojosSep ? [64 - o.ojosSep, 152 + o.ojosSep] : [64, 152];
+  if (o.ojeras || o.arrugas) marcasCara(g, o, OJOS, ey, k);
+  for (const ex0 of OJOS) {
     const ex = ex0 + 20 - ew / 2;
     const ext = ex0 < 128 ? -1 : 1, xo = ext < 0 ? ex : ex + ew;  // lado exterior del ojo (para las pestañas)
     if (eh < 5) {
@@ -185,8 +518,8 @@ function drawHumanFace(R, st) {
       g.beginPath(); g.arc(ecx + px - 5 * k, ecy + py + 7 * k, 2 * k, 0, 7); g.fill(); g.restore();
     } else {
       g.fillStyle = '#ffffff'; rr(g, ex, ey + 22 - ekh / 2, ew, ekh, 10 * k);
-      g.fillStyle = '#1a1210'; rr(g, ex + 11 * k + px, ey + 22 - ph / 2 + py, pw, ph, 7 * k);
-      g.fillStyle = '#ffffff'; rr(g, ex + 13 * k + px, ey + 22 - ph / 2 + py + 3 * k, 6 * k, 6 * k, 3 * k);
+      g.fillStyle = '#1a1210'; rr(g, ex + (o.pupila ? po : 11 * k) + px, ey + 22 - ph / 2 + py, pw, ph, 7 * k);
+      g.fillStyle = '#ffffff'; rr(g, ex + (o.pupila ? po + 2 * k : 13 * k) + px, ey + 22 - ph / 2 + py + 3 * k, 6 * k, 6 * k, 3 * k);
     }
     if (o.pestanas) {  // párpado marcado (línea fina arriba) y dos pestañas en la esquina exterior
       const top = ey + 22 - ekh / 2;
@@ -194,18 +527,34 @@ function drawHumanFace(R, st) {
       g.strokeStyle = '#1a1210'; g.lineWidth = 3.5; g.lineCap = 'round';
       for (const [dx, dy, lx, ly] of [[0, 3, 9, -5], [-6, 9, 10, -1]]) { g.beginPath(); g.moveTo(xo - ext * (6 + dx), top + dy - 2); g.lineTo(xo + ext * lx * 0.9, top + dy + ly - 2); g.stroke(); }
     }
+    if (o.ojosCaidos) {   // ojos caídos: el párpado tapa la esquina de afuera, en diagonal
+      const top = ey + 22 - ekh / 2, a = xo - ext * ew * 0.6;
+      g.fillStyle = o.skinHex; g.beginPath(); g.moveTo(xo + ext * 3, top - 3); g.lineTo(a, top - 3); g.lineTo(xo + ext * 3, top + ekh * 0.5); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(40,20,15,0.6)'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(a, top - 1); g.lineTo(xo + ext * 1, top + ekh * 0.48); g.stroke();
+    }
   }
   // brows
   // cejas: suben solas si los ojos son más grandes; cejaAlta (px) las sube más; cejaCurva las dibuja en arco
   g.fillStyle = o.browHex;
   const by0 = ey - 10 - (k !== 1 ? 22 * (k - 1) : 0) - (o.cejaAlta ?? 0);
-  for (const [ex, s] of [[64, -1], [152, 1]]) {
-    g.save(); g.translate(ex + 20, by0 - st.browY * 120); g.rotate(s * st.browTilt);
+  // cejaTilt: inclinación base (+ preocupadas, − enojadas); cejaLargo: largo (1 = normal); cejaUnida: casi unidas al centro
+  for (const [ex, s] of [[OJOS[0], -1], [OJOS[1], 1]]) {
+    g.save(); g.translate(ex + 20, by0 - st.browY * 120); g.rotate(o.cejaTilt ? s * (st.browTilt + o.cejaTilt) : s * st.browTilt);
     if (o.cejaCurva) { g.strokeStyle = o.browHex; g.lineWidth = o.browThick; g.lineCap = 'round'; g.beginPath(); g.moveTo(-21, 2); g.quadraticCurveTo(0, -14, 21, 2); g.stroke(); }
+    else if (o.cejaLargo) rr(g, -24 * o.cejaLargo, -6, 48 * o.cejaLargo, o.browThick, 5);
     else rr(g, -24, -6, 48, o.browThick, 5);
     g.restore();
   }
-  if (!o.beard) drawMouth(g, 128, 198, o.bocaAncha ? { ...st, ancho: o.bocaAncha } : st, '#5a1c16', o.skinHex);
+  if (o.cejaUnida) { g.globalAlpha = 0.7; rr(g, OJOS[0] + 40, by0 - st.browY * 120 - 4, OJOS[1] - OJOS[0] - 40, o.browThick * 0.55, 3); g.globalAlpha = 1; }
+  if (o.lunar) { g.fillStyle = '#3b2418'; g.beginPath(); g.arc(o.lunar[0], o.lunar[1], 4.2, 0, 7); g.fill(); }
+  if (o.bigote || o.perilla || o.barbaDias) velloCara(g, o, st);
+  // bocaY: altura de la boca (px); labios: grosor de los labios (1 = normal); dientones: dos dientes de enfrente con la boca cerrada
+  const bocaY = o.bocaY ? 198 + o.bocaY : 198;
+  if (!o.beard) drawMouth(g, 128, bocaY, o.bocaAncha || o.labios ? { ...st, ancho: o.bocaAncha ?? 1, labios: o.labios } : st, '#5a1c16', o.skinHex);
+  if (o.dientones && st.mouth === 0) {
+    const y = bocaY + st.smile * 10 + 1; g.fillStyle = '#fbf8f0'; g.strokeStyle = '#5a1c16'; g.lineWidth = 2;
+    for (const x of [115, 129]) { g.beginPath(); g.roundRect(x, y, 12, 14, 2); g.fill(); g.stroke(); }
+  }
   R.face.t.needsUpdate = true;
   if (o.beard) {
     const b = R.beard.g; b.fillStyle = o.beardHex; b.fillRect(0, 0, 256, 128);
@@ -219,12 +568,27 @@ function drawHumanFace(R, st) {
 function drawMouth(g, cx, cy, st, inner, bg) {
   const shp = st.mouth, a = st.ancho ?? 1;  // ancho: boca más amplia (1 = normal)
   if (shp === 0) {
-    g.strokeStyle = inner; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath();
-    g.moveTo(cx - 30 * a, cy - st.smile * 8); g.quadraticCurveTo(cx, cy + st.smile * 12 * a, cx + 30 * a, cy - st.smile * 8); g.stroke(); return;
+    g.strokeStyle = inner; g.lineWidth = st.labios ? 7 * st.labios : 7; g.lineCap = 'round'; g.beginPath();
+    g.moveTo(cx - 30 * a, cy - st.smile * 8); g.quadraticCurveTo(cx, cy + st.smile * 12 * a, cx + 30 * a, cy - st.smile * 8); g.stroke();
+    if (st.labios) {   // labios gruesos: el de abajo más claro, abultado
+      g.strokeStyle = 'rgba(170,70,70,0.45)'; g.lineWidth = 5 * st.labios; g.beginPath();
+      g.moveTo(cx - 20 * a, cy - st.smile * 6 + 5 * st.labios); g.quadraticCurveTo(cx, cy + st.smile * 12 * a + 8 * st.labios, cx + 20 * a, cy - st.smile * 6 + 5 * st.labios); g.stroke();
+    }
+    return;
   }
   if (shp === 5) {  // bostezo: boca muy abierta y alta, con la lengua abajo
     g.fillStyle = inner; g.beginPath(); g.ellipse(cx, cy + 4, 21 * a, 29, 0, 0, 7); g.fill();
     g.fillStyle = '#c8574d'; g.beginPath(); g.ellipse(cx, cy + 22, 13 * a, 8, 0, 0, 7); g.fill(); return;
+  }
+  if (shp === 6) {  // mueca («ups»): dientes apretados, boca ancha y chueca hacia abajo
+    g.save(); g.translate(cx, cy + 2); g.rotate(-0.06);
+    g.fillStyle = inner; rr(g, -37 * a, -14, 74 * a, 28, 9);
+    g.fillStyle = '#f2ede6'; rr(g, -33 * a, -10, 66 * a, 20, 6);
+    g.strokeStyle = inner; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-33 * a, 0); g.lineTo(33 * a, 0);
+    for (const x of [-16, 0, 16]) { g.moveTo(x * a, -10); g.lineTo(x * a, 10); } g.stroke(); g.restore(); return;
+  }
+  if (shp === 7) {  // silbido («yo no fui»): una o chiquita, corrida a un lado
+    g.fillStyle = inner; g.beginPath(); g.ellipse(cx + 10, cy, 9, 11, 0, 0, 7); g.fill(); return;
   }
   const W_ = [0, 46, 58, 64, 30][shp] * a, H_ = [0, 12, 24, 36, 30][shp];
   g.fillStyle = inner; rr(g, cx - W_ / 2, cy - H_ / 2, W_, H_, Math.min(10, H_ / 2));
@@ -532,7 +896,8 @@ function makeAudifonos({ color = 0xff6b4a, acolchado = 0xf6f2ea, para } = {}) {
     const cojin = part(root, new THREE.CylinderGeometry(R0 * 0.85, R0 * 0.95, 0.03, 32), mc, [s * (a - G / 2 - 0.01), 0, 0]); cojin.rotation.z = Math.PI / 2;
     const tapa = part(root, new THREE.CylinderGeometry(R0 * 0.62, R0 * 0.62, 0.015, 28), mat(brillo, 0.3), [s * (a + G / 2 + 0.006), 0, 0]); tapa.rotation.z = Math.PI / 2;
   }
-  const esc = (para.escala ?? 1) * (para.o.cabeza ?? 1); root.scale.setScalar(esc);
+  const esc = (para.escala ?? 1) * (para.o.cabeza ?? 1), f = para.o.cabezaForma;
+  if (f) root.scale.set(esc * f[0], esc * f[1], esc * f[2]); else root.scale.setScalar(esc);   // a la medida de la cabeza (también si no es cúbica)
   const ancla = new THREE.Object3D(); ancla.position.set(0, y0, -0.02); ancla.rotation.x = -0.15; para.head.add(ancla);   // la diadema, apenas hacia atrás
   // agarre en la mano s de Q: la diadema en la palma y las copas colgando (una sola ancla por mano)
   const agarres = new Map();
@@ -549,5 +914,5 @@ function sujetar(obj, a, b = null, k = 0) {
   if (b && k > 0) { b.updateWorldMatrix(true, false); b.matrixWorld.decompose(_pb, _qb, _s); _pa.lerp(_pb, k); _qa.slerp(_qb, k); }
   obj.position.copy(_pa); obj.quaternion.copy(_qa);
 }
-  return { makeHuman, drawHumanFace, drawMouth, makeClaude, drawClaudeFace, poseClaude, makeBocina, drawBocina, ESTADOS_BOCINA, RB, mat, part, joint, faceCanvas, rr, makeAudifonos, sujetar };
+  return { makeHuman, drawHumanFace, drawMouth, makeClaude, drawClaudeFace, poseClaude, makeBocina, drawBocina, ESTADOS_BOCINA, RB, mat, part, joint, faceCanvas, rr, makeAudifonos, sujetar, conAtuendo };
 }

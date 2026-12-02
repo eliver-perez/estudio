@@ -1,6 +1,6 @@
 ---
 name: ideas-episodios
-description: Proponer ideas y escribir guiones de episodios cortos para un mundo del proyecto (obra, oficina, etc.). Usar cuando el usuario pida ideas, un guion o un episodio nuevo.
+description: Proponer ideas y escribir guiones de episodios cortos para un mundo del proyecto (obra, casa, taquería, etc.). Usar cuando el usuario pida ideas, un guion o un episodio nuevo.
 ---
 
 # Ideas y guiones de episodios
@@ -20,7 +20,8 @@ Antes de proponer nada, lee:
   - `lugares` (si el mundo los tiene; por ejemplo, en `casa`: `sala` y `dormitorio`): cada lugar trae `descripcion`, `elementos` (lo que hay ahí), `horas` (las luces que tiene: `dia`, `noche`…; la primera es la de siempre) y `ambiente` (su sonido). Un episodio puede pasar en un lugar o cambiar de lugar a media historia (por ejemplo, de noche en el dormitorio y a la mañana siguiente en la sala).
   - Si el mundo no tiene `lugares`, todo pasa en su único escenario.
 - `mundos/<mundo>/ideas.md`: las **Pendientes** se pueden retomar o mejorar; las **Usadas** y **Descartadas** no se repiten (ni el mismo chiste con otra ropa).
-  - Si `ideas.md` trae secciones propias del mundo (el rasgo de un personaje, **categorías** de chistes o **reglas para proponer ideas**), son obligatorias igual que las de este skill. Por ejemplo, en `casa`: el rasgo de Alexia es entender todo al pie de la letra (las compras son solo una categoría), no más de un episodio de [Compras] cada cuatro, y nunca la misma categoría en dos episodios seguidos. Para aplicarlas, revisa la categoría de cada episodio de «Usadas», en orden de fecha.
+  - Si `ideas.md` trae secciones propias del mundo (el rasgo de un personaje, **categorías** de chistes o **reglas para proponer ideas**), son obligatorias igual que las de este skill. Por ejemplo, en `casa`: el rasgo de Alexia es entender todo al pie de la letra (las compras son solo una categoría), no más de un episodio de [Compras] cada cuatro, y nunca la misma categoría en dos episodios seguidos. En `taqueria`: no repetir la misma categoría en dos episodios seguidos, Claude sale como mucho en uno de cada tres episodios seguidos (cuente o no como [Claude de visita]) y el ayudante no sale en todos. Para aplicarlas, revisa la categoría (y quién salió) en cada episodio de «Usadas», en orden de fecha.
+  - En `taqueria`, el taquero es **Chago** (`chago`): campechano, dicharachero y bromista; trata a todos con confianza («güerito», «jefe», «patrón», «mi rey», «joven», «doñita») y usa frases de taquero («¡pásele, pásele!», «¿con todo?», «¿de cuál le doy?», «ahí le va», «sale y vale»). Cuando se desespera no pierde el trato, pero se le nota. **Regla:** como máximo una frase de taquero por línea de Chago, para que no se vuelva caricatura. El puesto se llama «Tacos Nene»; los repartidores son «de la aplicación», sin nombre de plataforma.
 - Los títulos de los episodios existentes: el campo `titulo` de `mundos/<mundo>/episodios/*/episodio.json`.
 
 ## 3. Proponer de 3 a 5 ideas
@@ -84,6 +85,8 @@ Escena 2: sala, de día (a la mañana siguiente).
      - `lineas`: una entrada por línea con `id` (`"01"`), `quien` (llave del elenco), `archivo` (`01_jefe.mp3`), `texto` (exactamente lo que se dice; será el subtítulo, sin tags), `textoVoz` (el mismo texto con los *audio tags* de emoción en inglés entre corchetes, por ejemplo `"[proud] ¡Eso! Así se trabaja."`; es lo que se manda a ElevenLabs) y `pausaAntes` / `pausaDespues` donde haga falta.
      - Fuera de los tags, `textoVoz` dice exactamente lo mismo que `texto`. Pon de uno a dos tags por línea, al principio o justo antes de la parte que cambia de emoción (`[sighs]`, `[excited]`, `[whispers]`, `[laughs]`, `[confused]`, `[proud]`…). Si una línea no necesita emoción, `textoVoz` puede omitirse y se usa `texto`.
      - No pongas campo `set`: el escenario lo define el mundo.
+     - `musicaDesde` (en mundos con música de archivo, como `taqueria`): desde qué segundo de la pista arranca la música; elige uno de los `fragmentos` de `mundo.json` → `musica` según el tono del episodio, y no repitas el del episodio anterior.
+     - `atuendos` (opcional): si un personaje sale con una variante de su elenco (en `taqueria`: Chago con `jersey` o `sol`, el ayudante con `audifonos`, el albañil con `casco`), por ejemplo `"atuendos": { "chago": ["jersey"] }`.
      - `escenas` (solo si el mundo tiene `lugares` y el episodio no pasa todo en el primer lugar a su hora de siempre): una entrada por escena, en orden, con `desde` (id de la línea con la que empieza), `lugar` (una llave de `lugares` de `mundo.json`), `hora` (una de sus `horas`) y, si el cambio lleva fundido a negro, `fundido` en segundos (1.2 está bien). La primera escena va `desde` la primera línea. Ejemplo:
        `"escenas": [{ "desde": "01", "lugar": "dormitorio", "hora": "noche" }, { "desde": "06", "lugar": "sala", "hora": "dia", "fundido": 1.2 }]`
      - Antes de un fundido, la línea anterior necesita `pausaDespues` de al menos la mitad del fundido (para que no se oscurezca mientras alguien habla), y la primera línea de la escena nueva, `pausaAntes` de al menos la otra mitad.

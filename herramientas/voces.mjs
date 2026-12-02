@@ -130,8 +130,10 @@ async function generarEpisodio(e) {
   const hechos = []; let gastados = 0, sinDato = false;
   try {
     for (const l of aGenerar) {
-      const voz = vozDe(l.quien, ficha, cfg);
-      process.stdout.write(`  ${l.id} ${l.quien} (${voz.nombre || voz.id}): ${texto(l)}\n`);
+      const vozP = vozDe(l.quien, ficha, cfg);
+      // ajustes (opcional, por línea en episodio.json): por ejemplo { "stability": 0.65 } solo para esta línea, encima de los del personaje
+      const voz = l.ajustes ? { ...vozP, ajustes: { ...(vozP.ajustes || {}), ...l.ajustes } } : vozP;
+      process.stdout.write(`  ${l.id} ${l.quien} (${voz.nombre || voz.id})${l.ajustes ? ` ${JSON.stringify(l.ajustes)}` : ''}: ${texto(l)}\n`);
       const { audio, costo } = await sintetizar(cfg, voz, texto(l));
       if (costo != null) gastados += +costo; else sinDato = true;
       const destino = path.join(vozDir, l.archivo), tmp = destino + '.tmp';

@@ -12,16 +12,20 @@ Un **mundo** es un lugar con su propio escenario, su luz, su elenco, su banco de
 |---|---|---|---|
 | `obra` | Parque solar en construcción, al aire libre, luz de tarde | `jefe`, `emp`, `claude` | `la-fila-40` |
 | `casa` | Casa mexicana, interior cálido. Lugares: `sala` (de día) y `dormitorio` de los niños (de noche y de día) | `papa`, `mama`, `nino`, `nina`, `alexia` (bocina), `claude` | `presentacion` (episodio de prueba), `musica-para-dormir` (dormitorio → sala, avalancha y sala llena de almohadas), `modo-silencio` (sala en modo tele, audífonos y pila de cajas detrás del sillón), `fiesta-sorpresa` (sala al anochecer con puerta al pasillo, decoración de cumpleaños, montañita sobre Alexia y apagón) |
+| `taqueria` | Puesto de tacos al vapor «Tacos Nene» en una esquina de banqueta. Lugar: `esquina` (horas `dia`, `tarde` y `lluvia`) | `chago` (el taquero), `ayudante`, clientes `trailero`, `oficinista`, `albanil`, `senora`, `hijo`, `estudiante`, `corredor`, `indeciso`, repartidores `repartidor1`, `repartidor2`, y `claude` (de visita, no en todos) | `uno-de-todo` («Orden surtida»: la fila que crece frente al mostrador, tacos que cambian en la charola y Chago que deja caer la cabeza sobre el mostrador) |
+
+**Taquería**, en una línea: Chago, el taquero, es campechano, dicharachero y bromista («¡pásele, pásele, güerito!»; como máximo una frase de taquero por línea), y cuando se desespera no pierde el trato, pero se le nota; su ayudante, distraído y bien intencionado, la riega seguido; llegan clientes con manías y repartidores de plataforma, y suenan las tablets. El negocio se llama «Tacos Nene»; sin marcas reales (ni plataformas, ni refrescos, ni escudos deportivos).
 
 **Casa**, en una línea: una familia con una bocina inteligente, Alexia, que entiende lo que se le da la gana y hace pedidos que nadie pidió; Claude es el otro asistente de la casa, el sensato que ve venir el desastre y siempre llega tarde. Nunca se mencionan marcas reales: los pedidos llegan de «la tienda», en cajas genéricas sin logotipos.
 
 ```
-player.html                        Reproductor genérico: ?mundo=<m>&ep=<e> (+ preview, w, h). Render, cámara, subtítulos, título, moraleja, fundidos y API window.renderFrame(t)
+player.html                        Reproductor genérico: ?mundo=<m>&ep=<e> (+ preview, w, h). Render, cámara, subtítulos, título, moraleja, fundidos, marca de agua del mundo y API window.renderFrame(t)
 .env                               Clave de ElevenLabs (ELEVENLABS_API_KEY). Nunca se sube a git; la plantilla es .env.example
 config/
   voces.json                       Ajustes generales de ElevenLabs (modelo, formato, idioma, ajustes) y la voz de Claude, común a todos los mundos
 motor/
   personajes.js                    makeHuman() (humanos de bloques), makeClaude() (robot con pantalla que flota), makeBocina() (bocina con cara de luz), caras dibujadas, boca
+  fila.js                          Ayudantes de coreografía: fila natural (crearFila), caminar por puntos, mirarA, continuo y quienHabla
   animacion.js                     Resortes, fotogramas clave (kf), boca según la voz, parpadeo, animHuman() (de pie, caminando, sentado o acostado), animBocina()
   brazos.js                        Brazos de los humanos: poses de reposo (IK: la mano toca algo), gestos según el tono de la voz, asimetría y follow-through
   lugares.js                       juntarLugares(): junta los lugares de un mundo, muestra solo el que está en escena y aplica su luz; ayudantes para construir lugares
@@ -40,9 +44,12 @@ mundos/<mundo>/
 herramientas/                      Scripts de Node (voces, línea de tiempo, sonido, render, vista previa, lista de mundos)
 .claude/skills/ideas-episodios/    Skill para proponer ideas y escribir guiones
 referencia_casa/                   Hojas de personajes aprobadas del mundo casa (familia, caras, Alexia)
+referencia/taqueria/               Fotos del puesto real (solo para forma, colores y utensilios; Chago es el único personaje basado en una persona)
+referencia_taqueria/               Hojas aprobadas del mundo taquería (personajes, caras, caras de clientes en color y en gris, escenario)
 build/<mundo>/<ep>/                Generado (timeline.json, voces recortadas, mezcla.wav, pruebas/, cuadros/); no se edita a mano
 build/muestras/                    Muestras de voces de npm run voces -- --muestra (y la caché de búsquedas)
 salida/<mundo>/<ep>.mp4            Video final generado
+musica/<mundo>/                    Pistas de música de archivo de un mundo (ver «Sonido»)
 ```
 
 ## Comandos
@@ -76,15 +83,17 @@ Si se escribe solo el episodio (`la-fila-40`), el comando explica el formato cor
    - `titulo`, `moraleja` opcional (`["Moraleja:", "frase corta."]`), `inicio` (segundos antes de la primera línea, 2.4) y `colaFinal` (3.2).
    - `lineas`: una entrada por línea con `id` (dos dígitos, `"01"`), `quien` (una llave de `elenco.js`: `jefe`, `papa`, `alexia`, `claude`…), `archivo` (el MP3) y `texto` (el subtítulo, exactamente lo que se dice, sin tags).
    - `textoVoz` (opcional, pero el skill siempre lo llena cuando hay emoción): el texto que se manda a ElevenLabs, con *audio tags* en inglés entre corchetes, por ejemplo `"[proud] ¡Eso! Así se trabaja."`. Fuera de los tags dice lo mismo que `texto`. Si no hay `textoVoz`, se usa `texto`.
+   - `ajustes` (opcional, por línea): ajustes de ElevenLabs solo para esa línea, encima de los del personaje (por ejemplo `{ "stability": 0.65 }` para que una línea suene más tranquila).
    - Opcionales por línea: `pausaAntes` (silencio antes de la voz, para un gesto o una reacción) y `pausaDespues` (tiempo extra después del plano, por ejemplo para una toma aérea o un chiste visual).
    - **Líneas al mismo tiempo** (varios personajes dicen lo mismo a la vez): una línea por personaje, cada una con su voz (`11a`, `11b`, `11c`); las que suenan junto con otra llevan `"junto": "11a"`. La línea de tiempo las arranca a la vez que la 11a, no mueve el cursor (si alguna dura más, la siguiente espera) y no tienen subtítulo propio: solo se ve el de la 11a. En la coreografía cada una tiene su `T('11b')`.
    - `"fueraDeCuadro": true` (opcional): la voz se oye desde otro cuarto (la mezcla le pone pasa-bajos suave, menos volumen y un poco de reverberación).
    - No lleva campo `set`: el escenario lo define el mundo.
+   - `atuendos` (opcional): `{ "chago": ["jersey", "sol"] }` viste a ese personaje con esas variantes de su elenco (ver «Atuendos»).
    - `escenas` (opcional, solo en mundos con lugares): en qué lugar y a qué hora pasa cada tramo, y si el cambio lleva fundido a negro. Ver «Lugares y escenas». Sin `escenas`, todo pasa en el lugar inicial del mundo, como siempre.
 2. **Voces:** `npm run voces -- <mundo>/<ep>`. Si a un personaje le falta `vozElevenLabs`, el comando se detiene antes de gastar créditos y dice cuál falta (ver «Voces con ElevenLabs»).
 3. **El usuario escucha** con `npm run voces -- <mundo>/<ep> --escuchar` y regenera las líneas que no le gusten con `--linea=05`, ajustando antes su `textoVoz` si hace falta (otro tag, otra puntuación). Verifica con `npm run mundos` que estén todas.
 4. **Línea de tiempo:** `npm run linea-tiempo -- <mundo>/<ep>`. Hay que volver a correrla cada vez que se regenera una voz.
-5. **Coreografía** (`coreografia.js`). Ejemplos de referencia: `mundos/obra/episodios/la-fila-40/coreografia.js` (exteriores, Claude volando, toma aérea) y `mundos/casa/episodios/presentacion/coreografia.js` (interior, niños, bocina, puerta y cajas) y `mundos/casa/episodios/musica-para-dormir/coreografia.js` (dos lugares con escenas, niños acostados con cara de sueño, la avalancha que sepulta al papá, el papá sentado y aturdido, `taparseCara`, la sala llena de cajas abiertas y almohadas) y `mundos/casa/episodios/modo-silencio/coreografia.js` (sala en modo tele, audífonos que salen de una caja y pasan de mano en mano, gente que llega caminando y se sienta en el sillón o en el piso, Claude que va y viene con cajas) y `mundos/casa/episodios/fiesta-sorpresa/coreografia.js` (sala al anochecer, Claude carga cosas y las deja caer con rebote, apagón, puerta del pasillo, esconderse detrás del sillón y saltar, abrazo). Copia el más parecido y reescribe `simulate(t, dt)` y la lista de planos (`SH_(desde, hasta, (p, t) => [posCámara, puntoAMirar], fov)`; `p` va de 0 a 1 dentro del plano y `t` es el segundo, para paneos; `fov` es opcional, 36 por defecto).
+5. **Coreografía** (`coreografia.js`). Ejemplos de referencia: `mundos/obra/episodios/la-fila-40/coreografia.js` (exteriores, Claude volando, toma aérea) y `mundos/casa/episodios/presentacion/coreografia.js` (interior, niños, bocina, puerta y cajas) y `mundos/casa/episodios/musica-para-dormir/coreografia.js` (dos lugares con escenas, niños acostados con cara de sueño, la avalancha que sepulta al papá, el papá sentado y aturdido, `taparseCara`, la sala llena de cajas abiertas y almohadas) y `mundos/casa/episodios/modo-silencio/coreografia.js` (sala en modo tele, audífonos que salen de una caja y pasan de mano en mano, gente que llega caminando y se sienta en el sillón o en el piso, Claude que va y viene con cajas) y `mundos/taqueria/episodios/uno-de-todo/coreografia.js` (exterior con fila de clientes que llegan caminando y se forman, charola que cambia, cámaras desde dentro del puesto hacia los clientes, desplome sobre el mostrador; exporta `tiempos(T)` para que `sonidos.mjs` use los mismos) y `mundos/casa/episodios/fiesta-sorpresa/coreografia.js` (sala al anochecer, Claude carga cosas y las deja caer con rebote, apagón, puerta del pasillo, esconderse detrás del sillón y saltar, abrazo). Copia el más parecido y reescribe `simulate(t, dt)` y la lista de planos (`SH_(desde, hasta, (p, t) => [posCámara, puntoAMirar], fov)`; `p` va de 0 a 1 dentro del plano y `t` es el segundo, para paneos; `fov` es opcional, 36 por defecto).
    - La función recibe `{ THREE, LN, LINES, DUR, anim, kit, cast, set, escenas, escenaEn }`. Toma los personajes de `cast` con las llaves del elenco (`const { papa, mama, alexia, claude: cl } = cast;`) y la utilería y los puntos de `set` (lo que devuelve `construirSet` del mundo; en mundos con lugares, `set.sala`, `set.dormitorio`…).
    - Con escenas, `escenaEn(t)` dice qué escena está al aire (`{ lugar, hora, t, fundido }`) y `escenas` es la lista completa (con el segundo `t` en que empieza cada una). Úsalo para poner a cada personaje en el lugar de la escena y para escoger la bocina: `animBocina(alexia.en(escenaEn(t).lugar), 'alexia', …)`. Los personajes que no salen en una escena pueden quedarse donde sea: el lugar que no está en escena no se ve.
    - Usa `T('05')` para obtener los tiempos de la línea 05:
@@ -141,6 +150,7 @@ Voces actuales:
 | `jefe` (obra) | Alberto - Warm, Deep and Friendly | `mundos/obra/mundo.json` |
 | `emp` (obra) | Carlos - young, gentle and calm | `mundos/obra/mundo.json` |
 | `papa`, `mama`, `nino`, `nina`, `alexia` (casa) | (ver `mundos/casa/mundo.json`) | `mundos/casa/mundo.json` |
+| `chago`, `indeciso`, `oficinista`, `senora`, `hijo`, `trailero` (taquería) | Tom (Chago), Aurelio, Chris, Veronica, Lulu y Angel (ver `mundos/taqueria/mundo.json`). **Por elegir**: `ayudante`, `albanil`, `estudiante`, `corredor`, `repartidor1`, `repartidor2` | `mundos/taqueria/mundo.json` |
 
 ### Emociones: `textoVoz` y *audio tags*
 - Los tags van en inglés entre corchetes, al principio de la línea o justo antes de la parte que cambia: `[sighs]`, `[excited]`, `[proud]`, `[whispers]`, `[laughs]`, `[confused]`, `[nervous]`, `[deadpan]`…
@@ -245,6 +255,50 @@ Opcionales (sin ellos, el personaje sale **idéntico** a como salía antes de qu
 | `reposo` | `'sueltos'`, `'cintura'`, `'cruzados'`, `'entrelazadas'` (y las de sentado) | Pose de los brazos cuando la coreografía no les pide nada, según su carácter (ver «Brazos: reposo y gestos»). Sin `reposo`, `'sueltos'` |
 | `zurdo` | `true` | El brazo que inicia los gestos es el izquierdo |
 
+Más opcionales (agregadas para la taquería; sirven en cualquier mundo). **Cara y cabeza:**
+
+| Parámetro | Qué hace |
+|---|---|
+| `peinado` | Además: `'rapado'` (arriba al ras y lados rebajados; `rapadoMezcla`), `'calvo'` (coronilla de piel, pelo a los lados y dos pelitos), `'chongo'` (un chongo arriba atrás), `'hongo'` (casquete con fleco recto), `'coleta'` (cola de caballo con liga `monoC`) |
+| `cabezaForma` | `[ancho, alto, fondo]` (1 = normal): cabeza más ancha, alta o angosta. `R.alturaCabeza` ya lo toma en cuenta |
+| `redondez` | Radio de las esquinas de la cabeza (0.1 normal; 0.04 cuadrada, 0.17 redonda) |
+| `mandibula` | Ancho de una mandíbula marcada (~0.64–0.7) |
+| `cuelloLargo` | Metros de cuello de más (+) o de menos (−) |
+| `nariz` | `'ancha'`, `'larga'`, `'chica'`, `'redonda'` (el color sigue siendo `nose`) |
+| `orejas` | Tamaño de las orejas (1.5 = grandes, abiertas) |
+| `ojosSep`, `ojosY` | Separación (px, − juntos) y altura (px, + abajo) de los ojos |
+| `parpado` | Párpado base de 0 a 1 (ojos entrecerrados) · `ojosCaidos: true` (esquina de afuera caída) · `pupila` (tamaño) |
+| `cejaTilt`, `cejaLargo`, `cejaUnida` | Inclinación base (+ preocupadas, − enojadas), largo de las cejas rectas y cejas casi unidas |
+| `labios` | Grosor de los labios (1.4 = gruesos) · `bocaY` (altura de la boca, px) · `dientones: true` (dos dientes de enfrente) |
+| `bigote` | `'ligero'` o `'grueso'` (de herradura) · `perilla: true` · `barbaDias: true` (o la opacidad) · color `barbaHex` |
+| `arrugas` | `'ojos'` (patas de gallo), `'frente'` o `'todas'` · `ojeras: true` · `lunar: [x, y]` (px de la cara) |
+| `aretes` | Color de dos aretes chicos |
+| `lentes: 'sol'` | Lentes de sol deportivos con mica de espejo (`micaA/B/C`); quedan en `R.lentesSol` |
+| `gorra` | `{ color, visera, alReves }`; queda en `R.gorra` |
+| `casco: 'moto'` | Casco de moto abierto (color `hat`, franja `cascoFranja`, visera `viseraC`); `R.visera.rotation.x` = −1.15 levantada (así viene, `visera: 1`) o 0 abajo |
+| `banda` | Color de una banda en la frente |
+| `audifonos` | `{ color, acolchado }`: puestos desde el principio (ver «Audífonos») |
+
+**Cuerpo y ropa:**
+
+| Parámetro | Qué hace |
+|---|---|
+| `piernas` | Largo de las piernas (1 = normal); caminar, sentarse y acostarse lo toman en cuenta |
+| `brazoGrueso` | Grosor de los brazos (1.3 = fornido); no cambia el IK |
+| `encorvado` | Inclinación base de la espalda (la cabeza compensa); negativo = muy derecho |
+| `estampado` | Tela de la camisa: `{ tipo: 'cuadros', colores: [franja, línea] }` o `{ tipo: 'lunares', color, radio }` · `polvo: true` (camisa y pantalón con polvo de cemento) |
+| `mangaLarga` | Mangas hasta la muñeca (`puno`: color del puño) |
+| `cuelloV` | `[color de afuera, color de adentro]`: cuello en V de jersey (con `cuff` para las mangas) |
+| `cadena` | Color de una cadena al cuello · `corbata` (color) · `gafete` (color de la franja) |
+| `capucha` | Capucha doblada detrás del cuello, cordones y bolsa de canguro |
+| `mandil` | Color del mandil (peto y faldón que sigue al muslo) · `falda: { color, largo }` (vestido si no trae color) |
+| `mochila` | `{ color, detalle, tipo: 'escolar' \| 'termica' }`, con tirantes |
+| `short` | Pierna de abajo de piel · `calcetas` (color) · `botas: true` (con `suela`) |
+| `reloj` | Color del reloj de pulsera (`relojLado`, `relojCara`) |
+| `celular`, `botella`, `bolsa` | En la mano (`1`/`-1` o `{ lado, color }`); quedan en `R.celular`, `R.botella` y `R.bolsa` (la bolsa cuelga derecha) |
+
+**Atuendos:** el elenco puede traer `atuendos: { jersey: {…}, sol: {…} }` (cambios encima de la ficha; un `null` quita la opción) y el episodio los activa en `episodio.json` → `"atuendos": { "chago": ["jersey", "sol"] }`. En la taquería: `chago` → `jersey`, `sol`; `ayudante` → `audifonos`; `albanil` → `casco`. Para ponerse o quitarse algo a media escena, usa el objeto que queda en `R` (`R.lentesSol.visible`, `R.visera`…).
+
 Todo lo que se dibuja en la cara (pestañas, pecas, rubor, ojos redondos, cejas) se hace dentro del dibujado normal de la cara: sobrevive al parpadeo y a la boca.
 
 **Acostado** (opcional, en la coreografía): `P.acostado = set.dormitorio.camas.izquierda` (cualquier cama del set: `{ altura, alturaAlmohada, almohada: [x, z], yaw }`). El personaje queda boca arriba, con la cabeza en la almohada y el torso un poco levantado (`P.lean`, 0.35 por defecto; más alto = más sentado). Se ignoran `P.pos` y `P.yaw`. `P.look - cama.yaw` voltea la cabeza sobre la almohada (positivo = hacia su derecha). Los brazos, la cara y la boca funcionan igual, y las piernas quedan bajo la cobija. Para dormirlo, `P.cara = 'dormido'` (ver «Expresiones»). Brazos rectos a los lados, encima de la cobija: `[-0.42, ±0.1, 0]`. Al quitar `P.acostado` queda de pie al instante, así que el cambio va en un corte de escena. Sin `P.acostado`, `animHuman` hace exactamente lo de siempre.
@@ -263,6 +317,15 @@ Todo lo que se dibuja en la cara (pestañas, pecas, rubor, ojos redondos, cejas)
 | `'sueno'` | Párpados a media asta, cejas caídas y un bostezo de vez en cuando (boca muy abierta, ojos apretados, cabeza hacia atrás). Nunca bosteza cerca de sus líneas; habla igual con cara de sueño |
 | `'dormido'` | Ojos cerrados, boca relajada y una respiración lenta con la cabeza |
 | `'aturdido'` | Párpados pesados, cejas arriba, la mirada y la cabeza se le van de lado |
+| `'distraido'` | «Me distraje»: mira arriba y a un lado, boca entreabierta, cabeza ladeada |
+| `'yonofui'` | «Yo no fui»: cejas de preocupación, mirada que va de un lado a otro, boquita de silbido |
+| `'ups'` | Cejas muy arriba y mueca de dientes apretados |
+| `'harto'` | Mirada plana, párpados a media asta, boca hacia abajo · `'ojosEnBlanco'`: los ojos hacia arriba |
+| `'concentrado'`, `'enojado'`, `'contento'`, `'sorprendido'`, `'pensando'` | Lo que dicen (concentrado mira hacia abajo, a la plancha; pensando mira arriba a un lado) |
+
+Mientras el personaje habla, la boca sale de la voz en todas las expresiones.
+
+**Desplome** (opcional): `P.desplome = true` y `P.superficie = altura` (metros) dejan caer la cabeza sobre una superficie enfrente (un mostrador, una mesa): se dobla de la cintura lo justo para que la frente la toque, la cara hacia abajo, con un rebote chico al pegar, y los antebrazos quedan a los lados de la cabeza (lo que traiga en la mano baja con ellos). Con `false` se levanta con resortes. Para el remate «ya no puedo más» (antes, `P.cara = 'ojosEnBlanco'`). Referencia: el remate de `uno-de-todo`.
 
 **Gesto `taparseCara`** (opcional): `P.taparseCara = true` sube la mano del brazo `1` hasta cubrir la cara con la palma (con IK: la palma queda sobre la cara y el codo abajo, al frente); la cabeza baja y voltea hacia la mano, los hombros caen y se encorva un poco. La otra mano se queda en su pose de reposo. Se queda así mientras siga en `true` (con resortes, entra y sale suave). Funciona de pie y sentado.
 
@@ -310,7 +373,7 @@ Para ponérselos, sube las manos a las orejas mientras van de la mano a la cabez
 | `[distracted]` | Ninguno |
 | Sin tag u otro (`[cheerful]`, `[deadpan]`, `[calm]`…) | Gesto suave con una mano, que sigue el ritmo de la voz |
 
-- `P.gesto = 'nombre'` fuerza un gesto con los brazos libres (también sin hablar; tómalo con `kf`): `'suave'`, `'curioso'`, `'boca'`, `'megafono'`, `'brazoArriba'`, `'brazosArriba'`, `'aplauso'`, `'ojo'`, `'secreto'`, `'alarma'`, `'cintura'`, `'cruzados'`, `'entrelazadas'`, `'caidos'`, `'alivio'`. `P.gesto = false` apaga los gestos automáticos.
+- `P.gesto = 'nombre'` fuerza un gesto con los brazos libres (también sin hablar; tómalo con `kf`): `'suave'`, `'curioso'`, `'boca'`, `'megafono'`, `'brazoArriba'`, `'brazosArriba'`, `'aplauso'`, `'ojo'`, `'secreto'`, `'alarma'`, `'cintura'`, `'cruzados'`, `'entrelazadas'`, `'caidos'`, `'alivio'`, `'reloj'` (ve el reloj de pulsera: el antebrazo frente al pecho y la cabeza baja), `'celular'` (ve el celular que trae en la mano), `'barbilla'` (pensar, mano en la barbilla) y `'cabeza'` (desesperación: las dos manos a los lados de la cabeza; con un brazo ocupado, una). `P.gesto = false` apaga los gestos automáticos.
 - `P.arms` siempre manda: un brazo con un gesto de la coreografía no lo toca el gesto automático.
 
 **Movimiento.** El hombro inicia y el codo lo sigue con ~2 cuadros de retraso; la muñeca se arrastra un poco y todo se asienta con un rebote chico. En los gestos de la coreografía con los dos brazos, el brazo secundario (el izquierdo, o el derecho si es `zurdo`) arranca 2 a 4 cuadros después, y cada gesto nuevo lleva una variación chica para que no se repita idéntico. En el primer cuadro del episodio los brazos ya están en su pose.
@@ -426,6 +489,30 @@ Mismo estilo de set (muro de fondo en z = −3.0, muros laterales, techo y frent
   - `dia`: luz cálida de ventana, como la sala, con la lámpara y el pasillo apagados.
 - **Ambiente:** `noche` de noche y `casa` de día (en `mundo.json`).
 
+## Utilería y lugares del mundo `taqueria`
+
+`mundos/taqueria/set.js` junta un lugar, **`esquina`** (`lugares/esquina.js`), con horas `dia` (mañana, la de siempre), `tarde` y `lluvia` (nublado, piso mojado, charcos y gotas). Todo está en `set.esquina`. **En cada cuadro llama a `esquina.actualizar(t)`** (tele, tablets, vapor, humo y lluvia). Sin `escenas`, pon `ambiente: 'calle'` en `sonidos.mjs`; con escenas, el ambiente sale de la hora (`calle` o `calleLluvia`).
+
+Distribución: el puesto está en el origen; su mostrador (alto 0.95 m) da a la banqueta en z ≈ 0 y su pared del fondo está en z = −1.9, contra la bodega gris (z = −2.25). Quien atiende se para detrás (z ≈ −1.15) mirando a +z; los clientes, enfrente (z ≈ 0.6) mirando a −z. La banqueta está en y = 0 y la calle 16 cm abajo (orilla en z = 3.8). Las mesas rojas quedan a la izquierda; la calle lateral, con tráileres, se va a lo lejos por la izquierda. El plano general va desde la calle (z ≈ 9, y ≈ 1.6, `fov` 46).
+
+- **`puntos`**: `taquero`, `ayudante`, `tablets` (dónde se paran detrás del mostrador), `clientes` (cuatro lugares enfrente), `servir` (el hueco libre en la orilla del mostrador para poner una charola), `alturaMostrador`, `plancha`, `vaporera`, `tele`, `mesas`, `alturaMesa`, `alturaAsiento`, `estacionamiento`, `orillaBanqueta`, `calleY`.
+- **`vaporera.abrir(i, k)`**: la tapa `i` (0–2) de 0 cerrada a 1 abierta; el vapor crece con lo abierta (siempre sale un poco).
+- **`plancha.tostado(k)`**: 0 crudos, 0.5 dorados (los de siempre), 1 carbonizados; desde 0.72 sale humo.
+- **`tablets.sonar(i, t0, dura)`**: la tablet `i` (0 verde azulado, 1 morada, 2 naranja; en una gradilla a la derecha del mostrador) parpadea con «¡NUEVO PEDIDO!» desde `t0`. Se puede llamar en cada cuadro (no se repite). Su sonido va aparte en `sonidos.mjs`: `{ tipo: 'tablet', i, t }`.
+- **`salsas.derrame(t, t0, { botella })`** (cada cuadro): la botella (0 roja, 1 amarilla, 2 verde, 3 naranja) se cae hacia los clientes, hace charco y gotea por el frente. Antes de `t0`, todo normal.
+- **`charolas`**: 6 charolas de unicel con cinco tacos, una orden surtida (de izquierda a derecha: deshebrada, deshebrada, chicharrón, con papa y frijol). `colocar(i, x, y, z, giro)`, `enMano(i, Q, s, { minY })` (cada cuadro: en la mano `s` de `Q`, siempre derecha; `minY` para que no atraviese el mostrador) y `ocultar(i)`. `tacos(i, { fuera: [k0…k4], harina })` (cada cuadro): `fuera` de 0 (en su lugar) a 1 (sube, se encoge y desaparece; de 1 a 0, cae en su lugar: para servirlos uno por uno) y `harina` de 0 (maíz, naranja dorado) a 1 (harina, blanco dorado; mientras cambia, los tacos se inflan un instante). Para un primer plano que se lea, deja la charola sobre una tapa de la vaporera (`[-0.62, -0.48]`, altura `alturaMostrador + 0.018`) y no en la mano.
+- **`motos[0]`, `motos[1]`** (verde azulado y morada; la 1 empieza oculta): `colocar(x, z, giro)`, `recorrido(t, [[t, x, z, giro], …])` (llegar, estacionarse e irse; las llantas giran) y `asiento()` → `{ pos, alto, giro }` para sentar al repartidor (`P.sentado = alto`, manos al manubrio con `P.arms` ≈ `[-1.25, ±0.12, -0.5]`).
+- **`sillas[k]`**: `{ pos, giro, alto, mesa }`: `P.pos = pos`, `P.yaw = giro`, `P.sentado = alto`.
+- **`tele.programa('show' | 'futbol')`**: el programa de la tele chica.
+- **`luzComida(k)`** (cada cuadro o una vez): una luz cálida sobre el mostrador, de 0 a 1, para que la comida se vea apetitosa en los primeros planos.
+- El techo del puesto (2.45 m), el alero (sube hacia afuera) y sus soportes dejan pasar con holgura al más alto del elenco (el trailero con gorra, ~2.4 m); las sombrillas quedan arriba del letrero «AL VAPOR».
+- Referencia de encuadres y de todo lo anterior: `referencia_taqueria/hoja_escenario.jpg`.
+
+**Gente que llega y se forma** (`motor/fila.js`, para cualquier mundo; la coreografía lo importa con `import { crearFila, caminar, mirarA, continuo, quienHabla } from '../../../../motor/fila.js'`):
+- `crearFila({ frente, direccion, separacion, desorden, semilla })`: lugares uno detrás de otro con pequeñas diferencias de lugar y de rumbo (no en línea perfecta). `lugar(i, { lateral, atras })` → `[x, z]`, `rumbo(i)` y `postura(i, t)` → `{ lean, tilt, nod }` (un balanceo chico para sumar a `P`).
+- `caminar(pts, t0, vel, t)` → `{ pos, rumbo, caminando, llega }` por una línea quebrada a velocidad constante (cuida que el camino no cruce a nadie ni pase por sillas o postes).
+- `mirarA(p, q)`, `continuo(P)` (rumbo sin saltos de ±π) y `quienHabla(LINES, t)` (para que todos volteen a ver a quien habla).
+
 ## Cómo se anima (léelo antes de tocar la coreografía)
 
 - **Todo se mueve con resortes.** `kf(t, [[seg, valor], …])` define *a dónde quiere ir* algo (cambios escalonados) y los resortes de `animHuman` lo suavizan con anticipación e inercia. No interpoles posiciones de brazos o cabeza a mano: pon el objetivo con `kf` y deja que el resorte haga el movimiento.
@@ -456,6 +543,7 @@ Todo se genera por código. En `sonidos.mjs` de cada episodio se elige:
   - `'casa'`: refrigerador muy bajo, tic-tac de reloj lejano, autos ocasionales por la ventana y pajaritos muy bajos.
   - `'noche'`: cuarto de noche, casi en silencio, con grillos lejos.
   - `'anochecer'`: la casa tranquila al anochecer (refrigerador, reloj, algún auto lejano), sin pajaritos y con grillos muy lejos.
+  - `'calle'`: la esquina de la taquería: tráfico lejano, autos y algún tráiler que pasa, pájaros, el siseo de la vaporera y el chisporroteo de la plancha. `'calleLluvia'`: lo mismo con lluvia, gotas y un trueno lejano, sin pájaros.
   - `'ninguno'`.
   - **Con escenas**, el ambiente no se elige aquí: cada tramo lleva el de su lugar a esa hora (`mundo.json` → `lugares.<lugar>.ambiente`) o el `ambiente` de la escena. Si `sonidos.mjs` trae `ambiente`, avisa que se ignora.
 - **`efectos`**: lista de `{ tipo, t, gain }` (y `d` cuando aplica). Tipos:
@@ -478,9 +566,18 @@ Todo se genera por código. En `sonidos.mjs` de cada episodio se elige:
 | `apagador` | Clic de apagador de luz |
 | `puerta` | Pestillo y rechinido de una puerta de cuarto que se abre (`d` = duración del rechinido) |
 | `fiesta` | Golpe musical corto de fiesta («¡ta-dá!» sintetizado, un «pop» y destellos) |
+| `tablet` | Notificación de una tablet de pedidos; `i` (0, 1 o 2) elige su sonido |
+| `motoLlega`, `motoSeVa` | Moto chica que llega y se apaga, o arranca y se aleja (`d` = duración) |
+| `tapaVaporera` | «Clanc» de la tapa y un soplido de vapor |
+| `charola` | Una charola de unicel sobre el mostrador |
+| `salsa` | La botella que pega en el mostrador, el «splash» y unas gotas |
+| `chisporroteo` | Tacos quemándose en la plancha (`d` = duración) |
+| `cabezazo` | Golpe seco y cómico de una cabeza contra el mostrador (con el zumbido del acero) |
 
-`pasos` acepta `lejos: true` para pasos detrás de una pared (en otro cuarto).
+`pasos` acepta `lejos: true` para pasos detrás de una pared (en otro cuarto). El mundo puede fijar su nivel en `mundo.json` → `"pasos": { "volumen", "pasabajos" }` (en la taquería, afuera, casi no se oyen: volumen 0.12 y pasa-bajos de 500 Hz); sin ese campo suenan como siempre.
 
+- **Música del mundo** (`mundo.json` → `"musica"`): sin ese campo, la de siempre (cuerdas punteadas, la de obra y casa). Con `{ "archivo": "musica/<mundo>/<pista>.mp3", "radio": true, "volumen": 0.5, "fragmentos": [{ "desde", "como" }] }`, un fragmento de esa pista: cada episodio elige desde qué segundo arranca con `episodio.json` → `"musicaDesde"` (los fragmentos sugeridos están en `fragmentos`). Entra y sale con fundido; si el episodio dura más que lo que queda de la pista, se desvanece antes de que se acabe. `radio: true` la filtra como un radio chico. `ducking: { "ratio", "threshold" }` (opcional) hace que se agache menos bajo las voces (la taquería: ratio 4, para que el radio se siga oyendo mientras hablan). Se agacha bajo las voces igual que la otra. (`"cumbia"` usa una cumbia sintetizada que se descartó; el generador sigue en `sonido.mjs`.) `musica: false` en `sonidos.mjs` la quita de un episodio.
+- **Taquería:** usa `musica/taqueria/oblivion_epiphany.mp3` («Oblivion Epiphany», 4:37), que el dueño del proyecto indicó como libre de uso. En la carpeta no hay `LICENCIA.txt`: antes de publicar, confirma la licencia y si pide dar crédito (y agrégalo a la descripción del video).
 - **`bajarMusica`**: tramos `[[a, b]]` donde la música casi desaparece (remates visuales). `musica: false` la quita.
 - **La música es fondo** (en la mezcla, para todos los episodios): entra 6 dB más baja que `musica.wav` y se agacha fuerte y rápido bajo cualquier voz, incluidos los susurros (ducking con umbral 0.0063, ataque de 5 ms y ratio 20), y regresa suave (0.7 s) al terminar la línea. Bajo los diálogos queda unos 30–38 dB por debajo de las voces; sin voz, de fondo. Los efectos ceden un poco bajo la voz (ratio 3), así que pueden sobresalir un momento sin taparla.
 - **Medir niveles:** `SONIDO_PISTAS=1 npm run sonido -- <mundo>/<ep>` escribe, además de la mezcla, `build/<mundo>/<ep>/pistas/voces.wav` y `pistas/musica.wav` (la música ya con el ducking, tal como entra a la mezcla).
@@ -519,6 +616,7 @@ Todo se genera por código. En `sonidos.mjs` de cada episodio se elige:
 - **Ninguna cabeza ni casco cortado** arriba del cuadro, ni medias caras en las orillas, salvo en un close-up intencional. En grupos apretados, separa a los personajes o cambia el ángulo.
 - **Un plano por línea** como base. Corta a otro plano en los chistes visuales (por ejemplo, una toma aérea o un detalle).
 - **Subtítulos** abajo (en la zona de y=1460) y exactamente iguales al `texto` del JSON (nunca con los tags de `textoVoz`).
+- **Marca de agua** (opcional, por mundo): `mundo.json` → `"marcaAgua": { "texto": "@lataquer.ia", "x": 50, "y": 250, "tamano": 29, "opacidad": 0.45, "sombra": 0.35 }` (también `color`, blanco por defecto; `sombra` es la opacidad de la sombra, 0.6 por defecto). `x` y `y` son la esquina de arriba a la izquierda del texto en px del video de 1080×1920 (en la taquería, 50 y 250: discreta, justo debajo de la barra de arriba de Instagram), `tamano` es el tamaño de letra en px. Texto en negritas con sombra suave, fijo todo el video (encima de los fundidos), sin animación. El título (y≈520) y los subtítulos (y≈1460) no pasan por ahí; si algún día lo hacen, se mueve el título, no la marca. Solo la lleva `taqueria`; sin `marcaAgua`, el video sale como siempre (obra y casa).
 - **El remate visual necesita tiempo:** usa `pausaDespues` y baja la música en ese tramo (`bajarMusica` en `sonidos.mjs`).
 - **Todo el sonido y la música se generan por código** (`herramientas/sonido.mjs`). Las voces salen de ElevenLabs con `npm run voces`. No metas audio de terceros sin licencia.
 - **Personajes originales:** no copies ni imites personajes, mascotas o logotipos de marcas o franquicias (por ejemplo, la mascota oficial de Claude Code). El Claude de este proyecto es el robot de pantalla de `makeClaude()`. Alexia es diseño propio, no se parece a ninguna bocina comercial y su voz no imita a ninguna asistente real.

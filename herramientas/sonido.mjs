@@ -112,6 +112,67 @@ const EFECTOS = {
   },
 };
 
+// ---------- efectos del mundo taquería (con su propio generador al azar: no cambian el sonido de los demás mundos) ----------
+const rndT = rngSeed(91);
+const ruidoT = n => Float32Array.from({ length: n }, () => (rndT() + rndT() + rndT() + rndT() - 2) * 1.2);
+const sumar = (...xs) => { const n = Math.max(...xs.map(x => x.length)), y = new Float32Array(n); for (const x of xs) for (let i = 0; i < x.length; i++) y[i] += x[i]; return y; };
+// motor de moto chica: armónicos de una diente de sierra con la velocidad f(t), filtrados, y algo de ruido de escape
+function motorMoto(d, f, vol) {
+  const n = d * SR | 0, base = tono(f, d, 'saw'), segundo = tono(t => f(t) * 2.01, d, 'saw'), escape = biquad(ruidoT(n), 'lp', 700);
+  const pulso = tono(t => f(t) / 2, d, 'sine');
+  return norm(biquad(base.map((v, i) => (v + segundo[i] * 0.4 + escape[i] * 0.35) * (0.75 + 0.25 * pulso[i]) * vol(i / SR)), 'lp', 1800));
+}
+Object.assign(EFECTOS, {
+  // notificación de cada tablet de pedidos (i = 0, 1, 2): un sonido distinto por tablet, genérico
+  tablet: (i = 0) => {
+    const out = new Float32Array(Math.ceil(1.0 * SR));
+    const nota = (f, t, d, onda, g) => poner(out, decae(envolvente(tono(f, d, onda), 0.004, 0.05), 6), t, g);
+    if (i % 3 === 0) { nota(1047, 0, 0.35, 'sine', 0.8); nota(1568, 0.12, 0.45, 'sine', 0.8); nota(3136, 0.12, 0.3, 'sine', 0.15); }
+    else if (i % 3 === 1) { nota(1319, 0, 0.18, 'tri', 0.7); nota(1047, 0.1, 0.18, 'tri', 0.7); nota(880, 0.2, 0.4, 'tri', 0.8); }
+    else { nota(1760, 0, 0.12, 'square', 0.25); nota(1760, 0.16, 0.12, 'square', 0.25); nota(2349, 0.32, 0.3, 'square', 0.22); }
+    return norm(out);
+  },
+  // moto que llega (d segundos): se acerca acelerando, baja la velocidad, se queda en ralentí y se apaga
+  motoLlega: (d = 3) => motorMoto(d, t => { const u = t / d; return u < 0.55 ? 110 - 40 * u : u < 0.85 ? 88 - 120 * (u - 0.55) : 52; },
+    t => { const u = t / d; return Math.min(1, 0.15 + u * 1.6) * (u > 0.9 ? (1 - u) / 0.1 : 1); }),
+  // moto que se va: arranca en ralentí, acelera y se aleja
+  motoSeVa: (d = 3) => motorMoto(d, t => { const u = t / d; return u < 0.15 ? 52 : 52 + 85 * Math.min(1, (u - 0.15) / 0.5); },
+    t => { const u = t / d; return Math.min(1, t / 0.15) * (u < 0.4 ? 1 : Math.max(0, 1 - (u - 0.4) / 0.6) ** 1.5); }),
+  // tapa de la vaporera: «clanc» metálico chico y un soplido de vapor
+  tapaVaporera: () => {
+    const metal = decae([880, 2340, 3710, 5120].map((f, k) => tono(f * (1 + rndT() * 0.01), 0.5).map(v => v / (k + 1))).reduce((a, b) => a.map((v, i) => v + b[i])), 18);
+    const n = 1.1 * SR | 0, vap = biquad(biquad(ruidoT(n), 'hp', 1800), 'lp', 7000).map((v, i) => v * Math.sin(Math.PI * Math.min(1, i / n * 1.3)) ** 2 * (1 - i / n));
+    const out = new Float32Array(n + SR * 0.1); poner(out, norm(metal), 0, 0.8); poner(out, norm(vap), 0.05, 0.45); return norm(out);
+  },
+  // charola de unicel sobre el mostrador: un «toc» hueco y ligero
+  charola: () => norm(sumar(decae(biquad(ruidoT(0.08 * SR | 0), 'bp', 1400, 1.5), 55), decae(tono(520, 0.08), 60).map(v => v * 0.5), decae(biquad(ruidoT(0.05 * SR | 0), 'hp', 3000), 120).map(v => v * 0.3))),
+  // salsa que se cae: la botella de plástico pega en el mostrador, «splash» y unas gotas
+  salsa: () => {
+    const out = new Float32Array(Math.ceil(1.6 * SR));
+    poner(out, norm(decae(biquad(ruidoT(0.1 * SR | 0), 'bp', 800, 1.2), 40)), 0, 0.7);
+    const n = 0.35 * SR | 0, splash = biquad(ruidoT(n), 'lp', 1500).map((v, i) => v * Math.exp(-i / SR * 9) * (1 + 0.6 * Math.sin(2 * Math.PI * (60 + 140 * i / n) * i / SR)));
+    poner(out, norm(splash), 0.14, 0.8);
+    for (const [t, f] of [[0.6, 900], [0.85, 760], [1.15, 1000]]) poner(out, decae(tono(x => f + 600 * Math.exp(-x * 40), 0.08), 45), t, 0.25);
+    return norm(out);
+  },
+  // cabezazo cómico contra un mostrador de acero: golpe seco y grave, un «tonc» de madera y el metal que zumba tantito
+  cabezazo: () => {
+    const out = new Float32Array(Math.ceil(0.9 * SR));
+    poner(out, norm(decae(biquad(ruidoT(0.2 * SR | 0), 'lp', 260), 28)), 0, 0.9);
+    poner(out, norm(decae(tono(x => 150 - 50 * Math.min(1, x / 0.12), 0.25), 22)), 0, 0.8);
+    poner(out, norm(decae(biquad(tono(410, 0.12, 'tri'), 'lp', 1600), 45)), 0.005, 0.35);
+    poner(out, norm(decae([1180, 2870, 4210].map((f, k) => tono(f, 0.8).map(v => v / (k + 1))).reduce((a, b) => a.map((v, i) => v + b[i])), 9)), 0.01, 0.08);
+    return norm(out);
+  },
+  // tacos quemándose en la plancha: chisporroteo fuerte durante d segundos
+  chisporroteo: (d = 1.5) => {
+    const n = d * SR | 0, x = biquad(ruidoT(n), 'hp', 2500), out = new Float32Array(n);
+    for (let i = 0; i < n; i++) out[i] = x[i] * 0.25 * Math.sin(Math.PI * i / n);
+    for (let k = 0; k < d * 70; k++) poner(out, decae(biquad(ruidoT(0.01 * SR | 0), 'hp', 3000), 300), rndT() * d, 0.4 + rndT() * 0.6);
+    return norm(out);
+  },
+});
+
 // ---------- ambiente ----------
 function ambienteObra(N, DUR, { reversa = [] } = {}) {
   const amb = new Float32Array(N);
@@ -161,6 +222,33 @@ function ambienteAnochecer(N, DUR) {
   ponerGrillos(amb, DUR, 0.45);
   return amb;
 }
+// Calle de la taquería: tráfico lejano, autos y algún tráiler que pasa, pájaros, el siseo de la vaporera y el chisporroteo
+// de la plancha. Con lluvia: lluvia pareja, gotas, autos sobre piso mojado y sin pájaros.
+function ambienteCalle(N, DUR, { lluvia = false } = {}) {
+  const amb = new Float32Array(N), r = rngSeed(lluvia ? 57 : 43);
+  const rumor = norm(biquad(biquad(ruidoT(N), 'lp', 220), 'hp', 35));
+  for (let i = 0; i < N; i++) { const t = i / SR; amb[i] += rumor[i] * 0.025 * (0.8 + 0.2 * Math.sin(2 * Math.PI * 0.05 * t) * Math.sin(2 * Math.PI * 0.031 * t + 1)); }
+  const auto = (d, corte) => { const x = biquad(biquad(ruidoT(d * SR | 0), 'lp', corte), 'hp', 60), n = x.length; return norm(x.map((v, i) => v * Math.sin(Math.PI * i / n) ** 3)); };
+  for (let t0 = 1 + r() * 3; t0 < DUR; t0 += 5 + r() * 5) poner(amb, auto(2.4 + r() * 1.4, lluvia ? 2600 : 900), t0, lluvia ? 0.05 : 0.04);
+  for (let t0 = 6 + r() * 6; t0 < DUR; t0 += 16 + r() * 10) {   // un tráiler que pasa: motor grave y, a veces, el soplido de los frenos de aire
+    const d = 4.5, n = d * SR | 0, motor = tono(t => 48 + 6 * Math.sin(t * 0.8), d, 'saw'), ruido = biquad(ruidoT(n), 'lp', 400);
+    poner(amb, norm(biquad(motor.map((v, i) => (v * 0.6 + ruido[i]) * Math.sin(Math.PI * i / n) ** 2), 'lp', 500)), t0, 0.07);
+    if (r() < 0.5) poner(amb, norm(biquad(ruidoT(0.7 * SR | 0), 'hp', 2500).map((v, i, a) => v * Math.exp(-i / SR * 5) * Math.min(1, i / 400))), t0 + 2 + r(), 0.02);
+  }
+  if (!lluvia) for (let t0 = 2; t0 < DUR; t0 += 4.5 + r() * 3) { const n = 2 + Math.floor(r() * 3); for (let k = 0; k < n; k++) poner(amb, EFECTOS.pajaro(), t0 + k * 0.15, 0.009); }
+  const vapor = norm(biquad(biquad(ruidoT(N), 'bp', 3800, 0.7), 'lp', 7000)), chis = norm(biquad(ruidoT(N), 'hp', 3500));
+  for (let i = 0; i < N; i++) { const t = i / SR; amb[i] += vapor[i] * 0.006 * (0.8 + 0.2 * Math.sin(t * 1.3)) + chis[i] * 0.003 * (0.6 + 0.4 * Math.abs(Math.sin(t * 7.1) * Math.sin(t * 3.3))); }
+  const chispa = norm(decae(biquad(ruidoT(0.01 * SR | 0), 'hp', 3200), 300));
+  for (let t0 = 0; t0 < DUR; t0 += 0.03 + r() * 0.2) poner(amb, chispa, t0, 0.004 + r() * 0.006);
+  if (lluvia) {
+    const ll = norm(biquad(biquad(ruidoT(N), 'hp', 700), 'lp', 9000)), grave = norm(biquad(ruidoT(N), 'lp', 500));
+    for (let i = 0; i < N; i++) { const t = i / SR; amb[i] += ll[i] * 0.07 * (0.9 + 0.1 * Math.sin(t * 0.4)) + grave[i] * 0.025; }
+    const gota = (f) => decae(tono(x => f + 900 * Math.exp(-x * 60), 0.05), 70);
+    for (let t0 = 0; t0 < DUR; t0 += 0.05 + r() * 0.25) poner(amb, gota(700 + r() * 1500), t0, 0.006 + r() * 0.01);
+    if (DUR > 8) { const d = 4, n = d * SR | 0; poner(amb, norm(biquad(ruidoT(n), 'lp', 120).map((v, i) => v * Math.exp(-i / SR * 1.1) * Math.min(1, i / (0.3 * SR)))), DUR * 0.55, 0.06); }   // trueno lejano
+  }
+  return amb;
+}
 // ---------- música: cuerdas punteadas (Karplus-Strong), C-Am-F-G ----------
 function musica(N, DUR, dips = [], silencios = []) {
   const m = new Float32Array(N), bpm = 104, beat = 60 / bpm, nota = k => 440 * 2 ** ((k - 69) / 12);
@@ -179,6 +267,58 @@ function musica(N, DUR, dips = [], silencios = []) {
     for (const [a, b] of silencios) g *= Math.min(1, Math.max(0, (a - t) / 0.5) + Math.max(0, (t - b) / 0.5));   // silencio total (baja en 0.5 s y sube en 0.5 s)
     out[i] *= Math.max(0, g); }
   return out;
+}
+// Cumbia norteña (música del mundo taquería: mundo.json → "musica": "cumbia"): instrumental, original y sintetizada —
+// acordeón (dos lengüetas desafinadas con vibrato: acordes a contratiempo y una melodía sencilla), bajo (tónica y quinta) y
+// güiro (largo-corto-corto) — filtrada como un radio chico dentro del puesto y con poco volumen. Usa su propio azar.
+function musicaCumbia(N, DUR, dips = [], silencios = [], { volumen = 0.55 } = {}) {
+  const r = rngSeed(301), m = new Float32Array(N), bpm = 94, beat = 60 / bpm, nota = k => 440 * 2 ** ((k - 69) / 12);
+  const acordeon = (k, d, g = 1) => {   // dos lengüetas un poco desafinadas (el «trémolo» del acordeón) y su fuelle
+    const f = nota(k), a = tono(t => f * (1 + 0.004 * Math.sin(2 * Math.PI * 5.5 * t)), d, 'saw'), b = tono(f * 1.007, d, 'square'), c = tono(f * 2, d, 'saw');
+    return envolvente(a.map((v, i) => (v * 0.5 + b[i] * 0.35 + c[i] * 0.15) * g), 0.012, Math.min(0.08, d * 0.4));
+  };
+  const bajo = (k, d) => envolvente(decae(tono(nota(k), d, 'tri'), 3), 0.006, 0.05).map(v => v * 1.2);
+  const guiro = (d) => { const n = d * SR | 0, x = biquad(Float32Array.from({ length: n }, () => r() * 2 - 1), 'bp', 3200, 1.1); return x.map((v, i) => v * (0.6 + 0.4 * Math.sign(Math.sin(2 * Math.PI * 38 * i / SR))) * Math.sin(Math.PI * i / n)); };
+  // progresión típica: I – V7 – V7 – I (dos compases cada uno), en sol mayor
+  const prog = [[55, [67, 71, 74]], [62, [66, 69, 72]], [62, [66, 69, 72]], [55, [67, 71, 74]], [60, [64, 67, 72]], [55, [67, 71, 74]], [62, [66, 69, 72]], [55, [67, 71, 74]]];
+  const mel = [79, 78, 79, 81, 83, 81, 79, 78, 76, 78, 79, 76, 74, 76, 78, 79];
+  for (let tb = 0.2, bar = 0; tb < DUR - 0.5; tb += 4 * beat, bar++) {
+    const [raiz, ac] = prog[bar % prog.length];
+    poner(m, bajo(raiz - 12, beat * 0.9), tb, 0.55); poner(m, bajo(raiz - 5, beat * 0.9), tb + 2 * beat, 0.5);       // tónica en el 1, quinta en el 3
+    poner(m, bajo(raiz - 12, beat * 0.45), tb + 3.5 * beat, 0.35);
+    for (let k = 0; k < 4; k++) for (const n of ac) poner(m, acordeon(n, beat * 0.32, 0.22), tb + (k + 0.5) * beat, 1);    // acordes a contratiempo
+    for (let k = 0; k < 4; k++) { const n = mel[(bar * 4 + k) % mel.length]; if ((bar + k) % 3 !== 2) poner(m, acordeon(n, beat * 0.85, 0.3), tb + k * beat, 1); }
+    for (let k = 0; k < 4; k++) { poner(m, guiro(beat * 0.45), tb + k * beat, 0.12); poner(m, guiro(beat * 0.15), tb + (k + 0.5) * beat, 0.09); poner(m, guiro(beat * 0.15), tb + (k + 0.75) * beat, 0.08); }
+  }
+  // radio chico: banda angosta, un poco saturado
+  const radio = biquad(biquad(m, 'hp', 380), 'lp', 2600).map(v => Math.tanh(v * 1.6));
+  const out = norm(radio, 0.3 * volumen);
+  for (let i = 0; i < N; i++) { const t = i / SR; let g = Math.min(1, t / 0.8, (DUR - t) / 1.2); for (const [a, b] of dips) { const k = t < a - 0.2 || t > b + 0.4 ? 1 : t < a + 0.6 ? 1 - 0.75 * (t - a + 0.2) / 0.8 : t < b - 0.2 ? 0.25 : 0.25 + 0.75 * (t - b + 0.2) / 0.6; g *= Math.max(0.25, Math.min(1, k)); }
+    for (const [a, b] of silencios) g *= Math.min(1, Math.max(0, (a - t) / 0.5) + Math.max(0, (t - b) / 0.5));
+    out[i] *= Math.max(0, g); }
+  return out;
+}
+// Música de archivo (mundo.json → "musica": { "archivo", "radio", "volumen" }): un fragmento de la pista desde el segundo
+// «desde» (episodio.json → "musicaDesde"), con fundido de entrada y de salida; si el episodio dura más que lo que queda de la
+// pista, se desvanece antes de que se acabe (nunca se corta en seco). Con "radio": true suena como un radio chico (banda angosta
+// y un poco saturado). Entra a la mezcla igual que la otra música: se agacha bajo las voces.
+async function musicaArchivo(N, DUR, { archivo, radio = false, volumen = 0.5 }, desde = 0, dips = [], silencios = []) {
+  const f = path.join(RAIZ, archivo);
+  if (!fs.existsSync(f)) throw new Error(`No encuentro la música del mundo: ${archivo}`);
+  const buf = await ffmpeg(['-ss', String(desde), '-t', String(DUR + 1), '-i', f, '-f', 's16le', '-ac', '1', '-ar', String(SR), '-'], { capturar: true });
+  const i16 = new Int16Array(buf.buffer, buf.byteOffset, buf.length >> 1);
+  let x = Float32Array.from(i16, v => v / 32768);
+  if (radio) x = biquad(biquad(x, 'hp', 250), 'lp', 4200).map(v => Math.tanh(v * 1.3));   // radio chico, pero sin apagarla
+  const out = norm(x, 0.3 * volumen), M = out.length, hay = M / SR;   // hay: cuántos segundos quedan de la pista
+  const res = new Float32Array(N);
+  for (let i = 0; i < N && i < M; i++) {
+    const t = i / SR;
+    let g = Math.min(1, t / 1.5, (DUR - t) / 2.0, (hay - t) / 2.5);   // fundidos: entra, sale al final del episodio o antes de que se acabe la pista
+    for (const [a, b] of dips) { const k = t < a - 0.2 || t > b + 0.4 ? 1 : t < a + 0.6 ? 1 - 0.75 * (t - a + 0.2) / 0.8 : t < b - 0.2 ? 0.25 : 0.25 + 0.75 * (t - b + 0.2) / 0.6; g *= Math.max(0.25, Math.min(1, k)); }
+    for (const [a, b] of silencios) g *= Math.min(1, Math.max(0, (a - t) / 0.5) + Math.max(0, (t - b) / 0.5));
+    res[i] = out[i] * Math.max(0, g);
+  }
+  return res;
 }
 // Música de fiesta (opcional, plan.fiesta = { desde, volumen }): un ritmo alegre y suave desde «desde» hasta el final:
 // bajo que rebota, acordes a contratiempo, palmas y platillo cerrado. Usa su propio azar (no cambia el resto del sonido).
@@ -279,6 +419,8 @@ export async function sonido({ dir, build, datos }) {
     casa: () => ambienteCasa(N, DUR),
     noche: () => ambienteNoche(N, DUR),
     anochecer: () => ambienteAnochecer(N, DUR),
+    calle: () => ambienteCalle(N, DUR),
+    calleLluvia: () => ambienteCalle(N, DUR, { lluvia: true }),
     ninguno: () => new Float32Array(N),
     // aquí se agregan ambientes de otros mundos, por ejemplo 'oficina'
   };
@@ -311,18 +453,30 @@ export async function sonido({ dir, build, datos }) {
   }
   if (plan.tele) { const tv = capaTele(plan.tele, N, DUR, TL.lines); for (let i = 0; i < N; i++) amb[i] += tv[i]; }
   const sfx = new Float32Array(N);
+  // pasos del mundo (opcional, mundo.json → "pasos": { "volumen", "pasabajos" }): por ejemplo, en la calle casi no se oyen
+  const pasosMundo = (() => { try { return JSON.parse(fs.readFileSync(path.join(dir, '..', '..', 'mundo.json'), 'utf8')).pasos; } catch { return undefined; } })();
+  const paso = (c) => { let x = c.lejos ? biquad(EFECTOS.paso(c.gain ?? 0.35), 'lp', 900) : EFECTOS.paso(c.gain ?? 0.35);   // lejos: pasos detrás de una pared (en otro cuarto)
+    if (pasosMundo) { if (pasosMundo.pasabajos) x = biquad(x, 'lp', pasosMundo.pasabajos); x = x.map(v => v * (pasosMundo.volumen ?? 1)); }
+    return x; };
   for (const c of plan.efectos || []) {
-    if (c.tipo === 'pasos') for (let t = c.desde; t < c.hasta; t += c.cada ?? 0.42) poner(sfx, c.lejos ? biquad(EFECTOS.paso(c.gain ?? 0.35), 'lp', 900) : EFECTOS.paso(c.gain ?? 0.35), t);   // lejos: pasos detrás de una pared (en otro cuarto)
+    if (c.tipo === 'pasos') for (let t = c.desde; t < c.hasta; t += c.cada ?? 0.42) poner(sfx, paso(c), t);
     else if (c.tipo === 'zumbido') {  // hover hum of Claude: base level + louder segments while flying
       const hum = norm(Float32Array.from({ length: N }, (_, i) => { const t = i / SR; return (Math.sin(2 * Math.PI * 180 * t) * 0.5 + Math.sin(2 * Math.PI * 360 * t) * 0.25) * (1 + 0.1 * Math.sin(2 * Math.PI * 3 * t)); }));
       const nz = norm(biquad(noise(N), 'lp', 900), 0.4);
       for (let i = 0; i < N; i++) { const t = i / SR; const presente = Math.min(1, Math.max(0, (t - c.desde) / 0.5)); let vuelo = 0; for (const [a, b] of c.vuelos || []) vuelo = Math.max(vuelo, Math.min(1, (t - a) / 0.4, (b - t) / 0.5)); sfx[i] += (hum[i] + nz[i]) * (0.012 * presente + 0.05 * Math.max(0, vuelo)); }
     }
     else if (c.tipo === 'blip') poner(sfx, EFECTOS.blip(c.notas, c.d ?? 0.07, c.onda ?? 'square'), c.t, c.gain ?? 0.1);
+    else if (c.tipo === 'tablet') poner(sfx, EFECTOS.tablet(c.i ?? 0), c.t, c.gain ?? 0.15);   // la tablet i (0, 1 o 2), cada una con su sonido
     else if (EFECTOS[c.tipo]) poner(sfx, EFECTOS[c.tipo](c.d), c.t, c.gain ?? 0.15);
     else console.warn('Efecto desconocido:', c.tipo);
   }
-  const mus = plan.musica === false ? new Float32Array(N) : plan.silencioMusica ? musica(N, DUR, plan.bajarMusica || [], plan.silencioMusica) : musica(N, DUR, plan.bajarMusica || []);
+  // la música del mundo (mundo.json → "musica"): sin ese campo, la de siempre (cuerdas punteadas)
+  const fichaMusica = (() => { try { return JSON.parse(fs.readFileSync(path.join(dir, '..', '..', 'mundo.json'), 'utf8')).musica; } catch { return undefined; } })();
+  // (texto "cumbia": la cumbia sintetizada; objeto con "archivo": un fragmento de esa pista desde episodio.json → "musicaDesde")
+  const mus = plan.musica === false ? new Float32Array(N)
+    : fichaMusica?.archivo ? await musicaArchivo(N, DUR, fichaMusica, epi.musicaDesde ?? 0, plan.bajarMusica || [], plan.silencioMusica || [])
+    : fichaMusica === 'cumbia' ? musicaCumbia(N, DUR, plan.bajarMusica || [], plan.silencioMusica || [])
+    : plan.silencioMusica ? musica(N, DUR, plan.bajarMusica || [], plan.silencioMusica) : musica(N, DUR, plan.bajarMusica || []);
   if (plan.fiesta) { const f = musicaFiesta(N, DUR, plan.fiesta); for (let i = 0; i < N; i++) mus[i] += f[i]; }
   escribirWav(path.join(build, 'ambiente.wav'), amb); escribirWav(path.join(build, 'efectos.wav'), sfx); escribirWav(path.join(build, 'musica.wav'), mus);
   // voces + mezcla. El tinte de cada voz depende del tipo de personaje en el elenco del mundo:
@@ -358,7 +512,9 @@ export async function sonido({ dir, build, datos }) {
   fl.push(`${lab.join('')}amix=inputs=${k}:normalize=0,apad,atrim=0:${DUR},asplit=${pistas ? 4 : 3}[vo][key][keyfx]${pistas ? '[vp]' : ''}`);
   inp.push('-i', path.join(build, 'ambiente.wav'), '-i', path.join(build, 'efectos.wav'), '-i', path.join(build, 'musica.wav'));
   fl.push(`[${k + 2}]volume=0.5[mu]`);
-  fl.push(`[mu][key]sidechaincompress=threshold=0.0063:ratio=20:attack=5:release=700:knee=3${pistas ? ',asplit=2[md][mp]' : '[md]'}`);
+  // mundo.json → musica.ducking (opcional): { "ratio", "threshold" } para que se agache menos bajo las voces (por ejemplo, el radio del puesto)
+  const duck = fichaMusica?.ducking;
+  fl.push(`[mu][key]sidechaincompress=threshold=${duck?.threshold ?? 0.0063}:ratio=${duck?.ratio ?? 20}:attack=5:release=700:knee=3${pistas ? ',asplit=2[md][mp]' : '[md]'}`);
   fl.push(`[${k + 1}][keyfx]sidechaincompress=threshold=0.02:ratio=3:attack=5:release=250[fx]`);
   fl.push(`[vo][${k}][fx][md]amix=inputs=4:normalize=0,alimiter=limit=0.92[a]`);
   const salidas = ['-map', '[a]', '-ar', String(SR), path.join(build, 'mezcla.wav')];
@@ -367,3 +523,6 @@ export async function sonido({ dir, build, datos }) {
   console.log('Audio listo: ' + rel(path.join(build, 'mezcla.wav')));
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) sonido(episodioDesdeArgs()).catch(e => { console.error(e.message); process.exit(1); });
+
+// Para herramientas de prueba (por ejemplo, escuchar los efectos y ambientes de un mundo nuevo)
+export { EFECTOS, ambienteCalle, musicaCumbia, musicaArchivo };

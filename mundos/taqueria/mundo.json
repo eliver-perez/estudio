@@ -1,0 +1,202 @@
+{
+  "id": "taqueria",
+  "nombre": "La taquería",
+  "descripcion": "Tacos Nene: un puesto de tacos al vapor en una esquina de banqueta (paisaje tipo Monterrey). Chago, el taquero, es campechano, dicharachero y bromista con los clientes («¡pásele, pásele, güerito!»), y cuando se desespera no pierde el trato, pero se le nota; su ayudante es distraído y bien intencionado, y la riega seguido. Llegan clientes con manías (el indeciso, el oficinista con prisa, el trailero…) y repartidores de plataforma, y suenan las tablets de pedidos. Claude aparece de visita solo de vez en cuando. Nunca se mencionan marcas reales: ni plataformas de reparto, ni refrescos, ni televisiones, ni apps, ni tarjetas, ni escudos deportivos.",
+  "escenario": {
+    "notas": "Un solo lugar por ahora: la esquina del puesto (ver «lugares»), con tres horas: dia (mañana, la de siempre), tarde y lluvia. Sin «escenas», todo pasa en la esquina de mañana.",
+    "chistesVisualesPosibles": [
+      "los tacos de la plancha que se doran… y se carbonizan, con humo",
+      "la salsa que se cae y escurre por el mostrador",
+      "la vaporera que suelta una nube de vapor en la cara de alguien",
+      "las tres tablets sonando e iluminándose al mismo tiempo",
+      "un repartidor que se va en la moto con el pedido equivocado",
+      "Chago desesperado de forma exagerada: ojos en blanco, manos a la cabeza, la cabeza contra el mostrador",
+      "el ayudante haciendo «yo no fui» o «ups» con la mueca de dientes",
+      "todos viendo el partido en la tele chica mientras nadie atiende",
+      "el indeciso pensando con la mano en la barbilla mientras la fila crece",
+      "el oficinista viendo el reloj una y otra vez",
+      "la lluvia: todos amontonados bajo las sombrillas"
+    ]
+  },
+  "lugares": {
+    "esquina": {
+      "descripcion": "La esquina del puesto «Tacos Nene»: banqueta de concreto agrietado con orilla amarilla, bodega gris detrás y la calle enfrente. Chago atiende detrás del mostrador; los clientes se paran del lado de la banqueta o se sientan en las mesas rojas.",
+      "elementos": [
+        "puesto metálico negro con techo plano, alero con soportes y letrero «AL VAPOR»; letreros amarillos y negros con el logo del taco caricaturizado y el menú (deshebrada, chicharrón, deshebrada c/ papa, frijol — maíz y harina)",
+        "por dentro: «Tacos Nene» en cursiva roja, pizarrón, letrero de «Aceptamos tarjetas», cámara domo, focos colgando y una tele chica (programa de concurso o partido de futbol)",
+        "mostrador de acero: vaporera con tres tapas (se abren y sale vapor), plancha negra con tacos dorándose (se pueden quemar, con humo)",
+        "en la orilla del mostrador: torre de charolas de unicel, servilletero, saleros, cuatro botellas de salsa (roja, amarilla, verde y naranja; se pueden caer), molcajete con salsa verde, cubetas con repollo, salsa roja, cebolla con piña y chiles en vinagre, y botellas de refresco sin etiqueta",
+        "tres tablets de pedidos en una gradilla (verde azulado, morada y naranja) que suenan e iluminan «¡NUEVO PEDIDO!», cada una con su sonido",
+        "charolas de unicel con tacos servidos (en el mostrador, en la mesa o en la mano)",
+        "dos sombrillas azules, tanque de gas, garrafón, banquito, hielera roja, dos mesas rojas con seis sillas",
+        "dos motos de reparto genéricas (verde azulado y morada) que llegan, se estacionan y se van",
+        "alrededor: bodega gris con ventanas altas con reja y cortina metálica, barda de block enfrente, poste de madera con cables enredados, postes de luz curvos, autos, tráileres y una pipa en la calle lateral, edificios y cerros a lo lejos",
+        "de tarde: sol bajo y cálido; con lluvia: nublado, piso mojado, charcos con salpicaduras y gotas"
+      ],
+      "horas": [
+        "dia",
+        "tarde",
+        "lluvia"
+      ],
+      "ambiente": {
+        "dia": "calle",
+        "tarde": "calle",
+        "lluvia": "calleLluvia"
+      }
+    }
+  },
+  "personajes": {
+    "chago": {
+      "rol": "El taquero, dueño del puesto (atiende detrás del mostrador). Atuendos: jersey verde de futbol y lentes de sol",
+      "personalidad": "Campechano y dicharachero: trata a todos con confianza («güerito», «jefe», «patrón», «mi rey», «joven», «doñita») y habla con frases de taquero («¡pásele, pásele!», «¿con todo?», «¿de cuál le doy?», «ahí le va», «sale y vale»). Bromista con los clientes, trabajador y orgulloso de sus tacos. Cuando se desespera no pierde el trato: lo dice con su estilo, pero se le nota (suspira, pone los ojos en blanco, se lleva las manos a la cabeza o la deja caer sobre el mostrador). En los guiones, como máximo una frase de taquero por línea, para que no se vuelva caricatura.",
+      "voz": "Masculina, cálida y tranquila, de barrio (ElevenLabs: Tom)",
+      "vozElevenLabs": {
+        "nombre": "Tom - Kind, Sincere and Calm",
+        "id": "p1Q3ihQuPjyyENa1RGtl"
+      }
+    },
+    "ayudante": {
+      "rol": "El ayudante del puesto (sale en algunos episodios, no en todos). Atuendo: audífonos",
+      "personalidad": "Joven, distraído y bien intencionado. Quiere ayudar y la riega: confunde pedidos, tira la salsa, deja los tacos de más en la plancha. Siempre tiene una excusa: «me distraje», «yo no fui», «ups».",
+      "voz": "Masculina joven (unos 20 años), nasal y acelerada, un poco despistada (ElevenLabs: hombre joven, tono ligero)"
+    },
+    "trailero": {
+      "rol": "Cliente: trailero",
+      "personalidad": "Grande, bonachón y de buen diente. Pide de a docena, habla fuerte y le echa porras a Chago.",
+      "voz": "Masculina madura, muy grave y ronca, de risa fácil",
+      "vozElevenLabs": {
+        "nombre": "Angel - Deep, Smooth Mexican Narrator",
+        "id": "qMcg3QC5gVYdQWvgdscG"
+      }
+    },
+    "oficinista": {
+      "rol": "Cliente: oficinista con prisa",
+      "personalidad": "Siempre llega tarde a algo. Ve el reloj y el celular cada cinco segundos, habla rápido y cuenta los minutos.",
+      "voz": "Masculina adulta, aguda y apurada, un poco nerviosa",
+      "vozElevenLabs": {
+        "nombre": "Chris - Conversacional mexicano",
+        "id": "ayN2ap4mwqC0aY14NsUt"
+      }
+    },
+    "albanil": {
+      "rol": "Cliente: albañil",
+      "personalidad": "De buen humor, bromista y paciente. Viene de la obra de enfrente, se sienta en las mesas y comenta todo.",
+      "voz": "Masculina adulta, alegre y rasposa"
+    },
+    "senora": {
+      "rol": "Cliente: señora (viene con su hijo)",
+      "personalidad": "Amable pero exigente: pide «sin cebolla, con poquita salsa, bien calientitos» y revisa que salga igual. Regaña a su hijo con cariño.",
+      "voz": "Femenina madura, cálida y firme",
+      "vozElevenLabs": {
+        "nombre": "Veronica",
+        "id": "4abYcAPVNYAKZqvRRSE0"
+      }
+    },
+    "hijo": {
+      "rol": "Cliente: hijo de la señora (unos 7 años)",
+      "personalidad": "Curioso y preguntón. Dice en voz alta lo que todos piensan.",
+      "voz": "Voz infantil de niño, enérgica (en ElevenLabs, una voz adulta haciendo voz de niño; Voice Design no permite niños)",
+      "vozElevenLabs": {
+        "nombre": "Lulu - Adorable, Bright & Playful",
+        "id": "CPv3Zr3CQCqE4ZzuCgBP"
+      }
+    },
+    "estudiante": {
+      "rol": "Cliente: estudiante",
+      "personalidad": "Joven, desvelada y relajada. Siempre con audífonos; pide con pocas palabras y paga con morralla.",
+      "voz": "Femenina joven, tranquila y un poco adormilada"
+    },
+    "corredor": {
+      "rol": "Cliente: corredor",
+      "personalidad": "Energético y optimista. Llega trotando, presume sus kilómetros y luego pide doble orden.",
+      "voz": "Masculina joven, entusiasta y con el aire cortado"
+    },
+    "indeciso": {
+      "rol": "Cliente: el indeciso",
+      "personalidad": "Siempre pensando. Pide «uno de todo» y luego cambia; pregunta lo mismo dos veces y nunca sabe qué salsa.",
+      "voz": "Masculina adulta, suave y titubeante",
+      "vozElevenLabs": {
+        "nombre": "Aurelio - Gentle and Tender",
+        "id": "PHNjiQZ95SnMQ7rDQsXz"
+      }
+    },
+    "repartidor1": {
+      "rol": "Repartidor de plataforma (casco blanco, mochila verde azulado)",
+      "personalidad": "Serio y con prisa: quiere su pedido y ya. Habla poco.",
+      "voz": "Masculina joven, seca y directa"
+    },
+    "repartidor2": {
+      "rol": "Repartidor de plataforma (casco negro, mochila morada)",
+      "personalidad": "Platicador y relajado: espera su pedido contando historias.",
+      "voz": "Masculina adulta, cálida y de risa fácil"
+    },
+    "claude": {
+      "rol": "De visita (robot de pantalla que flota); no sale en todos los episodios",
+      "personalidad": "Sensato y educado. Ve venir el desastre, da un consejo práctico con amabilidad y casi nunca le hacen caso. Es expresivo con su pantalla.",
+      "voz": "La misma de siempre: simpática y tranquila (el proyecto le agrega un tinte electrónico)"
+    }
+  },
+  "capacidades": [
+    "caminar, girar y voltear a ver; sentarse en las sillas de plástico",
+    "atender detrás del mostrador; servir tacos en charola (en el mostrador, en la mesa o en la mano)",
+    "abrir las tapas de la vaporera (sale vapor)",
+    "tacos que se doran en la plancha y se carbonizan (con humo y chisporroteo)",
+    "una botella de salsa que se cae, hace charco y gotea del mostrador",
+    "las tres tablets de pedidos suenan e iluminan, juntas o por separado, cada una con su sonido",
+    "motos de reparto que llegan, se estacionan y se van, con el repartidor sentado",
+    "la tele chica con un programa o un partido",
+    "caras: concentrado, harto, ojos en blanco, enojado, contento, sorprendido, pensando y las del ayudante: «me distraje», «yo no fui» y «ups»",
+    "gestos: ver el reloj, ver el celular, mano en la barbilla (pensar), más los de siempre (apuntar, saludar, cruzar los brazos, taparse la cara)",
+    "atuendos por episodio: Chago con jersey o lentes de sol, el ayudante con audífonos, el albañil con casco",
+    "Claude vuela, brinca y mueve sus bracitos (solo en algunos episodios)",
+    "subtítulos, título y moraleja al final",
+    "horas: mañana, tarde y lluvia, cada una con su luz y su ambiente sonoro (calle con tráfico lejano, tráileres, pájaros, vaporera y plancha; con lluvia, lluvia y gotas)",
+    "efectos: notificación de tablets, moto que llega y que se va, tapa de vaporera, charola, salsa que cae y chisporroteo"
+  ],
+  "musica": {
+    "archivo": "musica/taqueria/oblivion_epiphany.mp3",
+    "notas": "«Oblivion Epiphany» (4:37, libre de uso). Suena como el radio del puesto: filtrada, bajita y agachada bajo las voces. Cada episodio elige desde qué segundo arranca con episodio.json → \"musicaDesde\". Fragmentos sugeridos de ~60 s (el cierre, después de 4:25, se vacía: no conviene usarlo):",
+    "fragmentos": [
+      {
+        "desde": 0,
+        "como": "El arranque: graves marcados que se van abriendo y la energía sube poco a poco. Para empezar un episodio desde cero."
+      },
+      {
+        "desde": 30,
+        "como": "La parte más llena y movida de la pista (más fuerte y brillante, muchos golpes). Para episodios de mucho movimiento o caos (tablets, partido)."
+      },
+      {
+        "desde": 98,
+        "como": "Baja: más tranquila y grave, menos golpes, y se abre hacia 2:10. Para episodios de diálogo calmado (por la radio filtrada, los graves casi no se oyen: suena más ligera)."
+      },
+      {
+        "desde": 155,
+        "como": "Media y pareja, con un pulso constante y un repunte de golpes hacia 3:15. Fondo neutro que no compite con las voces."
+      },
+      {
+        "desde": 203,
+        "como": "Tramo final estable y uniforme, antes del cierre. Otro fondo neutro, un poco más grave."
+      }
+    ],
+    "radio": true,
+    "volumen": 0.89,
+    "ducking": {
+      "ratio": 4,
+      "threshold": 0.02
+    }
+  },
+  "pasos": {
+    "volumen": 0.12,
+    "pasabajos": 500,
+    "notas": "Afuera, en la calle, los pasos casi no se oyen: muy bajitos y sin chasquido, debajo del ambiente."
+  },
+  "marcaAgua": {
+    "texto": "@lataquer.ia",
+    "x": 50,
+    "y": 250,
+    "tamano": 29,
+    "opacidad": 0.45,
+    "sombra": 0.35,
+    "notas": "Discreta: esquina de arriba a la izquierda, justo debajo de la barra de Instagram (x, y = esquina de arriba del texto, en px del video de 1080×1920). Fija todo el video."
+  }
+}
