@@ -1,0 +1,28 @@
+{
+  "titulo": "Promoción de gol",
+  "inicio": 2.4,
+  "colaFinal": 2.4,
+  "musicaDesde": 30,
+  "atuendos": { "chago": ["rayas"] },
+  "extras": ["repartidor3"],
+  "notas": "Escena única: la esquina de tarde (hora del partido). Chago, con camisa de rayas verticales azul marino y blanco (sin escudo ni nombre de equipo; nadie dice el nombre del equipo), lanza en la aplicación la promoción «por cada gol de mi equipo, un taco gratis», seguro de que no anotan. En la tele chica el partido: GOL 1-0, 2-0, 3-0 y, en el remate, 4-0; con cada gol suenan las tres tablets y llega otro repartidor. Brayan adentro junto a la plancha/tablets; Chago detrás del mostrador; el trailero afuera frente al mostrador; repartidor1 llega en la moto verde azulado, repartidor2 en la morada y se recarga en la barra del costado; repartidor3 (sin voz, casco y mochila naranjas) solo sale en el remate, formado. Remate: plano general desde la calle, GOL 4-0, las tres tablets sonando, la fila de repartidores llega a la calle y Chago con las dos manos en la cabeza. Sin Claude. Sin moraleja. Música del radio: el fragmento de 30 s (el más movido), distinto al de uno-de-todo (0) y doraditos (155).",
+  "escenas": [
+    { "desde": "01", "lugar": "esquina", "hora": "tarde" }
+  ],
+  "lineas": [
+    { "id": "01", "quien": "chago", "archivo": "01_chago.mp3", "texto": "Brayan, sube una promoción a la aplicación: por cada gol de mi equipo, un taco gratis.", "textoVoz": "[confident] Brayan, sube una promoción a la aplicación: por cada gol de mi equipo, un taco gratis.", "nota": "detrás del mostrador, sacando pecho con su camisa de rayas; partido 0-0 en la tele" },
+    { "id": "02", "quien": "brayan", "archivo": "02_brayan.mp3", "texto": "¿Y si meten muchos, jefe?", "textoVoz": "[curious] ¿Y si meten muchos, jefe?", "nota": "con la tablet en la mano" },
+    { "id": "03", "quien": "chago", "archivo": "03_chago.mp3", "texto": "¿Mi equipo? Ni de chiste, mijo. Llevan cuatro partidos sin anotar.", "textoVoz": "[laughs] ¿Mi equipo? Ni de chiste, mijo. Llevan cuatro partidos sin anotar.", "pausaDespues": 3.0, "nota": "señala la tele con la espátula. Pausa: corte a la tele, jugada y GOL 1-0; suenan las tres tablets" },
+    { "id": "04", "quien": "trailero", "archivo": "04_trailero.mp3", "texto": "¡Goool! ¡Eso, Chago, ese es tu equipo!", "textoVoz": "[excited] ¡Goool! ¡Eso, Chago, ese es tu equipo!", "nota": "frente al mostrador, brazos arriba" },
+    { "id": "05", "quien": "chago", "archivo": "05_chago.mp3", "texto": "Bueno… uno se lo regalamos a la raza.", "textoVoz": "[nervous] Bueno… uno se lo regalamos a la raza.", "pausaDespues": 2.0, "nota": "sonrisa forzada, viendo de reojo las tablets. Pausa: llega la moto verde azulado y se estaciona" },
+    { "id": "06", "quien": "repartidor1", "archivo": "06_repartidor1.mp3", "texto": "Vengo por los pedidos de la promoción. Son doce.", "textoVoz": "[deadpan] Vengo por los pedidos de la promoción. Son doce.", "pausaDespues": 3.0, "nota": "serio, casco puesto, mano estirada. Pausa: corte a la tele, GOL 2-0; tablets" },
+    { "id": "07", "quien": "brayan", "archivo": "07_brayan.mp3", "texto": "Jefe… ya van dos. Y ahorita llegaron veinte pedidos más.", "textoVoz": "[nervous] Jefe… ya van dos. Y ahorita llegaron veinte pedidos más.", "nota": "con la tablet en alto, que no deja de sonar" },
+    { "id": "08", "quien": "chago", "archivo": "08_chago.mp3", "texto": "Ya bájenle, muchachos, hay que dejar algo pa'l otro partido.", "textoVoz": "[pleading] Ya bájenle, muchachos, hay que dejar algo pa'l otro partido.", "pausaDespues": 2.0, "nota": "le habla a la tele con las manos juntas (gesto suplicar). Pausa: llega la moto morada" },
+    { "id": "09", "quien": "repartidor2", "archivo": "09_repartidor2.mp3", "texto": "Oiga, ¿y el taco gratis es por gol o por repetición? Porque ya lo pasaron como tres veces.", "textoVoz": "[laughs] Oiga, ¿y el taco gratis es por gol o por repetición? Porque ya lo pasaron como tres veces.", "pausaDespues": 3.0, "nota": "relajado, recargado en la barra del costado. Pausa: corte a la tele, GOL 3-0; tablets" },
+    { "id": "10", "quien": "trailero", "archivo": "10_trailero.mp3", "texto": "¡Otro! ¡Van tres, Chago! ¡Ya ni los reconozco!", "textoVoz": "[excited] ¡Otro! ¡Van tres, Chago! ¡Ya ni los reconozco!", "nota": "aplaudiendo" },
+    { "id": "11", "quien": "chago", "archivo": "11_chago.mp3", "texto": "¡Ya no metan más goles, por favor! ¡Se los suplico!", "textoVoz": "[pleading] ¡Ya no metan más goles, por favor! [shouting] ¡Se los suplico!", "nota": "manos a la cabeza, suplicándole a la tele" },
+    { "id": "12", "quien": "trailero", "archivo": "12_trailero.mp3", "texto": "¿Le está gritando a su propio equipo?", "textoVoz": "[confused] ¿Le está gritando a su propio equipo?", "nota": "voltea a ver a los repartidores" },
+    { "id": "13", "quien": "brayan", "archivo": "13_brayan.mp3", "texto": "Jefe… ¿le quito la promoción?", "textoVoz": "[innocent] Jefe… ¿le quito la promoción?" },
+    { "id": "14", "quien": "chago", "archivo": "14_chago.mp3", "texto": "Quítala. Y tráeme otra camisa.", "textoVoz": "[defeated] Quítala. Y tráeme otra camisa.", "pausaDespues": 5.0, "nota": "sin ánimo, viéndose las rayas. Remate: plano general desde la calle; GOL 4-0, las tres tablets suenan, llega una tercera moto, la fila de repartidores hasta la calle y Chago con las dos manos en la cabeza. Bajar la música" }
+  ]
+}
