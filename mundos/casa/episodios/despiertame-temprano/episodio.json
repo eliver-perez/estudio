@@ -1,0 +1,157 @@
+{
+  "titulo": "Despiértame temprano",
+  "inicio": 2.4,
+  "colaFinal": 3.2,
+  "notas": "Escena 1: el cuarto de los niños de noche (los niños acostados; Alexia es la bocina del buró). Alexia nunca dice la hora: la revela el reloj digital del buró. Escena 2: la misma noche, de madrugada: close-up del reloj 3:59 → 4:00, arranca la alarma «bonita» (cajita musical a todo volumen con pitidos), la niña se sienta de golpe y entran los papás por la puerta del pasillo, despeinados. El niño sigue dormido hasta el «¡NO!». Remate: corte al reloj en 4:02 y plano general (papá se tapa la cara, mamá se deja caer en la cama de la niña). Sin Claude y sin moraleja.",
+  "atuendos": {
+    "papa": [
+      "pijama"
+    ],
+    "mama": [
+      "pijama"
+    ],
+    "nino": [
+      "pijama"
+    ],
+    "nina": [
+      "pijama"
+    ]
+  },
+  "escenas": [
+    {
+      "desde": "01",
+      "lugar": "dormitorio",
+      "hora": "noche"
+    },
+    {
+      "desde": "05",
+      "lugar": "dormitorio",
+      "hora": "noche",
+      "fundido": 1.2
+    }
+  ],
+  "lineas": [
+    {
+      "id": "01",
+      "quien": "nino",
+      "archivo": "01_nino.mp3",
+      "texto": "Alexia, mañana despiértame temprano… y no me dejes volver a dormir.",
+      "textoVoz": "[sleepy] Alexia, mañana despiértame temprano… y no me dejes volver a dormir."
+    },
+    {
+      "id": "02",
+      "quien": "nina",
+      "archivo": "02_nina.mp3",
+      "texto": "¡Y que suene bonito!",
+      "textoVoz": "[sleepy] ¡Y que suene bonito!",
+      "pausaAntes": 0.4
+    },
+    {
+      "id": "03",
+      "quien": "alexia",
+      "archivo": "03_alexia.mp3",
+      "texto": "¡Entendido! Alarma programada para mañana temprano.",
+      "textoVoz": "[cheerful] ¡Entendido! Alarma programada para mañana temprano.",
+      "pausaAntes": 0.6
+    },
+    {
+      "id": "04",
+      "quien": "nino",
+      "archivo": "04_nino.mp3",
+      "texto": "Ajá… buenas noches.",
+      "textoVoz": "[sleepy] Ajá… buenas noches.",
+      "pausaAntes": 0.3,
+      "pausaDespues": 1.4
+    },
+    {
+      "id": "05",
+      "quien": "papa",
+      "archivo": "05_papa.mp3",
+      "texto": "¿Quién puso una alarma tan temprano?",
+      "textoVoz": "[tired] ¿Quién puso una alarma tan temprano?",
+      "pausaAntes": 7.6,
+      "subtituloConVoz": true
+    },
+    {
+      "id": "06",
+      "quien": "mama",
+      "archivo": "06_mama.mp3",
+      "texto": "¡Y no se detiene!",
+      "textoVoz": "[annoyed] ¡Y no se detiene!",
+      "pausaAntes": 0.2
+    },
+    {
+      "id": "07",
+      "quien": "nina",
+      "archivo": "07_nina.mp3",
+      "texto": "Yo solo quiero seguir durmiendo.",
+      "textoVoz": "[sleepy] Yo solo quiero seguir durmiendo.",
+      "pausaAntes": 0.3
+    },
+    {
+      "id": "08",
+      "quien": "mama",
+      "archivo": "08_mama.mp3",
+      "texto": "¿Y él?",
+      "textoVoz": "[curious] ¿Y él?",
+      "pausaAntes": 0.4
+    },
+    {
+      "id": "09",
+      "quien": "papa",
+      "archivo": "09_papa.mp3",
+      "texto": "Dormido como tronco.",
+      "textoVoz": "[sighs] Dormido como tronco.",
+      "pausaAntes": 0.5
+    },
+    {
+      "id": "10",
+      "quien": "alexia",
+      "archivo": "10_alexia.mp3",
+      "texto": "Sigue sin despertar. ¿Subo el volumen?",
+      "textoVoz": "[cheerful] Sigue sin despertar. ¿Subo el volumen?",
+      "pausaAntes": 0.4
+    },
+    {
+      "id": "11a",
+      "quien": "papa",
+      "archivo": "11a_papa.mp3",
+      "texto": "¡NO!",
+      "textoVoz": "[shouting] ¡NO!",
+      "pausaAntes": 0.2
+    },
+    {
+      "id": "11b",
+      "quien": "mama",
+      "archivo": "11b_mama.mp3",
+      "texto": "¡NO!",
+      "textoVoz": "[shouting] ¡NO!",
+      "junto": "11a"
+    },
+    {
+      "id": "11c",
+      "quien": "nina",
+      "archivo": "11c_nina.mp3",
+      "texto": "¡NO!",
+      "textoVoz": "[shouting] ¡NO!",
+      "junto": "11a"
+    },
+    {
+      "id": "12",
+      "quien": "nino",
+      "archivo": "12_nino.mp3",
+      "texto": "¡Buenos días! ¡Qué bien dormí!",
+      "textoVoz": "[happy] ¡Buenos días! ¡Qué bien dormí!",
+      "pausaAntes": 0.9
+    },
+    {
+      "id": "13",
+      "quien": "alexia",
+      "archivo": "13_alexia.mp3",
+      "texto": "¡Que tengas un buen día!",
+      "textoVoz": "[cheerful] ¡Que tengas un buen día!",
+      "pausaAntes": 0.3,
+      "pausaDespues": 3.0
+    }
+  ]
+}
