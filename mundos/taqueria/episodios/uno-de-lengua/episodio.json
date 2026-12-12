@@ -1,0 +1,19 @@
+{
+  "titulo": "Uno de lengua",
+  "inicio": 2.4,
+  "colaFinal": 3.2,
+  "musicaDesde": 203,
+  "escenas": [{ "desde": "01", "lugar": "esquina", "hora": "tarde" }],
+  "notas": "Esquina de tarde. Chago atiende; Brayan a un lado acomoda charolas. La vecina pide «uno de lengua» (de verdad quiere un taco) y Brayan, al pie de la letra, sale del carrito por la entrada lateral, rodea hasta ella y le da un beso de trompita en la banqueta («¡muac!»). Ella queda encantada y pide «otro más de lengua» (el segundo beso se oye fuera de cuadro, sobre la cara del indeciso). El indeciso, formado detrás, se va caminando rápido (sin trotar). Remate: el indeciso se aleja a paso rápido volteando hacia atrás; la vecina le pellizca el cachete a Brayan; Chago se tapa la cara (P.taparseCara). Sin Claude. Sin moraleja. Música: tramo final estable (203 s); el anterior (la-curiosidad) usó 98.",
+  "lineas": [
+    { "id": "01", "quien": "chago", "archivo": "01_chago.mp3", "texto": "¡Pásele, mi reina! ¿Qué le sirvo?", "textoVoz": "[cheerful] ¡Pásele, mi reina! ¿Qué le sirvo?", "pausaAntes": 0.6, "nota": "detrás del mostrador; Brayan acomoda charolas; llega la vecina y detrás se forma el indeciso viendo el menú" },
+    { "id": "02", "quien": "vecina", "archivo": "02_vecina.mp3", "texto": "Me da uno de lengua, por favor.", "textoVoz": "[friendly] Me da uno de lengua, por favor.", "nota": "normal, de verdad pide un taco; recargada en el mostrador" },
+    { "id": "03", "quien": "chago", "archivo": "03_chago.mp3", "texto": "Uy, de lengua no manejamos, mija…", "textoVoz": "[apologetic] Uy, de lengua no manejamos, mija…", "nota": "voltea al menú rascándose la cabeza" },
+    { "id": "04", "quien": "brayan", "archivo": "04_brayan.mp3", "texto": "¡Yo sí le doy, jefe!", "textoVoz": "[eager] ¡Yo sí le doy, jefe!", "pausaDespues": 4.25, "nota": "sale del carrito por la entrada lateral, rodea por la banqueta hasta la vecina (que voltea, extrañada) y le da un beso de trompita, «¡muac!»; ella no se lo esperaba. Chago congelado; al indeciso se le cae la quijada" },
+    { "id": "05", "quien": "chago", "archivo": "05_chago.mp3", "texto": "¡Brayan! ¿Qué hiciste?", "textoVoz": "[shocked] ¡Brayan! ¿Qué hiciste?" },
+    { "id": "06", "quien": "brayan", "archivo": "06_brayan.mp3", "texto": "Pues lo que pidió, jefe… uno de lengua.", "textoVoz": "[innocent] Pues lo que pidió, jefe… uno de lengua.", "nota": "cara de «yo no fui»" },
+    { "id": "07", "quien": "vecina", "archivo": "07_vecina.mp3", "texto": "Ay, muchacho… pues ponme otro más de lengua.", "textoVoz": "[sighs] Ay, muchacho… [flirty] pues ponme otro más de lengua.", "pausaDespues": 1.6, "nota": "abanicándose con la mano; al final cierra los ojos y alza la barbilla (sin trompita). Después: corte al indeciso, otro «¡muac!» de espaldas en primer plano, traga saliva" },
+    { "id": "08", "quien": "chago", "archivo": "08_chago.mp3", "texto": "…¿Y usted, joven? ¿De cuál le doy?", "textoVoz": "[resigned] …¿Y usted, joven? ¿De cuál le doy?", "nota": "resignado, sin voltear a ver a Brayan" },
+    { "id": "09", "quien": "indeciso", "archivo": "09_indeciso.mp3", "texto": "¡Mejor me voy a la chingada!… Yo iba a pedir de longaniza.", "textoVoz": "[panicked] ¡Mejor me voy a la chingada!… [nervous] Yo iba a pedir de longaniza.", "pausaDespues": 2.8, "nota": "se da la vuelta y se va caminando rápido (sin trotar). Remate: se aleja a paso rápido volteando hacia atrás; la vecina le pellizca el cachete a Brayan; Chago se tapa la cara. Bajar la música" }
+  ]
+}
