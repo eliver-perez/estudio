@@ -1,0 +1,22 @@
+{
+  "titulo": "La curiosidad",
+  "inicio": 2.4,
+  "colaFinal": 3.2,
+  "musicaDesde": 98,
+  "notas": "Esquina de día. La señora llega con su hijo a pedir; el oficinista come en la barra del costado derecho desde el principio (se ve al fondo de los planos generales, nadie lo menciona). El niño pregunta en voz alta todo lo que nadie se atreve; Chago aguanta con una sonrisa cada vez más tiesa y sudando (P.sudor). Pausa antes de la 11: el oficinista deja su charola, mira a los lados y se va de puntitas; el niño lo señala y se congela a medio paso. Remate: Chago, ahora sí contento, le pone al niño un taco más; el niño levanta el pulgar y el oficinista paga viendo el reloj. Sin Brayan ni Claude. Sin moraleja. Música del radio: diálogo calmado (98 s); el anterior (calientitos) usó 155.",
+  "lineas": [
+    { "id": "01", "quien": "chago", "archivo": "01_chago.mp3", "texto": "¡Pásele, doñita! ¿De cuál le doy?", "textoVoz": "[cheerful] ¡Pásele, doñita! ¿De cuál le doy?", "pausaAntes": 0.6, "nota": "detrás del mostrador; llegan la señora y el niño" },
+    { "id": "02", "quien": "senora", "archivo": "02_senora.mp3", "texto": "Dos de chicharrón y uno de papa, por favor. Y para el niño, uno de frijol.", "textoVoz": "[friendly] Dos de chicharrón y uno de papa, por favor. Y para el niño, uno de frijol." },
+    { "id": "03", "quien": "hijo", "archivo": "03_hijo.mp3", "texto": "Mamá, ¿por qué el señor suda tanto?", "textoVoz": "[curious] Mamá, ¿por qué el señor suda tanto?", "nota": "señala a Chago; Chago se seca la frente con el antebrazo" },
+    { "id": "04", "quien": "senora", "archivo": "04_senora.mp3", "texto": "¡Mijo! Eso no se dice.", "textoVoz": "[embarrassed] ¡Mijo! Eso no se dice.", "nota": "apenada, le baja la mano" },
+    { "id": "05", "quien": "chago", "archivo": "05_chago.mp3", "texto": "Es el vapor, joven. Aquí adentro hace calor.", "textoVoz": "[awkward laugh] Es el vapor, joven. Aquí adentro hace calor.", "nota": "sonríe; abre una tapa de la vaporera y sale vapor" },
+    { "id": "06", "quien": "hijo", "archivo": "06_hijo.mp3", "texto": "¿Y por qué le dice «doñita» a mi mamá, si está bien joven?", "textoVoz": "[curious] ¿Y por qué le dice «doñita» a mi mamá, si está bien joven?", "nota": "la señora voltea a ver a Chago, con las cejas arriba" },
+    { "id": "07", "quien": "chago", "archivo": "07_chago.mp3", "texto": "…Señorita, pues. Ahí disculpe.", "textoVoz": "[nervous] …Señorita, pues. Ahí disculpe.", "nota": "traga saliva; la señora sonríe, halagada" },
+    { "id": "08", "quien": "hijo", "archivo": "08_hijo.mp3", "texto": "¿Y por qué se llama Tacos Nene si usted está bien grandote?", "textoVoz": "[innocent] ¿Y por qué se llama Tacos Nene si usted está bien grandote?", "nota": "Chago sirve; la sonrisa ya tiesa y más sudor" },
+    { "id": "09", "quien": "senora", "archivo": "09_senora.mp3", "texto": "Ay, discúlpelo, es que es muy curioso.", "textoVoz": "[nervous] Ay, discúlpelo, es que es muy curioso." },
+    { "id": "10", "quien": "chago", "archivo": "10_chago.mp3", "texto": "No pasa nada, señito. Ahí le van sus tacos.", "textoVoz": "[forced cheerful] No pasa nada, señito. Ahí le van sus tacos.", "pausaDespues": 0.4, "nota": "sonrisa forzada; deja la charola" },
+    { "id": "11", "quien": "hijo", "archivo": "11_hijo.mp3", "texto": "Mamá, ¿y por qué ese señor se va sin pagar?", "textoVoz": "[curious] Mamá, ¿y por qué ese señor se va sin pagar?", "pausaAntes": 2.4, "subtituloConVoz": true, "nota": "antes: al fondo, el oficinista deja su charola en la barra, mira a los lados y se va de puntitas. El niño lo señala; el oficinista se congela a medio paso" },
+    { "id": "12", "quien": "oficinista", "archivo": "12_oficinista.mp3", "texto": "…Es que ando con prisa.", "textoVoz": "[nervous] …Es que ando con prisa.", "nota": "sin voltear; regresa despacio sacando la cartera" },
+    { "id": "13", "quien": "chago", "archivo": "13_chago.mp3", "texto": "¡Ese niño vale oro, señito! El de frijol va por la casa.", "textoVoz": "[delighted] ¡Ese niño vale oro, señito! El de frijol va por la casa.", "pausaDespues": 2.6, "nota": "ahora sí sonríe de verdad. Remate: le pone al niño un taco más en la charola; el niño levanta el pulgar y el oficinista paga viendo el reloj. Bajar la música" }
+  ]
+}
