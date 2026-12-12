@@ -1,0 +1,27 @@
+{
+  "titulo": "Calientitos",
+  "inicio": 2.4,
+  "colaFinal": 3.2,
+  "musicaDesde": 155,
+  "notas": "Dos escenas en la esquina: de día y, tras un fundido, de tarde. El albañil (con casco) come en una mesa roja desde el principio. Suena la tablet morada (i = 1) con la reseña «Llegaron fríos»; Chago contesta la reseña tecleando con un dedo y ofrece la siguiente orden por la casa; el cliente vuelve a pedir (suena otra vez la tablet). Chago abre la vaporera (nube de vapor) y envuelve la orden con mucho cariño (close-up). Llega el repartidor 2 en la moto morada, recibe el paquete, lo mete a la mochila térmica y se sienta con el albañil; saca el paquete, se come un taco y le pasa otro al albañil. Fundido a la tarde: suena la tablet morada con la segunda reseña. Remate en silencio: Chago voltea despacio a la mesa; el albañil, solo, con medio taco en la mano, deja de masticar y lo esconde despacito detrás de la espalda. Sin Brayan ni Claude. Sin moraleja. Música del radio: fondo neutro (155 s); el anterior (sin-nada) usó 0.",
+  "escenas": [
+    { "desde": "01", "lugar": "esquina", "hora": "dia" },
+    { "desde": "13", "lugar": "esquina", "hora": "tarde", "fundido": 1.2 }
+  ],
+  "atuendos": { "albanil": ["casco"] },
+  "lineas": [
+    { "id": "01", "quien": "chago", "archivo": "01_chago.mp3", "texto": "«Llegaron fríos. Una estrella.» ¿Fríos? ¿Mis tacos?", "textoVoz": "[reading] «Llegaron fríos. Una estrella.» [offended] ¿Fríos? ¿Mis tacos?", "pausaAntes": 1.0, "nota": "suena la tablet morada; la toma sonriendo, lee en voz alta y se le borra la sonrisa" },
+    { "id": "02", "quien": "albanil", "archivo": "02_albanil.mp3", "texto": "Pues los míos vienen hirviendo, compa.", "textoVoz": "[laughs] Pues los míos vienen hirviendo, compa.", "nota": "desde la mesa, con la boca llena" },
+    { "id": "03", "quien": "chago", "archivo": "03_chago.mp3", "texto": "«Mil disculpas, patrón. Pida otra vez y la orden va por la casa… bien calientita.»", "textoVoz": "[dignified] «Mil disculpas, patrón. Pida otra vez y la orden va por la casa… bien calientita.»", "nota": "contesta la reseña tecleando con un dedo, muy digno, y lo lee mientras escribe" },
+    { "id": "04", "quien": "chago", "archivo": "04_chago.mp3", "texto": "«Va. Pero ahora sí calientitos, ¿eh?» ¡Ahorita mismo!", "textoVoz": "[reading] «Va. Pero ahora sí calientitos, ¿eh?» [determined] ¡Ahorita mismo!", "pausaAntes": 1.2, "subtituloConVoz": true, "nota": "antes de hablar: pausa y vuelve a sonar la tablet morada; lee y se pone en acción" },
+    { "id": "05", "quien": "chago", "archivo": "05_chago.mp3", "texto": "Doble servilleta, doble bolsa… y bien tapadito, como bebé.", "textoVoz": "[tender] Doble servilleta, doble bolsa… y bien tapadito, como bebé.", "pausaAntes": 1.6, "subtituloConVoz": true, "nota": "antes: abre la vaporera (nube de vapor) y arma la orden. Close-up: la envuelve con mucho cariño" },
+    { "id": "06", "quien": "repartidor2", "archivo": "06_repartidor2.mp3", "texto": "¿Qué onda, jefe? ¿El de la aplicación?", "textoVoz": "[casual] ¿Qué onda, jefe? ¿El de la aplicación?", "pausaAntes": 1.8, "subtituloConVoz": true, "nota": "antes: llega la moto morada; se baja muy tranquilo y camina al mostrador" },
+    { "id": "07", "quien": "chago", "archivo": "07_chago.mp3", "texto": "¡Ese mero! Y vuélele, que van hirviendo.", "textoVoz": "[urgent] ¡Ese mero! Y vuélele, que van hirviendo.", "nota": "le pone el paquete en las manos" },
+    { "id": "08", "quien": "repartidor2", "archivo": "08_repartidor2.mp3", "texto": "Sale. ¡Quiubo, maestro!", "textoVoz": "[calm] Sale. [cheerful] ¡Quiubo, maestro!", "nota": "mete el paquete a la mochila térmica, voltea y ve al albañil" },
+    { "id": "09", "quien": "albanil", "archivo": "09_albanil.mp3", "texto": "¡Siéntate tantito, mi chavo!", "textoVoz": "[cheerful] ¡Siéntate tantito, mi chavo!", "nota": "le jala una silla" },
+    { "id": "10", "quien": "repartidor2", "archivo": "10_repartidor2.mp3", "texto": "Nomás tantito, ¿eh? A ver si es cierto que van hirviendo…", "textoVoz": "[relaxed] Nomás tantito, ¿eh? [curious] A ver si es cierto que van hirviendo…", "nota": "se sienta, abre la mochila térmica y saca el paquete" },
+    { "id": "11", "quien": "chago", "archivo": "11_chago.mp3", "texto": "¡No, no, no! ¡Ese es el del cliente!", "textoVoz": "[panicked] ¡No, no, no! ¡Ese es el del cliente!", "nota": "detrás del mostrador, manos a la cabeza" },
+    { "id": "12", "quien": "repartidor2", "archivo": "12_repartidor2.mp3", "texto": "Uno nomás, jefe. Pa' confirmar. …Sí, van calientitos.", "textoVoz": "[casual] Uno nomás, jefe. Pa' confirmar. [satisfied] …Sí, van calientitos.", "pausaDespues": 2.0, "nota": "le da una mordida a un taco y le pasa otro al albañil. Después: el albañil también muerde y los dos platican muy a gusto; fundido a la tarde" },
+    { "id": "13", "quien": "chago", "archivo": "13_chago.mp3", "texto": "«Una estrella. Llegaron fríos… y faltaron dos.»", "textoVoz": "[deadpan] «Una estrella. Llegaron fríos… y faltaron dos.»", "pausaAntes": 1.4, "subtituloConVoz": true, "pausaDespues": 3.4, "nota": "de tarde: Chago limpia el mostrador, suena la tablet morada y la lee sin expresión. Remate en silencio: voltea despacio a la mesa; el albañil, solo, con medio taco en la mano, deja de masticar y lo esconde despacito detrás de la espalda. Bajar la música" }
+  ]
+}
