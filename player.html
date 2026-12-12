@@ -53,9 +53,14 @@ const set = construirSet({ ...ctxBase, Sky, renderer });
 const { ELENCO } = await import(`${RUTA_MUNDO}/elenco.js`);
 const kit = crearKitPersonajes(ctxBase);
 const cast = {};
-const CONSTRUCTORES = { claude: () => kit.makeClaude(), humano: (spec) => kit.makeHuman(spec), bocina: (spec) => kit.makeBocina(spec) };
+// tipo 'voz': un personaje que solo se oye (el narrador de la tele, alguien al teléfono): no tiene cuerpo ni se agrega a la escena
+const CONSTRUCTORES = { claude: () => kit.makeClaude(), humano: (spec) => kit.makeHuman(spec), bocina: (spec) => kit.makeBocina(spec), voz: () => ({ root: new THREE.Group(), soloVoz: true }) };
+// opcional: true (elenco): ese personaje solo se construye si el episodio lo pide (habla en alguna línea o está en episodio.json →
+// "extras": ["repartidor3"]). Así un personaje nuevo no aparece en los episodios que ya existían.
+const EXTRAS = new Set([...(EPI.extras ?? []), ...EPI.lineas.map(l => l.quien)]);
 for (const [id, spec] of Object.entries(ELENCO)) {
-  if (!CONSTRUCTORES[spec.tipo]) throw new Error(`Tipo de personaje desconocido «${spec.tipo}» en ${id} (usa humano, claude o bocina)`);
+  if (spec.opcional && !EXTRAS.has(id)) continue;
+  if (!CONSTRUCTORES[spec.tipo]) throw new Error(`Tipo de personaje desconocido «${spec.tipo}» en ${id} (usa humano, claude, bocina o voz)`);
   // atuendos (opcional): episodio.json → "atuendos": { "nene": ["jersey", "sol"] } viste al personaje con esas variantes de su elenco
   cast[id] = CONSTRUCTORES[spec.tipo](EPI.atuendos?.[id] ? kit.conAtuendo(spec, EPI.atuendos[id]) : spec);
 }
@@ -120,8 +125,11 @@ function draw(t) {
   camera.position.copy(pos); camera.fov = s.fov || 36; camera.updateProjectionMatrix(); camera.lookAt(look);
   if (set && set.actualizarLuz) set.actualizarLuz(pos, look);
   renderer.render(scene, camera); octx.drawImage(renderer.domElement, 0, 0);
-  const l = LINES.find(x => !x.junto && t >= x.t0 + 0.05 && t < x.t1);   // las líneas «junto» suenan con otra y no llevan subtítulo propio
-  if (l) text(l.txt, 1460, 54, '#ffffff', Math.min(1, (t - l.t0) / 0.15));
+  // subtituloConVoz (episodio.json, opcional por línea): el subtítulo sale con la voz y no desde el inicio del plano (para
+  // líneas con una pausaAntes larga, en la que pasa algo antes de que hablen)
+  const conVoz = (x) => !!EPI.lineas?.find(e => e.id === x.id)?.subtituloConVoz;
+  const l = LINES.find(x => !x.junto && t >= (conVoz(x) ? x.aud - 0.2 : x.t0 + 0.05) && t < x.t1);   // las líneas «junto» suenan con otra y no llevan subtítulo propio
+  if (l) text(l.txt, 1460, 54, '#ffffff', Math.min(1, conVoz(l) ? (t - l.aud + 0.25) / 0.15 : (t - l.t0) / 0.15));
   const t0 = LINES[0].t0;
   if (EPI.titulo && t < t0) text(EPI.titulo, 520, 96, '#ffd166', Math.min(1, t / 0.5) * Math.min(1, (t0 - t) / 0.4));
   const last = LINES[LINES.length - 1];

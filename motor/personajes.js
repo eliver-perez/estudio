@@ -71,9 +71,10 @@ function makeHuman(o) {
     part(wr, RB(0.15, 0.15, 0.15, 0.05), skin, [0, -0.06, 0.005]);
     R.arms[s] = { sh, el, wr };
     if (o.reloj != null && s === (o.relojLado ?? -1)) {   // reloj de pulsera (en la muñeca izquierda si no se dice otra)
-      part(el, RB(0.16, 0.04, 0.17, 0.015), mat(o.reloj, 0.4), [0, -0.225, 0]);
+      const banda = part(el, RB(0.16, 0.04, 0.17, 0.015), mat(o.reloj, 0.4), [0, -0.225, 0]);
       const caratula = part(el, RB(0.025, 0.075, 0.075, 0.012), mat(o.relojCara ?? 0xe8eef2, 0.25), [s * 0.083, -0.225, 0.0]);
       caratula.material.emissive = new THREE.Color(o.relojCara ?? 0xe8eef2); caratula.material.emissiveIntensity = 0.15;
+      R.reloj = [banda, caratula];   // para quitárselo a media escena: for (const m of R.reloj) m.visible = false
     }
   }
   enManos(R, o);
@@ -93,7 +94,7 @@ function makeHuman(o) {
   const fm = new THREE.MeshStandardMaterial({ map: R.face.t, roughness: 0.55 });
   const coronilla = o.peinado === 'calvo' ? skin : mat(o.hair, 0.8);   // calvo: la tapa de la cabeza es piel
   const hm = new THREE.Mesh(RB(0.62, 0.62, 0.6, o.redondez ?? 0.1), [skin, skin, coronilla, skin, fm, skin]);   // redondez: 0.04 cuadrada, 0.17 redonda
-  hm.position.y = 0.31; hm.castShadow = hm.receiveShadow = true; head.add(hm);
+  hm.position.y = 0.31; hm.castShadow = hm.receiveShadow = true; head.add(hm); R.cabezaMalla = hm;
   if (o.mandibula) part(head, RB(o.mandibula, 0.24, 0.585, 0.05), skin, [0, 0.12, -0.005]);   // mandíbula marcada (su ancho, ~0.66)
   if (o.nariz) nariz(head, o);
   else part(head, RB(0.09, 0.1, 0.08, 0.03), mat(o.nose, 0.55), [0, 0.27, 0.32]);
@@ -200,7 +201,8 @@ const hexDe = (c) => '#' + new THREE.Color(c).getHexString();
 const mezclaColor = (a, b, k) => new THREE.Color(a).lerp(new THREE.Color(b), k);
 const frenteDe = (o, y) => o.torsoD / 2 + (o.belly && y < 0.4 ? 0.045 : 0);   // el frente del torso a esa altura (con panza, más adelante)
 
-// Tela con estampado: { tipo: 'cuadros', colores: [franja, línea] } · { tipo: 'lunares', color, radio } · polvo: true (manchas de cemento)
+// Tela con estampado: { tipo: 'cuadros', colores: [franja, línea] } · { tipo: 'lunares', color, radio } · { tipo: 'rayas', color, rayas, ancho }
+// (rayas verticales sobre el color de la camisa) · polvo: true (manchas de cemento)
 function telaMat(color, op = {}) {
   const c = faceCanvas(256, 256), g = c.g, rnd = azar(op.semilla ?? 7);
   g.fillStyle = hexDe(color); g.fillRect(0, 0, 256, 256);
@@ -209,6 +211,9 @@ function telaMat(color, op = {}) {
     g.globalAlpha = 0.5; g.fillStyle = a; for (let i = 0; i < 256; i += 64) { g.fillRect(i, 0, 30, 256); g.fillRect(0, i, 256, 30); }
     g.globalAlpha = 0.55; g.fillStyle = b; for (let i = 0; i < 256; i += 64) { g.fillRect(i + 44, 0, 5, 256); g.fillRect(0, i + 44, 256, 5); }
     g.globalAlpha = 1;
+  } else if (op.tipo === 'rayas') {   // rayas verticales (jersey): op.color de la raya, op.rayas por cada 256 px de tela, op.ancho (0–1 del periodo)
+    const n = op.rayas ?? 8, P = 256 / n, a = P * (op.ancho ?? 0.42);
+    g.fillStyle = op.color ?? '#1b2a4a'; for (let i = 0; i < n; i++) g.fillRect(i * P + (P - a) / 2, 0, a, 256);
   } else if (op.tipo === 'lunares') {
     g.fillStyle = op.color ?? '#ffffff';
     for (let y = 0; y < 256; y += 32) for (let x = (y / 32) % 2 * 16; x < 256; x += 32) { g.beginPath(); g.arc(x + 8, y + 8, op.radio ?? 5, 0, 7); g.fill(); }
@@ -300,7 +305,8 @@ function ropaTorso(R, spine, hips, o, shirt) {
   }
 }
 
-// Cosas en la mano: celular, botella de agua y bolsa (cuelga derecha, ver animHuman). R.celular, R.botella y R.bolsa
+// Cosas en la mano: celular, botella de agua, bolsa y paquete de tortillas (estos dos cuelgan derechos, ver animHuman). R.celular,
+// R.botella, R.bolsa y R.tortillas
 // quedan a la mano de la coreografía (por ejemplo, .visible = false).
 function enManos(R, o) {
   const mano = (v) => (v === -1 || v?.lado === -1 ? -1 : 1);
@@ -323,6 +329,14 @@ function enManos(R, o) {
     part(g, RB(0.155, 0.05, 0.405, 0.02), mat(b.detalle ?? mezclaColor(b.color ?? 0xc9963f, 0x000000, 0.3), 0.6), [0, -0.16, 0]);
     for (const dz of [-0.07, 0.07]) { const a = part(g, new THREE.TorusGeometry(0.075, 0.012, 8, 20, Math.PI), m, [0, -0.115, dz]); a.rotation.y = Math.PI / 2; a.scale.set(1, 1.2, 1); }
     (R.colgantes ??= []).push(g); R.bolsa = g;
+  }
+  if (o.tortillas != null) {   // paquete de tortillas envuelto en papel de estraza, agarrado del centro (queda derecho, de canto)
+    const b = o.tortillas, g = joint(R.arms[mano(b)].wr, [0, -0.1, 0.0]), papel = mat(b.color ?? 0xa97a45, 0.85);
+    const disco = (r, h) => new THREE.CylinderGeometry(r, r, h, 28);
+    const p = part(g, disco(0.105, 0.075), papel, [0, -0.05, 0]); p.rotation.z = Math.PI / 2;
+    for (const sx of [-1, 1]) { const d = part(g, disco(0.085, 0.006), mat(mezclaColor(b.color ?? 0xa97a45, 0x000000, 0.15), 0.9), [sx * 0.039, -0.05, 0]); d.rotation.z = Math.PI / 2; }   // los dobleces del papel
+    const cinta = part(g, new THREE.TorusGeometry(0.106, 0.005, 6, 32), mat(b.cinta ?? 0xf2efe6, 0.7), [0, -0.05, 0]); cinta.rotation.y = Math.PI / 2;
+    (R.colgantes ??= []).push(g); R.tortillas = g;
   }
 }
 
@@ -481,8 +495,36 @@ function conAtuendo(spec, nombres) {
   return o;
 }
 
+// cara roja: la cabeza, la mandíbula y las orejas (un material propio, que se crea la primera vez) se tiñen como la cara
+const ROJO_PIEL = new THREE.Color(0xd8342a);
+function pielRoja(R, k) {
+  const hm = R.cabezaMalla; if (!hm) return;
+  if (!R._pielRoja) {
+    const base = hm.material[0], m = base.clone(); R._pielRoja = { m, base: base.color.clone() };
+    R.head.traverse((o) => {   // la cabeza, la mandíbula y las orejas (no las manos ni el cuello)
+      if (!o.isMesh) return;
+      if (Array.isArray(o.material)) o.material = o.material.map((x) => x === base ? m : x); else if (o.material === base) o.material = m;
+    });
+  }
+  R._pielRoja.m.color.copy(R._pielRoja.base).lerp(ROJO_PIEL, 0.62 * Math.min(1, k));
+}
+// gotas de sudor de caricatura: aparecen más mientras más sudor, resbalan y se desvanecen (dependen solo de t)
+const GOTAS = [[30, 58], [222, 66], [58, 34], [196, 40], [24, 118], [230, 126], [92, 28], [164, 30]];
+function gotasSudor(g, k, t) {
+  const n = Math.ceil(Math.min(1, k) * GOTAS.length);
+  for (let i = 0; i < n; i++) {
+    const [x, y0] = GOTAS[i], u = (t * 0.55 + i * 0.37) % 1, y = y0 + u * 46, a = Math.min(1, u * 5) * (1 - Math.max(0, (u - 0.75) * 4)), r = 6 + (i % 3);
+    g.globalAlpha = a; g.fillStyle = 'rgba(200,236,255,0.95)'; g.strokeStyle = 'rgba(70,130,180,0.9)'; g.lineWidth = 2.2;
+    g.beginPath(); g.moveTo(x, y - r * 1.6); g.quadraticCurveTo(x + r, y + r * 0.2, x, y + r); g.quadraticCurveTo(x - r, y + r * 0.2, x, y - r * 1.6); g.fill(); g.stroke();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x - r * 0.3, y, r * 0.28, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+}
 function drawHumanFace(R, st) {
   const g = R.face.g, o = R.o; g.fillStyle = o.skinHex; g.fillRect(0, 0, 256, 256);
+  // rojo (0–1, opcional): la cara se pone roja (salsa que pica, coraje, vergüenza); también los lados de la cabeza
+  if (st.rojo > 0 || R._pielRoja) pielRoja(R, st.rojo ?? 0);
+  if (st.rojo > 0) { g.fillStyle = `rgba(222,44,34,${0.62 * Math.min(1, st.rojo)})`; g.fillRect(0, 0, 256, 256); }
   if (o.rubor == null) { g.fillStyle = 'rgba(255,120,120,0.22)'; rr(g, 30, 150, 40, 18, 9); rr(g, 186, 150, 40, 18, 9); }
   else {  // cachetes más rosados y redondos (rubor = intensidad 0–1)
     g.fillStyle = `rgba(255,95,125,${o.rubor})`;
@@ -555,6 +597,7 @@ function drawHumanFace(R, st) {
     const y = bocaY + st.smile * 10 + 1; g.fillStyle = '#fbf8f0'; g.strokeStyle = '#5a1c16'; g.lineWidth = 2;
     for (const x of [115, 129]) { g.beginPath(); g.roundRect(x, y, 12, 14, 2); g.fill(); g.stroke(); }
   }
+  if (st.sudor > 0) gotasSudor(g, st.sudor, st.t ?? 0);   // sudor (0–1, opcional): gotas que resbalan por la frente y las sienes
   R.face.t.needsUpdate = true;
   if (o.beard) {
     const b = R.beard.g; b.fillStyle = o.beardHex; b.fillRect(0, 0, 256, 128);
@@ -564,7 +607,7 @@ function drawHumanFace(R, st) {
     R.beard.t.needsUpdate = true;
   }
 }
-// cartoon mouth: line -> rounded rect opening; shapes 0 closed,1 small,2 mid,3 wide,4 'o',5 bostezo; smile bends the line
+// cartoon mouth: line -> rounded rect opening; shapes 0 closed,1 small,2 mid,3 wide,4 'o',5 bostezo,6 mueca,7 silbido,8 trompita; smile bends the line
 function drawMouth(g, cx, cy, st, inner, bg) {
   const shp = st.mouth, a = st.ancho ?? 1;  // ancho: boca más amplia (1 = normal)
   if (shp === 0) {
@@ -589,6 +632,15 @@ function drawMouth(g, cx, cy, st, inner, bg) {
   }
   if (shp === 7) {  // silbido («yo no fui»): una o chiquita, corrida a un lado
     g.fillStyle = inner; g.beginPath(); g.ellipse(cx + 10, cy, 9, 11, 0, 0, 7); g.fill(); return;
+  }
+  if (shp === 8) {  // trompita (beso): labios gruesos y fruncidos en un óvalo chico, con un hoyito al centro y pliegues
+    const L = st.labios ?? 1;
+    g.fillStyle = '#c4444a'; g.beginPath(); g.ellipse(cx, cy + 2, 17 * L, 15 * L, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,190,190,0.55)'; g.beginPath(); g.ellipse(cx - 3, cy - 4, 8 * L, 4.5 * L, -0.3, 0, 7); g.fill();
+    g.fillStyle = inner; g.beginPath(); g.ellipse(cx, cy + 2, 4.5, 5.5, 0, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(90,28,22,0.6)'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath();
+    for (const ang of [-2.2, -1.57, -0.95, 0.95, 1.57, 2.2]) { g.moveTo(cx + Math.cos(ang) * 7, cy + 2 + Math.sin(ang) * 7); g.lineTo(cx + Math.cos(ang) * 13 * L, cy + 2 + Math.sin(ang) * 12 * L); }
+    g.stroke(); return;
   }
   const W_ = [0, 46, 58, 64, 30][shp] * a, H_ = [0, 12, 24, 36, 30][shp];
   g.fillStyle = inner; rr(g, cx - W_ / 2, cy - H_ / 2, W_, H_, Math.min(10, H_ / 2));

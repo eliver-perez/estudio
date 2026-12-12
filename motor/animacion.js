@@ -70,6 +70,11 @@ function expresion(nombre, R, who, t) {
     contento: { lid: 0.15, browY: 0.03, browTilt: 0.02, smile: 0.85, mouth: null, blink: 1, nod: -0.02, tilt: 0.04, lookX: 0, lookY: 0 },
     sorprendido: { lid: 0, browY: 0.11, browTilt: 0.12, smile: 0, mouth: boca(4), blink: 0.3, nod: -0.05, tilt: 0, lookX: 0, lookY: 0 },
     pensando: { lid: 0.2, browY: 0.04, browTilt: 0.18, smile: 0, mouth: null, blink: 1, nod: -0.05, tilt: 0.1, lookX: 0.7, lookY: -0.8 },
+    // «hipnotizado» (viendo la tele): ojos bien abiertos y fijos al frente, sin parpadear, cejas un poco arriba, la boca
+    // entreabierta y la cabeza quieta, apenas adelantada
+    hipnotizado: { lid: 0, browY: 0.06, browTilt: 0.1, smile: 0, mouth: boca(2), blink: 0, nod: 0.03, tilt: 0.04, lookX: 0, lookY: -0.15 },
+    // «beso»: ojos cerrados, cejas un poco arriba, la boca de trompita y la cabeza ladeada hacia adelante
+    beso: { lid: 2, browY: 0.07, browTilt: 0.14, smile: 0, mouth: boca(8), blink: 0, nod: 0.06, tilt: 0.12, lookX: 0, lookY: 0 },
   };
   if (E[nombre]) return E[nombre];
   throw new Error(`Expresión desconocida «${nombre}» (usa sueno, dormido, aturdido, ${Object.keys(E).join(', ')})`);
@@ -92,6 +97,24 @@ function piernasSentado(R, P) {
   if (P.sentado < 0.05 || caida > 0.55) return [-Math.PI / 2, Math.PI / 2];        // asiento alto: las piernas cuelgan
   const a = Math.asin(clamp(caida, -0.6, 0.55));                                   // el muslo baja (o sube) lo justo
   return [-(Math.PI / 2 - a), Math.PI / 2 - a];                                    // y la pierna queda vertical: pie plano en el piso
+}
+// Hincado (opcional): P.hincado (0–1, o true) lo pone de rodillas en P.pos: los muslos verticales, las rodillas en el piso y
+// las espinillas hacia atrás, apoyado en las puntas de los zapatos. Con valores intermedios baja poco a poco: la rodilla baja
+// derecho y el pie gira sobre la punta (tómalo con un kf o una rampa de ~0.5 s). Sin P.hincado, nada cambia.
+// Devuelve [ángulo de la rodilla, altura de la rodilla sobre el piso], en unidades del personaje.
+function piernasHincado(R, k) {
+  const c = R._hinca ??= (() => {
+    const L = (R.muslo ?? 0.36) / 0.36, pierna = 0.36 * L, punta = 0.21 + (R.o.botas ? 0.008 : 0), w = (R.o.legW + 0.01) / 2;
+    const pie = (a) => pierna * Math.cos(a) + punta * Math.sin(a);   // cuánto baja la punta del zapato desde la rodilla
+    const rod = (a) => w * Math.sin(a) - 0.02 * Math.cos(a);           // cuánto baja la rodilla misma (el frente de la espinilla)
+    let a = 1.0, b = 2.4;
+    for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (pie(m) > rod(m)) a = m; else b = m; }
+    return { L, pierna, pie, fin: (a + b) / 2, hFin: rod((a + b) / 2) };
+  })();
+  const h = lerp(c.pierna, c.hFin, k);                                   // la rodilla baja derecho
+  let a = 0.53, b = c.fin;                                               // el pie gira sobre la punta: que la punta quede en el piso
+  for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (c.pie(m) > h) a = m; else b = m; }
+  return [lerp(0, (a + b) / 2, Math.min(1, k / 0.15)), h];
 }
 const _qc = new THREE.Quaternion(), _qd = new THREE.Quaternion(), _ec = new THREE.Euler();
 // Desplome (opcional): P.desplome = true deja caer la cabeza sobre una superficie enfrente (un mostrador, una mesa) a la
@@ -136,6 +159,9 @@ function animHuman(R, who, t, dt, frame, P) {
   const ks = P.sentado != null && !cama ? (P.sentar ?? 1) : 0;
   if (ks === 1) r.root.position.y = P.sentado + ((r.o.legW + 0.02) / 2 - (r.cadera ?? 0.72)) * esc;   // la parte de abajo de los muslos sobre el asiento
   else if (ks > 0) r.root.position.y = ks * (P.sentado + ((r.o.legW + 0.02) / 2 - (r.cadera ?? 0.72)) * esc);
+  const kh = P.hincado && !cama && !ks ? clamp(P.hincado === true ? 1 : +P.hincado, 0, 1) : 0;
+  const hinca = kh > 0 ? piernasHincado(R, kh) : null;
+  if (hinca) r.root.position.y = (hinca[1] + (R.muslo ?? 0.36) - (r.cadera ?? 0.72)) * esc;   // las rodillas en el piso
   const ph = P.phase;
   // legs
   for (const s of [-1, 1]) {
@@ -144,7 +170,20 @@ function animHuman(R, who, t, dt, frame, P) {
     r.legs[s].kj.rotation.x = Math.max(0, Math.cos(ph + (s > 0 ? Math.PI : 0) + 0.4)) * 0.85 * amp;
   }
   r.hips.position.y = (r.cadera ?? 0.72) + (Math.abs(Math.cos(ph)) * 0.035 - 0.025) * amp + Math.sin(t * 2.2) * 0.004;
+  // trotar en su lugar (opcional, P.trotar de 0 a 1): sube las rodillas por turnos y rebota un poco, sin avanzar
+  const trota = P.trotar && !cama && !ks && !kh ? clamp(+P.trotar, 0, 1) : 0;
+  if (trota > 0) {
+    const fT = t * Math.PI * 2 * 1.35;   // ~2.7 pasos por segundo
+    for (const s of [-1, 1]) {
+      // la pierna pasa poco tiempo con los dos pies abajo: sube rápido, se queda arriba y baja rápido
+      const u = Math.max(0, Math.sin(fT + (s > 0 ? Math.PI : 0))) ** 0.6, L = r.legs[s];
+      // el muslo sube al frente y la espinilla cuelga casi vertical (rodilla arriba, no patada hacia atrás)
+      L.hj.rotation.x = lerp(L.hj.rotation.x, -0.95 * u, trota); L.kj.rotation.x = lerp(L.kj.rotation.x, 1.25 * u, trota);
+    }
+    r.hips.position.y += Math.abs(Math.sin(fT)) ** 0.6 * 0.04 * trota;   // con una rodilla arriba, el cuerpo sube (los pies nunca se hunden)
+  }
   if (cama) for (const s of [-1, 1]) r.legs[s].hj.rotation.x += 0.25;   // acostado: las piernas descansan en el colchón (los pies no levantan la cobija)
+  else if (hinca) for (const s of [-1, 1]) { const L = r.legs[s]; L.hj.rotation.x *= 1 - kh; L.kj.rotation.x = hinca[0]; }
   else if (ks > 0) { const [muslo, rodilla] = piernasSentado(R, P); for (const s of [-1, 1]) { const L = r.legs[s]; L.hj.rotation.x += (muslo - L.hj.rotation.x) * ks; L.kj.rotation.x += (rodilla - L.kj.rotation.x) * ks; } }
   if (r.faldones) for (const f of r.faldones) {   // mandil y falda: siguen a los muslos (de pie casi no se mueven; sentado, quedan sobre el regazo)
     const m0 = r.legs[-1].hj.rotation.x, m1 = r.legs[1].hj.rotation.x;
@@ -188,12 +227,12 @@ function animHuman(R, who, t, dt, frame, P) {
   const lookX = clamp((P.look - yaw - headYaw) * 1.6, -1, 1);
   if (!cara) drawHumanFace(r, { blink: blinkAt(t, r.o.parpadeo ?? (who === 'jefe' ? 0.4 : 1.9)), lid: P.lid ?? 0, lookX, lookY: 0,
     browY: sp(who + 'by', 3, 0.5).step((P.browY ?? 0) + env * 0.04, dt), browTilt: sp(who + 'bt', 3, 0.5).step(P.browTilt ?? 0, dt),
-    mouth: mouthShape(who, t, frame), smile: P.smile ?? r.o.sonrisa ?? 0.3 });
+    mouth: mouthShape(who, t, frame), smile: P.smile ?? r.o.sonrisa ?? 0.3, rojo: P.rojo, sudor: P.sudor, t });
   else {
     const boca = mouthShape(who, t, frame);
     drawHumanFace(r, { blink: blinkAt(t, r.o.parpadeo ?? 1.9) * cara.blink, lid: Math.max(P.lid ?? 0, cara.lid), lookX: clamp(lookX + cara.lookX, -1, 1), lookY: cara.lookY ?? 0,
       browY: sp(who + 'by', 3, 0.5).step((P.browY ?? 0) + cara.browY + env * 0.04, dt), browTilt: sp(who + 'bt', 3, 0.5).step((P.browTilt ?? 0) + cara.browTilt, dt),
-      mouth: cara.mouth ?? boca, smile: cara.smile });
+      mouth: cara.mouth ?? boca, smile: cara.smile, rojo: P.rojo, sudor: P.sudor, t });
   }
   P.prev = pos;
 }

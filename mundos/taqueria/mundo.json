@@ -11,7 +11,7 @@
       "las tres tablets sonando e iluminándose al mismo tiempo",
       "un repartidor que se va en la moto con el pedido equivocado",
       "Chago desesperado de forma exagerada: ojos en blanco, manos a la cabeza, la cabeza contra el mostrador",
-      "el ayudante haciendo «yo no fui» o «ups» con la mueca de dientes",
+      "Brayan, el ayudante, haciendo «yo no fui» o «ups» con la mueca de dientes",
       "todos viendo el partido en la tele chica mientras nadie atiende",
       "el indeciso pensando con la mano en la barbilla mientras la fila crece",
       "el oficinista viendo el reloj una y otra vez",
@@ -24,9 +24,9 @@
       "elementos": [
         "puesto metálico negro con techo plano, alero con soportes y letrero «AL VAPOR»; letreros amarillos y negros con el logo del taco caricaturizado y el menú (deshebrada, chicharrón, deshebrada c/ papa, frijol — maíz y harina)",
         "por dentro: «Tacos Nene» en cursiva roja, pizarrón, letrero de «Aceptamos tarjetas», cámara domo, focos colgando y una tele chica (programa de concurso o partido de futbol)",
-        "mostrador de acero: vaporera con tres tapas (se abren y sale vapor), plancha negra con tacos dorándose (se pueden quemar, con humo)",
+        "mostrador de acero: visto desde la banqueta, a la izquierda la plancha negra con tacos dorándose (se pueden quemar, con humo) y la entrada lateral al puesto; a la derecha la vaporera con cinco insertos hondos de acero con tacos al vapor, cada uno con su tapa y su agarradera (se abren y sale vapor). Adentro caben dos personas. La entrada lateral izquierda es la única; el puesto es una caja rectangular sin alas; el costado derecho, que mira a la calle lateral, tiene abajo un panel con su propio letrero de menú y arriba está abierto, con una barra de acero a lo largo de todo el costado donde tres clientes comen parados con su charola",
         "en la orilla del mostrador: torre de charolas de unicel, servilletero, saleros, cuatro botellas de salsa (roja, amarilla, verde y naranja; se pueden caer), molcajete con salsa verde, cubetas con repollo, salsa roja, cebolla con piña y chiles en vinagre, y botellas de refresco sin etiqueta",
-        "tres tablets de pedidos en una gradilla (verde azulado, morada y naranja) que suenan e iluminan «¡NUEVO PEDIDO!», cada una con su sonido",
+        "tres tablets de pedidos en una gradilla sobre una repisa adentro, a la derecha de la tele (verde azulado, morada y naranja) que suenan e iluminan «¡NUEVO PEDIDO!», cada una con su sonido",
         "charolas de unicel con tacos servidos (en el mostrador, en la mesa o en la mano)",
         "dos sombrillas azules, tanque de gas, garrafón, banquito, hielera roja, dos mesas rojas con seis sillas",
         "dos motos de reparto genéricas (verde azulado y morada) que llegan, se estacionan y se van",
@@ -48,21 +48,25 @@
   "personajes": {
     "chago": {
       "rol": "El taquero, dueño del puesto (atiende detrás del mostrador). Atuendos: jersey verde de futbol y lentes de sol",
-      "personalidad": "Campechano y dicharachero: trata a todos con confianza («güerito», «jefe», «patrón», «mi rey», «joven», «doñita») y habla con frases de taquero («¡pásele, pásele!», «¿con todo?», «¿de cuál le doy?», «ahí le va», «sale y vale»). Bromista con los clientes, trabajador y orgulloso de sus tacos. Cuando se desespera no pierde el trato: lo dice con su estilo, pero se le nota (suspira, pone los ojos en blanco, se lleva las manos a la cabeza o la deja caer sobre el mostrador). En los guiones, como máximo una frase de taquero por línea, para que no se vuelva caricatura.",
+      "personalidad": "Campechano y dicharachero: trata a todos con confianza («güerito», «jefe», «patrón», «mi rey», «joven», «doñita») y habla con frases de taquero («¡pásele, pásele!», «¿con todo?», «¿de cuál le doy?», «ahí le va», «sale y vale»). Bromista con los clientes, trabajador y orgulloso de sus tacos. Cuando se desespera no pierde el trato: lo dice con su estilo, pero se le nota (suspira, pone los ojos en blanco, se lleva las manos a la cabeza o la deja caer sobre el mostrador). En los guiones, como máximo una frase de taquero por línea, para que no se vuelva caricatura. Habla en modo mixto, de tú y de usted, según suene más natural en cada frase.",
       "voz": "Masculina, cálida y tranquila, de barrio (ElevenLabs: Tom)",
       "vozElevenLabs": {
         "nombre": "Tom - Kind, Sincere and Calm",
         "id": "p1Q3ihQuPjyyENa1RGtl"
       }
     },
-    "ayudante": {
-      "rol": "El ayudante del puesto (sale en algunos episodios, no en todos). Atuendo: audífonos",
+    "brayan": {
+      "rol": "Brayan, el ayudante del puesto (sale en algunos episodios, no en todos). Atuendo: audífonos",
       "personalidad": "Joven, distraído y bien intencionado. Quiere ayudar y la riega: confunde pedidos, tira la salsa, deja los tacos de más en la plancha. Siempre tiene una excusa: «me distraje», «yo no fui», «ups».",
-      "voz": "Masculina joven (unos 20 años), nasal y acelerada, un poco despistada (ElevenLabs: hombre joven, tono ligero)"
+      "voz": "Masculina joven (unos 20 años), relajada y despistada, acento mexicano (de preferencia norteño)",
+      "vozElevenLabs": {
+        "nombre": "Chuysito - Casual",
+        "id": "dcEM0WOwbt9XwI31mBIu"
+      }
     },
     "trailero": {
       "rol": "Cliente: trailero",
-      "personalidad": "Grande, bonachón y de buen diente. Pide de a docena, habla fuerte y le echa porras a Chago.",
+      "personalidad": "Grande, bonachón y de buen diente. Pide de a docena, habla fuerte y le echa porras a Chago. Habla de tú y nada formal: es compa de Chago.",
       "voz": "Masculina madura, muy grave y ronca, de risa fácil",
       "vozElevenLabs": {
         "nombre": "Angel - Deep, Smooth Mexican Narrator",
@@ -81,7 +85,11 @@
     "albanil": {
       "rol": "Cliente: albañil",
       "personalidad": "De buen humor, bromista y paciente. Viene de la obra de enfrente, se sienta en las mesas y comenta todo.",
-      "voz": "Masculina adulta, alegre y rasposa"
+      "voz": "Masculina adulta, alegre y rasposa",
+      "vozElevenLabs": {
+        "nombre": "Rogelio - Gravelly and Theatrical",
+        "id": "gAbH1UmAjr4woIHKYwgX"
+      }
     },
     "senora": {
       "rol": "Cliente: señora (viene con su hijo)",
@@ -109,7 +117,11 @@
     "corredor": {
       "rol": "Cliente: corredor",
       "personalidad": "Energético y optimista. Llega trotando, presume sus kilómetros y luego pide doble orden.",
-      "voz": "Masculina joven, entusiasta y con el aire cortado"
+      "voz": "Masculina joven, entusiasta y con el aire cortado",
+      "vozElevenLabs": {
+        "nombre": "Silverio - Mexican Spanish",
+        "id": "lLu7VwiNjffLb7HZ3LFW"
+      }
     },
     "indeciso": {
       "rol": "Cliente: el indeciso",
@@ -123,12 +135,34 @@
     "repartidor1": {
       "rol": "Repartidor de plataforma (casco blanco, mochila verde azulado)",
       "personalidad": "Serio y con prisa: quiere su pedido y ya. Habla poco.",
-      "voz": "Masculina joven, seca y directa"
+      "voz": "Masculina joven, seca y directa",
+      "vozElevenLabs": {
+        "nombre": "Alejandro - Confident and Serious",
+        "id": "SR7nDRaowD2i3v2ycaDS"
+      }
     },
     "repartidor2": {
       "rol": "Repartidor de plataforma (casco negro, mochila morada)",
       "personalidad": "Platicador y relajado: espera su pedido contando historias.",
-      "voz": "Masculina adulta, cálida y de risa fácil"
+      "voz": "Masculina adulta, cálida y de risa fácil",
+      "vozElevenLabs": {
+        "nombre": "Arturo - Calm, Friendly, Natural",
+        "id": "svrHd8NySjbCTALnWLoS"
+      }
+    },
+    "repartidor3": {
+      "rol": "Repartidor de plataforma (casco y mochila naranjas, lentes); sin voz: solo sale de fondo, formado o llegando en su moto. Es «opcional» en elenco.js: el episodio lo pide con \"extras\": [\"repartidor3\"]",
+      "personalidad": "Callado y paciente: espera su turno viendo el celular.",
+      "voz": "(sin voz por ahora)"
+    },
+    "vecina": {
+      "rol": "Cliente: la vecina de la cuadra",
+      "personalidad": "Joven, alegre y platicadora; vive en la cuadra y todos la conocen. No es coqueta de entrada, pero si le hacen la plática se ríe de todo.",
+      "voz": "Femenina joven (unos 25–30), pícara y coqueta, acento mexicano (de preferencia norteño)",
+      "vozElevenLabs": {
+        "nombre": "Ingrid - Natural & Soft",
+        "id": "KVJNlB9xei0FCE8ekWnI"
+      }
     },
     "claude": {
       "rol": "De visita (robot de pantalla que flota); no sale en todos los episodios",
@@ -140,18 +174,21 @@
     "caminar, girar y voltear a ver; sentarse en las sillas de plástico",
     "atender detrás del mostrador; servir tacos en charola (en el mostrador, en la mesa o en la mano)",
     "abrir las tapas de la vaporera (sale vapor)",
-    "tacos que se doran en la plancha y se carbonizan (con humo y chisporroteo)",
+    "tacos que se doran en la plancha y se carbonizan (con humo, humareda que llena el puesto y chisporroteo)",
+    "un taco carbonizado que cruje y se desmorona en la mano",
+    "salir y entrar al puesto por la entrada lateral (a la izquierda, junto a la plancha); adentro caben dos como máximo",
+    "comer parado en la barra del costado derecho (tres lugares), con la charola enfrente",
     "una botella de salsa que se cae, hace charco y gotea del mostrador",
     "las tres tablets de pedidos suenan e iluminan, juntas o por separado, cada una con su sonido",
     "motos de reparto que llegan, se estacionan y se van, con el repartidor sentado",
-    "la tele chica con un programa o un partido",
-    "caras: concentrado, harto, ojos en blanco, enojado, contento, sorprendido, pensando y las del ayudante: «me distraje», «yo no fui» y «ups»",
-    "gestos: ver el reloj, ver el celular, mano en la barbilla (pensar), más los de siempre (apuntar, saludar, cruzar los brazos, taparse la cara)",
-    "atuendos por episodio: Chago con jersey o lentes de sol, el ayudante con audífonos, el albañil con casco",
+    "la tele chica con un programa, un partido o una telenovela (con su resplandor sobre quien la ve)",
+    "caras: concentrado, harto, ojos en blanco, enojado, contento, sorprendido, pensando, hipnotizado (viendo la tele) y las de Brayan: «me distraje», «yo no fui» y «ups», y «beso» (ojos cerrados y boca de trompita; dos personajes se inclinan sobre el mostrador hasta juntar las bocas)",
+    "gestos: ver el reloj, ver el celular, mano en la barbilla (pensar), «shhh» y el dedo en alto, más los de siempre (apuntar, saludar, cruzar los brazos, taparse la cara)",
+    "atuendos por episodio: Chago con jersey, lentes de sol o un paquete de tortillas, Brayan con audífonos, el albañil con casco",
     "Claude vuela, brinca y mueve sus bracitos (solo en algunos episodios)",
     "subtítulos, título y moraleja al final",
     "horas: mañana, tarde y lluvia, cada una con su luz y su ambiente sonoro (calle con tráfico lejano, tráileres, pájaros, vaporera y plancha; con lluvia, lluvia y gotas)",
-    "efectos: notificación de tablets, moto que llega y que se va, tapa de vaporera, charola, salsa que cae y chisporroteo"
+    "efectos: notificación de tablets, moto que llega y que se va, tapa de vaporera, charola, salsa que cae, chisporroteo, crujido de un taco quemado y una telenovela con música de suspenso, y un beso de caricatura («¡muac!»)"
   ],
   "musica": {
     "archivo": "musica/taqueria/oblivion_epiphany.mp3",

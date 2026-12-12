@@ -236,6 +236,66 @@ const pantallaLamparaM = M(0xfff1d6, 0.8, { emissive: 0xffc070, emissiveIntensit
   pantalla.material.side = THREE.DoubleSide; pantalla.castShadow = false;
 }
 
+// ---------- reloj despertador digital (opcional) ----------
+// En la orilla de enfrente del buró, delante de la lamparita (no choca con la bocina de Alexia). Se construye la primera vez
+// que se usa: los episodios que no lo piden quedan idénticos. reloj.mostrar('4:00', { t, parpadea, alarma }) lo prende con
+// esa hora (dígitos rojos de siete segmentos; parpadea: los dígitos parpadean, con t; alarma: la campanita encendida);
+// reloj.ocultar(). reloj.pantalla() → [x, y, z] del centro de su pantalla (mundo), para el close-up.
+const RELOJ = { x: BURO.x - 0.17, z: BURO.z + 0.125, giro: 0.12, ancho: 0.15, alto: 0.078, fondo: 0.06 };
+let relojR = null;
+function armarReloj() {
+  const g = grupo(RELOJ.x, RELOJ.z, RELOJ.giro); g.position.y = BURO.alto;
+  const plastico = M(0x2b2e48, 0.45);
+  add(rbox(RELOJ.ancho, RELOJ.alto, RELOJ.fondo, 0.018), plastico, g, [0, 0.006 + RELOJ.alto / 2, 0]);
+  for (const sx of [-1, 1]) add(rbox(0.03, 0.008, 0.04, 0.003), M(0x1c1e30, 0.5), g, [sx * 0.05, 0.004, 0]);   // patitas
+  add(rbox(0.05, 0.01, 0.022, 0.004), M(0xe94f64, 0.4), g, [0.035, 0.006 + RELOJ.alto + 0.004, 0]);                 // botón de «posponer»
+  const lienzo = document.createElement('canvas'); lienzo.width = 256; lienzo.height = 112;
+  const tex = new THREE.CanvasTexture(lienzo); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const pantalla = add(new THREE.PlaneGeometry(RELOJ.ancho - 0.024, RELOJ.alto - 0.022), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), g,
+    [0, 0.006 + RELOJ.alto / 2, RELOJ.fondo / 2 + 0.0015]);
+  pantalla.castShadow = false;
+  const luz = new THREE.PointLight(0xff3a2a, 0.06, 0.7, 2); luz.position.set(0, 0.05, 0.12); g.add(luz);   // un resplandor rojo muy tenue
+  return { g, lienzo, tex, luz, clave: null };
+}
+// Dibuja la pantalla: segmentos apagados (fantasma) y prendidos, los dos puntos y la campanita de alarma.
+const SEGMENTOS = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+function pintarReloj(c, texto, prendido, alarma) {
+  const g = c.getContext('2d'), w = c.width, h = c.height;
+  g.fillStyle = '#140608'; g.fillRect(0, 0, w, h);
+  const encendido = '#ff3b2f', fantasma = 'rgba(255,60,47,0.08)';
+  const [hh, mm] = texto.split(':'), cifras = [hh.length > 1 ? hh[0] : null, hh[hh.length - 1], mm[0], mm[1]];
+  const cw = 40, ch = 74, gr = 9, y0 = 19, xs = [34, 84, 148, 198];
+  const seg = (x, y, s, col) => {
+    g.fillStyle = col; const L = cw - 6, A = ch / 2 - 4;
+    const r = { a: [x + 3, y, L, gr], g: [x + 3, y + ch / 2 - gr / 2, L, gr], d: [x + 3, y + ch - gr, L, gr],
+      f: [x, y + 3, gr, A], b: [x + cw - gr, y + 3, gr, A], e: [x, y + ch / 2 + 1, gr, A], c: [x + cw - gr, y + ch / 2 + 1, gr, A] }[s];
+    g.beginPath(); g.roundRect(r[0], r[1], r[2], r[3], 3); g.fill();
+  };
+  cifras.forEach((d, i) => {
+    for (const s of 'abcdefg') seg(xs[i], y0, s, fantasma);
+    if (d != null && prendido) for (const s of SEGMENTOS[d]) seg(xs[i], y0, s, encendido);
+  });
+  g.fillStyle = prendido ? encendido : fantasma;
+  for (const y of [y0 + 22, y0 + 50]) { g.beginPath(); g.arc(136, y, 5, 0, 7); g.fill(); }
+  if (alarma) {   // campanita arriba a la izquierda
+    g.fillStyle = encendido; g.beginPath(); g.arc(14, 22, 7, Math.PI, 0); g.lineTo(21, 30); g.lineTo(7, 30); g.closePath(); g.fill();
+    g.beginPath(); g.arc(14, 32, 2.5, 0, 7); g.fill();
+  }
+  g.globalCompositeOperation = 'lighter'; g.filter = 'blur(5px)'; g.globalAlpha = 0.45; g.drawImage(c, 0, 0);   // brillo
+  g.filter = 'none'; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}
+const reloj = {
+  mostrar(texto, { t = 0, parpadea = false, alarma = false } = {}) {
+    relojR ??= armarReloj(); relojR.g.visible = true;
+    const prendido = !parpadea || (t * 2.2) % 1 < 0.62;
+    const clave = `${texto}|${prendido}|${alarma}`;
+    if (relojR.clave !== clave) { relojR.clave = clave; pintarReloj(relojR.lienzo, texto, prendido, alarma); relojR.tex.needsUpdate = true; }
+    relojR.luz.intensity = prendido ? 0.06 : 0.02;
+  },
+  ocultar() { if (relojR) relojR.g.visible = false; },
+  pantalla() { return [OX + RELOJ.x, BURO.alto + 0.006 + RELOJ.alto / 2, RELOJ.z + RELOJ.fondo / 2]; },
+};
+
 // ---------- tapete redondo ----------
 const tapete = canvasTex(512, 512, (g, w) => { const c = w / 2; ['#f4a261', '#fdf3e1', '#2a9d8f', '#fdf3e1', '#e9c46a', '#fdf3e1', '#e76f51'].forEach((col, i) => { g.fillStyle = col; g.beginPath(); g.arc(c, c, c - i * 34, 0, 7); g.fill(); }); });
 add(new THREE.CylinderGeometry(1.15, 1.15, 0.015, 64), M(0xffffff, 0.95, { map: tapete }), raiz, [0, 0.008, -0.75]);
@@ -293,7 +353,7 @@ const horas = {
 };
 
 return {
-  raiz, horas, camas,
+  raiz, horas, camas, reloj,
   puntos: {
     buro: W(BURO.x + 0.12, BURO.z + 0.02), alturaBuro: BURO.alto,   // donde va la bocina de Alexia del cuarto
     lampara: W(LAMPARA[0], LAMPARA[2]), ventana: W(VENTANA.cx, ZF),

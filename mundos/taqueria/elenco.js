@@ -6,17 +6,20 @@
 export const ELENCO = {
   // ---------- elenco fijo ----------
   // Chago, el taquero: complexión media y firme, piel clara, cabello castaño oscuro rapado a los lados, cara rasurada, aretes,
-  // playera negra, cadena dorada, jeans oscuros y botas color miel. Variantes: jersey verde de futbol (sin escudo ni marca) y lentes de sol.
+  // playera negra, cadena dorada, jeans oscuros y botas color miel. Variantes: jersey verde de futbol (sin escudo ni marca), camisa de futbol a rayas azul marino y blanco (rayas), lentes de sol
+  // y paquete de tortillas.
   chago: { tipo: 'humano', reposo: 'sueltos', casco: false, peinado: 'rapado', aretes: 0xdcdce4,
     skin: 0xe8c09c, skinHex: '#e8c09c', nose: 0xd9ad86, shirt: '#232327', pants: 0x2a3550, shoe: 0xc98a3c, suela: 0x3b2a1a, botas: true, belt: 0x22170f, hair: 0x3a2417,
     cadena: 0xe4b53e, legX: 0.14, legW: 0.21, torsoW: 0.6, torsoD: 0.37, browHex: '#3a2417', browThick: 10, ojos: 0.94, sonrisa: 0.12, parpadeo: 0.9,
     atuendos: {
       jersey: { shirt: '#1d8a4e', cuelloV: [0xd22f2f, 0xffffff], cuff: 0xd22f2f, cadena: null },
+      rayas: { shirt: '#f4f4f0', estampado: { tipo: 'rayas', color: '#1b2f4e', rayas: 3, ancho: 0.5 }, cuello: 0x1b2f4e, cuff: 0x1b2f4e, cadena: null },   // camisa de futbol a rayas azul marino y blanco, sin escudo ni marca
       sol: { lentes: 'sol' },
+      tortillas: { tortillas: -1 },   // paquete de tortillas en la mano izquierda (R.tortillas; la coreografía lo muestra u oculta)
     } },
-  // El ayudante: joven (~20 años), larguirucho y un poco encorvado, cuello largo, cara angosta, ojos grandes y boca ancha (muy
+  // Brayan, el ayudante: joven (~20 años), larguirucho y un poco encorvado, cuello largo, cara angosta, ojos grandes y boca ancha (muy
   // expresivo), despeinado; playera de color, mezclilla, tenis y mandil. Audífonos opcionales (atuendo «audifonos»).
-  ayudante: { tipo: 'humano', reposo: 'sueltos', casco: false, peinado: 'despeinado', encorvado: 0.11, cuelloLargo: 0.06, cabezaForma: [0.9, 1.07, 0.95],
+  brayan: { tipo: 'humano', reposo: 'sueltos', casco: false, peinado: 'despeinado', encorvado: 0.11, cuelloLargo: 0.06, cabezaForma: [0.9, 1.07, 0.95],
     ojos: 1.16, cejaAlta: 5, bocaAncha: 1.18, sonrisa: 0.45, nariz: 'chica',
     skin: 0xd3a27a, skinHex: '#d3a27a', nose: 0xc28f68, shirt: '#2a9d8f', pants: 0x3d5f8f, shoe: 0xf2f2ee, belt: 0x3d5f8f, hair: 0x1a1412, mandil: 0xefe9dc,
     legX: 0.11, legW: 0.17, torsoW: 0.48, torsoD: 0.29, piernas: 1.06, browHex: '#1a1412', browThick: 9, parpadeo: 2.1,
@@ -29,7 +32,8 @@ export const ELENCO = {
     gorra: { color: 0x24406e, visera: 0x1b2f52 },
     skin: 0xb57a52, skinHex: '#b57a52', nose: 0xa8684a, shirt: '#b8322f', estampado: { tipo: 'cuadros', colores: ['#1e1e1e', '#f0d9b5'] },
     pants: 0x45597a, shoe: 0x4a3020, botas: true, belt: 0x3a2618, hair: 0x2a1c14,
-    legX: 0.16, legW: 0.24, torsoW: 0.76, torsoD: 0.48, belly: true, browHex: '#2a1c14', sonrisa: 0.3, parpadeo: 1.3 },
+    legX: 0.16, legW: 0.24, torsoW: 0.76, torsoD: 0.48, belly: true, browHex: '#2a1c14', sonrisa: 0.3, parpadeo: 1.3,
+    atuendos: { celular: { celular: -1 } } },   // «celular»: con el celular en la mano izquierda (la derecha queda libre para comer)
   // Oficinista con prisa: delgado y alto, piernas largas, hombros estrechos; cabeza angosta y alta, ojos chicos y juntos,
   // cejas finas levantadas (estrés), ojeras; camisa formal, corbata, gafete, reloj y celular.
   oficinista: { tipo: 'humano', reposo: 'sueltos', casco: false, peinado: 'corto', escala: 1.04, piernas: 1.14, cuelloLargo: 0.04, cabezaForma: [0.84, 1.14, 0.92], redondez: 0.08,
@@ -57,7 +61,8 @@ export const ELENCO = {
     rubor: 0.3, sonrisa: 0.55, nariz: 'chica',
     skin: 0xd8a47c, skinHex: '#d8a47c', nose: 0xc8926a, shirt: '#f4f4f0', cuello: 0xffffff, pants: 0x283a6b, shoe: 0x1d1d1d, belt: 0x283a6b, hair: 0x2b1b12,
     mochila: { color: 0xe2453c, detalle: 0x2f5fbf },
-    legX: 0.12, legW: 0.2, torsoW: 0.56, torsoD: 0.34, browHex: '#2b1b12', browThick: 9, parpadeo: 2.9 },
+    legX: 0.12, legW: 0.2, torsoW: 0.56, torsoD: 0.34, browHex: '#2b1b12', browThick: 9, parpadeo: 2.9,
+    atuendos: { celular: { celular: 1 } } },   // «celular»: con un celular en la mano derecha
   // Estudiante: delgada y de postura relajada; cara ovalada, ojos grandes y algo caídos (cansada), cejas rectas; sudadera con
   // capucha, cola de caballo, mochila y audífonos puestos.
   estudiante: { tipo: 'humano', reposo: 'entrelazadas', casco: false, peinado: 'coleta', monoC: 0xffd166, escala: 0.96, encorvado: 0.06,
@@ -94,6 +99,22 @@ export const ELENCO = {
     mochila: { tipo: 'termica', color: 0x7b4fc4, detalle: 0x4b2c86 }, peinado: 'corto', beard: true, beardC: 0x2a1e17, beardHex: '#2a1e17',
     skin: 0xa06a45, skinHex: '#a06a45', nose: 0x8f5d3b, shirt: '#5b6b3a', pants: 0x3a4f78, shoe: 0x2a2a2a, belt: 0x2a2a2a, hair: 0x2a1e17,
     legX: 0.15, legW: 0.23, torsoW: 0.7, torsoD: 0.46, belly: true, browHex: '#2a1e17', sonrisa: 0.5, parpadeo: 2.0 },
+  // Repartidor 3 (sin voz, «opcional»: solo se construye en los episodios que lo piden en episodio.json → extras): mediano,
+  // casco naranja con franja oscura, mochila térmica naranja, sudadera gris, lentes cuadrados y el celular en la mano.
+  repartidor3: { tipo: 'humano', opcional: true, reposo: 'sueltos', casco: 'moto', hat: 0xe8742a, cascoFranja: 0x2b2b30, viseraC: 0x6f7a86, escala: 1.0,
+    cabezaForma: [1.0, 1.02, 1.0], nariz: 'chica', lentes: 'cuadrados', lentesC: 0x1e1e22, browThick: 9, sonrisa: 0.2,
+    mochila: { tipo: 'termica', color: 0xe8742a, detalle: 0x9c4a14 }, peinado: 'corto', capucha: true, mangaLarga: true, puno: 0x6c7078, celular: 1,
+    skin: 0xc99670, skinHex: '#c99670', nose: 0xb8835e, shirt: '#8a8f98', pants: 0x2b2f38, shoe: 0xf2f2ee, belt: 0x2b2f38, hair: 0x1a1410,
+    legX: 0.13, legW: 0.2, torsoW: 0.56, torsoD: 0.34, browHex: '#1a1410', parpadeo: 0.6 },
+
+  // La vecina («opcional»: solo sale en los episodios donde habla): joven (~25), de la cuadra; cara ovalada, ojos grandes con
+  // pestañas, cejas en arco, labios gruesos, rubor, lunar y aretes dorados; cola de caballo, blusa rosa, jeans, tenis y bolsita.
+  vecina: { tipo: 'humano', opcional: true, reposo: 'cintura', casco: false, peinado: 'coleta', monoC: 0xff6f91, escala: 0.95,
+    redondez: 0.14, cabezaForma: [0.96, 1.03, 0.97], ojos: 1.22, pestanas: true, cejaCurva: true, cejaAlta: 5, browThick: 7, rubor: 0.55,
+    labios: 1.4, lunar: [205, 182], sonrisa: 0.5, aretes: 0xe4b53e, nariz: 'chica',
+    skin: 0xc99470, skinHex: '#c99470', nose: 0xb88262, shirt: '#ff6f91', cuello: 0xffffff, pants: 0x3b5b92, shoe: 0xf4f4f2, belt: 0x6b4a2e, hair: 0x2a1610,
+    bolsa: { lado: 1, color: 0xf2e6d0 },
+    legX: 0.12, legW: 0.17, torsoW: 0.5, torsoD: 0.31, browHex: '#2a1610', parpadeo: 2.1 },
 
   // ---------- de visita (opcional) ----------
   claude: { tipo: 'claude' },

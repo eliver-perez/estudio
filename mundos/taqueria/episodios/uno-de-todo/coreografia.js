@@ -51,7 +51,7 @@ export default function coreografia(ctx) {
   const E = set.esquina, V3 = (a) => new THREE.Vector3(...a), T = (k) => LN[k];
   const TI = tiempos(T);
   // los que no salen en este episodio
-  for (const k of ['ayudante', 'albanil', 'estudiante', 'corredor', 'repartidor1', 'repartidor2', 'claude']) if (cast[k]) cast[k].root.visible = false;
+  for (const k of ['brayan', 'albanil', 'estudiante', 'corredor', 'repartidor1', 'repartidor2', 'claude']) if (cast[k]) cast[k].root.visible = false;
   for (const m of E.motos) m.root.visible = false;
   E.tele.programa('show');
   const SUP = E.puntos.alturaMostrador + 0.018;   // arriba de las tapas de la vaporera

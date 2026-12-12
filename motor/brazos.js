@@ -47,7 +47,8 @@ export function crearBrazos({ THREE, LINES, EPI, sp, SP, envAt, clamp, lerp }) {
   const marco = (R, en, s) => en === 'cabeza' ? R.head : en === 'muslo' ? R.legs[s].hj : R.spine;
   function ik(R, s, obj) {
     _v.set(obj.p[0], obj.p[1], obj.p[2]);
-    if (obj.en !== 'local') {   // 'local': p ya está en coordenadas del torso
+    if (obj.en === 'mundo') R.spine.worldToLocal(_v);   // 'mundo': p es un punto de la escena (P.mano)
+    else if (obj.en !== 'local') {   // 'local': p ya está en coordenadas del torso
       marco(R, obj.en, obj.lado ?? s).localToWorld(_v);
       if (obj.yMundo != null) _v.y = obj.yMundo;   // una altura fija en el mundo (por ejemplo, el respaldo del sillón)
       R.spine.worldToLocal(_v);
@@ -100,6 +101,21 @@ export function crearBrazos({ THREE, LINES, EPI, sp, SP, envAt, clamp, lerp }) {
     // el codo: hacia donde ya apuntaba; si la mano va a la cara, abajo y hacia afuera (así el antebrazo no cruza la cabeza)
     const polo = cara ? [s * 0.5, -1, 0.9] : (_c.sub(R.arms[s].sh.position), [_c.x, _c.y, _c.z]);
     return ik(R, s, { en: 'local', p: [_h.x, _h.y, _h.z], polo });
+  }
+
+  // dónde quedan los labios y la superficie de la cara enfrente de ellos, medidos con las piezas reales de la cabeza (en sus
+  // coordenadas): la boca está dibujada a ~0.17 de altura; lo que sobresale a esa altura (nariz, mandíbula, bigote) empuja
+  // el frente. Devuelve la palma: frente + media mano + un margen chico. Se mide una vez por personaje.
+  const _mi = new THREE.Matrix4(), _mm = new THREE.Matrix4();
+  function frenteBoca(R) {
+    if (R._frenteBoca) return R._frenteBoca;
+    const h = R.head; h.updateWorldMatrix(true, true); _mi.copy(h.matrixWorld).invert();
+    const Y = 0.17; let z = 0.3;
+    h.traverse(o => { if (!o.isMesh || !o.visible) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const b = o.geometry.boundingBox.clone().applyMatrix4(_mm.multiplyMatrices(_mi, o.matrixWorld));
+      if (b.min.y < Y + 0.07 && b.max.y > Y - 0.07 && Math.abs((b.min.x + b.max.x) / 2) < 0.2) z = Math.max(z, b.max.z); });
+    const esc = h.scale.z || 1;   // la mano mide lo mismo aunque la cabeza esté escalada
+    return (R._frenteBoca = { y: Y, z: z + (MANO + 0.012) / esc });
   }
 
   // mezcla dos objetivos de IK por la POSICIÓN de la palma (mezclar ángulos haría que la mano cruzara el cuerpo)
@@ -207,6 +223,13 @@ export function crearBrazos({ THREE, LINES, EPI, sp, SP, envAt, clamp, lerp }) {
     cabeza1: { brazos: (R, s, c) => s === c.main ? { en: 'cabeza', p: [s * 0.4, 0.42, 0.02], polo: [s, 0.1, -0.4], muneca: -0.3 } : null },
     // pensar: la mano en la barbilla
     barbilla: { brazos: (R, s, c) => s === c.main ? { en: 'cabeza', p: [s * 0.03, 0.05, 0.37], polo: [s * 0.5, -1, 0.9], muneca: -0.35 } : null, cuerpo: { tilt: 0.08 } },
+    // «shhh»: la mano frente a los labios, apoyada en la superficie de la cara (nariz, mandíbula y bigote incluidos), nunca adentro
+    shh: { brazos: (R, s, c) => { if (s !== c.main) return null; const b = frenteBoca(R); return { en: 'cabeza', p: [s * 0.02, b.y, b.z], polo: [s * 0.6, -1, 0.9], muneca: -0.3 }; } },
+    // el dedo en alto («nomás doraditos, ¿eh?»): la mano arriba, a un lado de la cabeza y un poco al frente
+    dedo: { brazos: (R, s, c) => s === c.main ? { en: 'cabeza', p: [s * 0.26, 0.4, 0.38], polo: [s, -1, 0.2], muneca: -0.5 } : null },
+    // suplicar («¡perdóname!»): las palmas juntas frente al pecho, con un temblorcito de ruego; la cabeza un poco ladeada
+    suplicar: { dos: true, solo: 'suave', brazos: (R, s, c) => { const { frente } = medidas(R), u = Math.sin((c.t - c.a) * 7) * 0.012;
+      return { en: 'spine', p: [s * 0.05, 0.52 + u, frente + 0.16], polo: [s, -1, 0.1], muneca: -1.0 }; }, cuerpo: { tilt: 0.1, nod: 0.06 } },
     caidos: { brazos: () => null, cuerpo: { hombros: -0.03 } },
     alivio: { brazos: () => null, cuerpo: { alivio: true } },
     nada: { brazos: () => null },
@@ -225,7 +248,7 @@ export function crearBrazos({ THREE, LINES, EPI, sp, SP, envAt, clamp, lerp }) {
     }
   }
   // Con un brazo ocupado por la coreografía solo se agregan gestos discretos de una mano.
-  const DE_UNA_MANO = new Set(['curioso', 'boca', 'ojo', 'secreto', 'cintura', 'caidos', 'alivio', 'nada', 'reloj', 'celular', 'barbilla']);
+  const DE_UNA_MANO = new Set(['curioso', 'boca', 'ojo', 'secreto', 'shh', 'dedo', 'cintura', 'caidos', 'alivio', 'nada', 'reloj', 'celular', 'barbilla']);
 
   // El tono activo de quien habla: { nombre, a, b, h } (a–b: el tramo de la línea con ese tag).
   function tonoEn(who, t) {
@@ -267,6 +290,7 @@ export function crearBrazos({ THREE, LINES, EPI, sp, SP, envAt, clamp, lerp }) {
     }
     // 2) ¿reposo o gesto de la coreografía?
     const rep = { 1: enReposo(crudo[1], sentado, acostado), [-1]: enReposo(crudo[-1], sentado, acostado) };
+    for (const s of [1, -1]) if (P.mano?.[s]) rep[s] = { si: false, atras: 0 };   // P.mano: ese brazo lo ocupa la coreografía
     for (const s of [1, -1]) if (rep[s].atras && E.quieto[s] > 12) rep[s].atras = 0;   // una anticipación que se queda puesta ya no es anticipación
     // 3) gesto automático según el tono (o el que fuerce P.gesto)
     let gesto = null, gc = null;
@@ -313,7 +337,11 @@ export function crearBrazos({ THREE, LINES, EPI, sp, SP, envAt, clamp, lerp }) {
     for (const s of [1, -1]) {
       let G, muneca = 0, enGesto = false;
       const og = objetivoGesto[s];
-      if (P.taparseCara && TAPA[s]) { G = sinAtravesar(R, s, ik(R, s, TAPA_IK)); muneca = TAPA_IK.muneca; enGesto = true; }
+      const mm = P.mano?.[s];
+      if (mm) {   // P.mano = { 1: { punto: [x, y, z], polo, muneca } }: la palma a ese punto de la escena (IK)
+        R.spine.updateWorldMatrix(true, false);
+        G = sinAtravesar(R, s, ik(R, s, { en: 'mundo', p: mm.punto ?? mm, polo: mm.polo ?? [s * 0.6, -1, -0.2] })); muneca = mm.muneca ?? 0;
+      } else if (P.taparseCara && TAPA[s]) { G = sinAtravesar(R, s, ik(R, s, TAPA_IK)); muneca = TAPA_IK.muneca; enGesto = true; }
       else if (og && og.ob) {
         G = og.ob.ang ? og.ob.ang.slice() : ik(R, s, og.ob); muneca = og.ob.muneca ?? 0; enGesto = true;
         if (og.escala !== 1) { G[0] *= og.escala; G[1] *= og.escala; }

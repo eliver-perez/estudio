@@ -12,7 +12,9 @@ export async function lineaTiempo({ dir, build, datos }) {
     const src = path.join(dir, 'voces', l.archivo);
     if (!fs.existsSync(src)) throw new Error(`Falta la voz ${l.archivo} en ${rel(dir)}/voces/`);
     const wav = path.join(vozDir, `${l.id}.wav`);
-    await ffmpeg(['-i', src, '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse', '-ar', String(SR), '-ac', '1', wav]);
+    // cortarEn (opcional, segundos): la voz se corta en seco ahí (por ejemplo, la tele que se apaga a media palabra)
+    const corte = l.cortarEn != null ? `,atrim=0:${l.cortarEn},afade=t=out:st=${Math.max(0, l.cortarEn - 0.012)}:d=0.012` : '';
+    await ffmpeg(['-i', src, '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse' + corte, '-ar', String(SR), '-ac', '1', wav]);
     const a = await leerPCM(wav); const hop = Math.floor(SR / 30); const env = [];
     for (let i = 0; i < a.length; i += hop) { let s = 0; const e = Math.min(a.length, i + hop); for (let j = i; j < e; j++) s += a[j] * a[j]; env.push(Math.sqrt(s / (e - i))); }
     const mx = Math.max(...env) || 1; const d = a.length / SR;

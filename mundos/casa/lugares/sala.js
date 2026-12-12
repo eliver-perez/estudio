@@ -5,6 +5,8 @@
 // actualizarLuz() y la utilería que la coreografía puede usar: puerta (con bisagra), cajas (ocultas) y puntos.
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { dibujarFutbol } from '../../../motor/futbol.js';
+import { dibujarTelenovela } from '../../../motor/telenovela.js';
 
 export function construirSala({ THREE, RoundedBoxGeometry, scene, renderer }) {
 const raiz = new THREE.Group(); scene.add(raiz);
@@ -325,9 +327,51 @@ const luzTele = new THREE.PointLight(0x9fc4ff, 0, 5.5, 1.4); luzTele.visible = f
 const ropa = new THREE.Group(); ropa.visible = false; raiz.add(ropa);   // ropa doblada sobre la mesita
 [[0x6fa8dc, 0], [0xf2c14e, 0.045], [0xe76f51, 0.09], [0xf4f1ea, 0.135]].forEach(([c, y], i) => add(rbox(0.32, 0.045, 0.26, 0.015), M(c, 0.9), ropa, [-0.24 + (i % 2) * 0.015, ALTURA_MESA + 0.023 + y, MESA[1] + 0.02], [0, 0.1 * (i - 1.5), 0]));
 const ESCENAS_TELE = [['#3d8bd9', '#f6c443'], ['#e85d75', '#ffe8a3'], ['#43aa8b', '#f9f7f3'], ['#7b5ea7', '#ffb86b']];
+// Partido de futbol (opcional): tele.programa('futbol', { jugadas: [{ t, gol }], apagar }). Toma de transmisión desde arriba de la
+// tribuna: la cancha con franjas, la portería a la derecha y dos equipos sin escudos (rojo y azul), con un marcador genérico.
+// Cada jugada dura 3 s y termina en el segundo t: el delantero rojo se lleva el balón, se quita a dos defensas y dispara;
+// con gol: false el balón se va por encima del travesaño, con gol: true entra. Entre jugadas, toques en medio campo.
+// apagar (opcional): en ese segundo la tele se apaga (un destello que se cierra en una raya y luego negro; su luz se apaga).
+// También sirve con el programa de siempre: tele.programa('show', { apagar }).
+const FUT = { jugadas: [], apagar: Infinity };   // el dibujo del partido está en motor/futbol.js
+const NOVELA = { desde: 0, planos: undefined };   // programa('telenovela'): ver tele.programa
+// la tele apagándose: un destello que se cierra en una raya y luego negro (off = segundos desde que se apagó)
+function teleApagada(g, w, h, off) {
+  g.fillStyle = '#050506'; g.fillRect(0, 0, w, h);
+  if (off < 0.12) { const k = 1 - off / 0.12; g.fillStyle = `rgba(255,255,255,${k})`; g.fillRect(0, h / 2 - 1 - 40 * k, w, 2 + 80 * k); }
+}
 const tele = {
+  modo: 'show',
+  // programa('futbol', { jugadas, apagar }): ver arriba. Sin llamarlo, el programa de siempre.
+  // programa('telenovela', { desde, planos, apagar }): la telenovela de motor/telenovela.js desde el segundo «desde» (antes, el
+  // programa de siempre); planos: [[segundo, tipo], …] en segundos del episodio (0 los dos, 1 él, 2 ella, 3 los ojos de ella).
+  programa(m, { jugadas = [], apagar = Infinity, desde = 0, planos } = {}) { tele.modo = m; FUT.jugadas = jugadas; FUT.apagar = apagar; NOVELA.desde = desde; NOVELA.planos = planos; },
   // dibuja el programa (escenas inventadas que cambian cada ~1.3 s, con un presentador de caricatura) y mueve la luz
   actualizar(t) {
+    if (tele.modo === 'futbol') {
+      const g = programa.getContext('2d'), w = 256, h = 144, off = t - FUT.apagar;
+      if (off < 0) dibujarFutbol(g, w, h, t, FUT);
+      else teleApagada(g, w, h, off);
+      texPrograma.needsUpdate = true;
+      luzTele.intensity = off < 0 ? 2.0 * (0.85 + 0.15 * Math.sin(t * 7.3) * Math.sin(t * 3.1)) : off < 0.12 ? 2.5 * (1 - off / 0.12) : 0;
+      luzTele.color.set(0x9fdca0).lerp(new THREE.Color(0xffffff), 0.5);
+      return;
+    }
+    if (tele.modo === 'telenovela' && t >= NOVELA.desde) {   // la telenovela; su luz, del color del plano, baja en cada corte
+      const g = programa.getContext('2d'), off = t - FUT.apagar;
+      if (off < 0) {
+        const { hue, brillo } = dibujarTelenovela(g, 256, 144, t - NOVELA.desde, { planos: NOVELA.planos?.map(([s, tipo]) => [s - NOVELA.desde, tipo]) });
+        luzTele.intensity = 2.0 * brillo; luzTele.color.setHSL(((hue - 15) % 360) / 360, 0.75, 0.6);
+      } else { teleApagada(g, 256, 144, off); luzTele.intensity = off < 0.12 ? 2.5 * (1 - off / 0.12) : 0; }
+      texPrograma.needsUpdate = true;
+      return;
+    }
+    if (t >= FUT.apagar) {   // programa('show', { apagar }): el programa de siempre, que se apaga en ese segundo
+      const off = t - FUT.apagar;
+      teleApagada(programa.getContext('2d'), 256, 144, off); texPrograma.needsUpdate = true;
+      luzTele.intensity = off < 0.12 ? 2.5 * (1 - off / 0.12) : 0;
+      return;
+    }
     const g = programa.getContext('2d'), k = Math.floor(t / 1.3), [fondo, figura] = ESCENAS_TELE[(k * 7 + 3) % 4], w = 256, h = 144;
     g.fillStyle = fondo; g.fillRect(0, 0, w, h);
     g.fillStyle = 'rgba(255,255,255,0.18)'; for (let i = 0; i < 5; i++) g.fillRect(((i * 61 + k * 37) % 300) - 20, 18 + i * 22, 60, 10);
