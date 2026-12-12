@@ -1,0 +1,25 @@
+{
+  "titulo": "El que pide sin nada",
+  "inicio": 2.4,
+  "colaFinal": 3.2,
+  "musicaDesde": 0,
+  "notas": "Escena única: la esquina de día. El albañil (con casco) come en una de las mesas rojas desde el principio. El corredor llega trotando y se queda trotando en su lugar frente al mostrador, viendo su reloj. Chago sirve la charola de deshebrada de buen humor; con «sin tortilla» se congela con las pinzas en el aire. Después de la 08, Chago suspira y quita los tacos de la charola uno por uno (charolas.tacos fuera) y pone en el mostrador la charola vacía. Remate en silencio: Chago hace a un lado la charola vacía y sirve dos llenas; el corredor come feliz, ya sin trotar; el albañil levanta su taco como brindando; Chago pone los ojos en blanco. Sin Brayan ni Claude. Sin moraleja. Música del radio: el arranque (0 s), con energía para la llegada trotando; el anterior (lo-de-siempre) usó 98.",
+  "escenas": [
+    { "desde": "01", "lugar": "esquina", "hora": "dia" }
+  ],
+  "atuendos": { "albanil": ["casco"] },
+  "lineas": [
+    { "id": "01", "quien": "corredor", "archivo": "01_corredor.mp3", "texto": "¡Ocho kilómetros, jefe! Ahora sí me merezco unos tacos.", "textoVoz": "[out of breath] [proud] ¡Ocho kilómetros, jefe! Ahora sí me merezco unos tacos.", "pausaAntes": 1.0, "nota": "llega trotando y sigue trotando en su lugar, viendo su reloj" },
+    { "id": "02", "quien": "chago", "archivo": "02_chago.mp3", "texto": "¡Eso, campeón! ¿De cuál le doy?", "textoVoz": "[cheerful] ¡Eso, campeón! ¿De cuál le doy?", "nota": "pinzas en mano, junto a la vaporera" },
+    { "id": "03", "quien": "corredor", "archivo": "03_corredor.mp3", "texto": "De deshebrada. Pero sin cebolla, sin cilantro y sin salsa.", "textoVoz": "[confident] De deshebrada. Pero sin cebolla, sin cilantro y sin salsa." },
+    { "id": "04", "quien": "chago", "archivo": "04_chago.mp3", "texto": "¡Sale! Así, solitos.", "textoVoz": "[cheerful] ¡Sale! Así, solitos.", "nota": "sirve la charola, de buen humor" },
+    { "id": "05", "quien": "corredor", "archivo": "05_corredor.mp3", "texto": "¡Ah! Y sin tortilla, por favor. Ando a dieta.", "textoVoz": "[casual] ¡Ah! Y sin tortilla, por favor. Ando a dieta." },
+    { "id": "06", "quien": "chago", "archivo": "06_chago.mp3", "texto": "¿Sin tortilla?… ¿Entonces qué quiere, joven?", "textoVoz": "[confused] ¿Sin tortilla?… [incredulous] ¿Entonces qué quiere, joven?", "pausaAntes": 1.1, "nota": "antes de hablar, congelado con las pinzas en el aire" },
+    { "id": "07", "quien": "corredor", "archivo": "07_corredor.mp3", "texto": "Pues nomás la carne… pero sin grasita.", "textoVoz": "[innocent] Pues nomás la carne… pero sin grasita." },
+    { "id": "08", "quien": "albanil", "archivo": "08_albanil.mp3", "texto": "Pues mejor pide un taco sin taco, mi chavo.", "textoVoz": "[laughs] Pues mejor pide un taco sin taco, mi chavo.", "pausaDespues": 2.2, "nota": "desde la mesa, riéndose, con un taco en la mano. Después: Chago suspira y quita los tacos uno por uno" },
+    { "id": "09", "quien": "chago", "archivo": "09_chago.mp3", "texto": "Ahí le va: una orden de nada.", "textoVoz": "[deadpan] Ahí le va: una orden de nada.", "nota": "pone en el mostrador la charola vacía" },
+    { "id": "10", "quien": "corredor", "archivo": "10_corredor.mp3", "texto": "¡Perfecto! … Oiga, ¿y los del señor con qué son?", "textoVoz": "[happy] ¡Perfecto! … [curious] Oiga, ¿y los del señor con qué son?", "nota": "voltea a ver el taco del albañil" },
+    { "id": "11", "quien": "chago", "archivo": "11_chago.mp3", "texto": "Con todo, joven. Con todo.", "textoVoz": "[deadpan] Con todo, joven. Con todo.", "nota": "ojos entrecerrados" },
+    { "id": "12", "quien": "corredor", "archivo": "12_corredor.mp3", "texto": "Mmm… deme dos órdenes de esas. Mañana corro otros ocho kilómetros.", "textoVoz": "[thoughtful] Mmm… [cheerful] deme dos órdenes de esas. Mañana corro otros ocho kilómetros.", "pausaDespues": 3.2, "nota": "Remate en silencio: Chago hace a un lado la charola vacía y sirve dos llenas; el corredor come feliz, ya sin trotar; el albañil levanta su taco brindando; Chago pone los ojos en blanco. Bajar la música" }
+  ]
+}
