@@ -1,0 +1,20 @@
+{
+  "titulo": "La salsa que no pica",
+  "inicio": 2.4,
+  "colaFinal": 2.4,
+  "musicaDesde": 98,
+  "notas": "Escena única: la esquina de día. El trailero come en el mostrador y dice que la salsa no pica; Chago, ofendido, saca de debajo del mostrador el molcajete con «la de la casa». El trailero presume, se come una cucharada enorme, se queda tieso, se pone rojo y suda (efecto nuevo de cara roja y sudor). Echa una llamarada por la boca, pide agua entre bocanaditas de fuego… y aun así pide otra orden «con esa». Remate: rojo y sudando, comiendo, con una bocanadita de fuego en cada mordida; Chago sorprendido. Sin Brayan ni Claude. Sin moraleja. Música del radio: fragmento de 98 s (tranquilo), distinto al de promocion-de-gol (30).",
+  "escenas": [
+    { "desde": "01", "lugar": "esquina", "hora": "dia" }
+  ],
+  "lineas": [
+    { "id": "01", "quien": "trailero", "archivo": "01_trailero.mp3", "texto": "Esta salsa no pica nada. ¿No tienes algo de a de veras?", "textoVoz": "[disappointed] Esta salsa no pica nada. ¿No tienes algo de a de veras?", "nota": "prueba un taco, decepcionado" },
+    { "id": "02", "quien": "chago", "archivo": "02_chago.mp3", "texto": "¿Que no pica? Ahorita le traigo la de la casa, patrón.", "textoVoz": "[offended] ¿Que no pica? Ahorita le traigo la de la casa, patrón.", "nota": "ofendido; saca el molcajete de debajo del mostrador" },
+    { "id": "03", "quien": "chago", "archivo": "03_chago.mp3", "texto": "Nomás tantita, ¿eh? Esa es para valientes.", "textoVoz": "[mischievously] Nomás tantita, ¿eh? Esa es para valientes.", "nota": "lo pone enfrente con mucho cuidado, con el dedo en alto" },
+    { "id": "04", "quien": "trailero", "archivo": "04_trailero.mp3", "texto": "¡Bah! Esto pa' mí no es nada.", "textoVoz": "[confident] ¡Bah! Esto pa' mí no es nada.", "pausaDespues": 5.5, "nota": "se sirve una cucharada enorme y se la come de un bocado. Pausa: silencio; se queda tieso, se pone rojo poco a poco, suda… y echa una llamarada por la boca" },
+    { "id": "05", "quien": "chago", "archivo": "05_chago.mp3", "texto": "¿Qué tal? ¿Ya pica?", "textoVoz": "[amused] ¿Qué tal? ¿Ya pica?", "nota": "con una sonrisita" },
+    { "id": "06", "quien": "trailero", "archivo": "06_trailero.mp3", "texto": "Poquito… ¡agua! ¡Agua, por favor!", "textoVoz": "[strained] Poquito… [panicked] ¡agua! ¡Agua, por favor!", "nota": "voz quebrada; con cada «¡agua!» le sale una bocanadita de fuego" },
+    { "id": "07", "quien": "chago", "archivo": "07_chago.mp3", "texto": "¿No que muy valiente?", "textoVoz": "[laughs] ¿No que muy valiente?", "nota": "se ríe, cruzado de brazos" },
+    { "id": "08", "quien": "trailero", "archivo": "08_trailero.mp3", "texto": "Sí… pero dame otra orden. Con esa.", "textoVoz": "[out of breath] Sí… pero dame otra orden. Con esa.", "pausaDespues": 4.0, "nota": "rojo y sudando, señala el molcajete. Remate: Chago, sorprendido, le sirve; el trailero sigue comiendo, con una bocanadita de fuego en cada mordida" }
+  ]
+}
