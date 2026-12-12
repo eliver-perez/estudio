@@ -1,0 +1,24 @@
+{
+  "titulo": "Lo de siempre",
+  "inicio": 2.4,
+  "colaFinal": 3.2,
+  "musicaDesde": 98,
+  "notas": "Escena única: la esquina de tarde. El albañil (con casco, viene de la obra) llega muy seguro y pide «lo de siempre»; Chago no lo reconoce pero por orgullo no lo admite y adivina cada vez con más miedo (suda). El albañil nunca dice su nombre. Remate: «es la primera vez que vengo, pero así se pide en todos lados»; el albañil se va a la mesa con la charola y Chago, en silencio, escribe en el pizarrón «LO DE SIEMPRE: $85»; el albañil levanta el pulgar. Sin Brayan ni Claude. Sin moraleja. Música del radio: fragmento de 98 s (tranquilo), distinto al de la-nota (155).",
+  "escenas": [
+    { "desde": "01", "lugar": "esquina", "hora": "tarde" }
+  ],
+  "atuendos": { "albanil": ["casco"] },
+  "lineas": [
+    { "id": "01", "quien": "albanil", "archivo": "01_albanil.mp3", "texto": "¡Quiubo, compa! Lo de siempre.", "textoVoz": "[cheerful] ¡Quiubo, compa! Lo de siempre.", "nota": "llega caminando y se recarga en el mostrador, muy seguro" },
+    { "id": "02", "quien": "chago", "archivo": "02_chago.mp3", "texto": "¡Quiubo, patrón! …Lo de siempre, claro.", "textoVoz": "[friendly] ¡Quiubo, patrón! [hesitant] …Lo de siempre, claro.", "pausaAntes": 1.2, "nota": "antes de hablar se le queda viendo con los ojos entrecerrados: no lo reconoce; sonríe" },
+    { "id": "03", "quien": "chago", "archivo": "03_chago.mp3", "texto": "¿Cuatro de deshebrada… con todo?", "textoVoz": "[unsure] ¿Cuatro de deshebrada… con todo?", "nota": "tanteando, toma una charola" },
+    { "id": "04", "quien": "albanil", "archivo": "04_albanil.mp3", "texto": "¿Cuatro? ¿Pos qué, me ves enfermo?", "textoVoz": "[laughs] ¿Cuatro? ¿Pos qué, me ves enfermo?", "nota": "se ríe" },
+    { "id": "05", "quien": "chago", "archivo": "05_chago.mp3", "texto": "¡No, cómo cree! Cinco… de chicharrón.", "textoVoz": "[nervous] ¡No, cómo cree! Cinco… de chicharrón.", "nota": "abre la vaporera, ya nervioso" },
+    { "id": "06", "quien": "albanil", "archivo": "06_albanil.mp3", "texto": "Ay, jefe… ¿ya se te olvidó?", "textoVoz": "[teasing] Ay, jefe… ¿ya se te olvidó?", "nota": "gesto «dedo»: nomás…, ¿eh?" },
+    { "id": "07", "quien": "chago", "archivo": "07_chago.mp3", "texto": "¿Olvidar? ¡Jamás! Tres de papa, dos de frijol, uno de chicharrón… todos de harina.", "textoVoz": "[defensive] ¿Olvidar? ¡Jamás! [nervous] Tres de papa, dos de frijol, uno de chicharrón… todos de harina.", "nota": "le empieza a salir sudor" },
+    { "id": "08", "quien": "albanil", "archivo": "08_albanil.mp3", "texto": "Ahí vas… ahí vas…", "textoVoz": "[thoughtful] Ahí vas… ahí vas…", "nota": "mano en la barbilla, como quien evalúa" },
+    { "id": "09", "quien": "chago", "archivo": "09_chago.mp3", "texto": "¿Con salsa verde? ¿Bien doraditos? ¿Y su refresquito?", "textoVoz": "[hopeful] ¿Con salsa verde? [eager] ¿Bien doraditos? ¿Y su refresquito?", "nota": "sudando, con cara de miedo, pone la charola en el mostrador" },
+    { "id": "10", "quien": "albanil", "archivo": "10_albanil.mp3", "texto": "¡Eso!", "textoVoz": "[excited] ¡Eso!", "pausaDespues": 0.8, "nota": "Chago respira aliviado" },
+    { "id": "11", "quien": "albanil", "archivo": "11_albanil.mp3", "texto": "Es la primera vez que vengo, pero así se pide en todos lados.", "textoVoz": "[cheerful] Es la primera vez que vengo, pero así se pide en todos lados.", "pausaDespues": 4.5, "nota": "toma la charola, contento, y se va a la mesa. Remate en silencio: Chago se le queda viendo, voltea y escribe con gis en el pizarrón «LO DE SIEMPRE: $85»; el albañil levanta el pulgar desde la mesa. Bajar la música" }
+  ]
+}
