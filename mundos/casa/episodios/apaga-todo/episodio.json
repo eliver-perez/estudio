@@ -1,0 +1,76 @@
+{
+  "titulo": "Apaga todo",
+  "inicio": 2.4,
+  "colaFinal": 3.2,
+  "notas": "Escena única: la sala al anochecer, con la puerta del pasillo. El niño hace la tarea en la mesita con la tele prendida. El papá, ya de salida a dormir, dice «Alexia, apaga todo» y ella lo toma al pie de la letra: apagón, tele, internet, refri… y al final se apaga a sí misma a media palabra («Buenas no…», cortarEn 5.3 en la 07, a media «no»). Remate: las siluetas contra la ventana miran a Alexia apagada y el papá se tapa la cara. Sin Claude y sin moraleja.",
+  "escenas": [
+    {
+      "desde": "01",
+      "lugar": "sala",
+      "hora": "anochecer"
+    }
+  ],
+  "lineas": [
+    {
+      "id": "01",
+      "quien": "papa",
+      "archivo": "01_papa.mp3",
+      "texto": "Ya me voy a dormir. Alexia, apaga todo.",
+      "textoVoz": "[tired] Ya me voy a dormir. Alexia, apaga todo."
+    },
+    {
+      "id": "02",
+      "quien": "alexia",
+      "archivo": "02_alexia.mp3",
+      "texto": "¡Entendido! Apagando todo.",
+      "textoVoz": "[cheerful] ¡Entendido! Apagando todo.",
+      "pausaAntes": 0.4,
+      "pausaDespues": 1.0
+    },
+    {
+      "id": "03",
+      "quien": "nino",
+      "archivo": "03_nino.mp3",
+      "texto": "¡Oigan! ¡Se fue el internet! ¡Mi tarea!",
+      "textoVoz": "[panicked] ¡Oigan! ¡Se fue el internet! [shouting] ¡Mi tarea!"
+    },
+    {
+      "id": "04",
+      "quien": "alexia",
+      "archivo": "04_alexia.mp3",
+      "texto": "Internet, apagado. Refri, apagado.",
+      "textoVoz": "[proud] Internet, apagado. Refri, apagado."
+    },
+    {
+      "id": "05",
+      "quien": "mama",
+      "archivo": "05_mama.mp3",
+      "texto": "¿¡El refri!? ¡Se va a derretir mi helado!",
+      "textoVoz": "[shocked] ¿¡El refri!? [panicked] ¡Se va a derretir mi helado!"
+    },
+    {
+      "id": "06",
+      "quien": "papa",
+      "archivo": "06_papa.mp3",
+      "texto": "Alexia, ya fue suficiente.",
+      "textoVoz": "[sighs] Alexia, ya fue suficiente."
+    },
+    {
+      "id": "07",
+      "quien": "alexia",
+      "archivo": "07_alexia.mp3",
+      "texto": "¡Ya casi termino! Solo falta… yo. Apagándome… Buenas no…",
+      "textoVoz": "[cheerful] ¡Ya casi termino! Solo falta… yo. [calm] Apagándome… Buenas no…",
+      "pausaDespues": 1.4,
+      "cortarEn": 5.3
+    },
+    {
+      "id": "08",
+      "quien": "nino",
+      "archivo": "08_nino.mp3",
+      "texto": "Papá… ¿y ahora qué prendemos primero?",
+      "textoVoz": "[nervous] Papá… ¿y ahora qué prendemos primero?",
+      "pausaDespues": 1.6
+    }
+  ]
+}
