@@ -1,0 +1,26 @@
+{
+  "titulo": "Sin prisa",
+  "inicio": 2.4,
+  "colaFinal": 2.4,
+  "musicaDesde": 203,
+  "notas": "Escena única: la esquina de día (en la mañana). El oficinista llega con prisa porque su camión pasa en cinco minutos, y todo sale lento: la vaporera casi sin vapor, no hay salsa y Brayan cuenta mal el cambio. El camión se acerca, pasa por la calle sin detenerse y se va. Remate: el oficinista se sienta en la mesa, se quita el reloj y lo guarda; detrás, la vaporera por fin echa una nube enorme de vapor. Sin Claude. Sin moraleja. Faltan en el motor: un camión de pasajeros que pasa por la calle y un nivel de vapor ajustable en la vaporera. Música del radio: fragmento de 203 s (neutro), distinto al de los episodios anteriores.",
+  "escenas": [
+    { "desde": "01", "lugar": "esquina", "hora": "dia" }
+  ],
+  "lineas": [
+    { "id": "01", "quien": "oficinista", "archivo": "01_oficinista.mp3", "texto": "Tres de chicharrón, traigo prisa, que mi camión pasa en cinco minutos.", "textoVoz": "[hurried] Tres de chicharrón, traigo prisa, que mi camión pasa en cinco minutos.", "nota": "llega casi corriendo, ve el reloj" },
+    { "id": "02", "quien": "chago", "archivo": "02_chago.mp3", "texto": "¡Sale y vale, joven! Nomás que la vaporera anda medio fría.", "textoVoz": "[cheerful] ¡Sale y vale, joven! [sheepish] Nomás que la vaporera anda medio fría.", "nota": "abre una tapa: sale apenas un hilito de vapor" },
+    { "id": "03", "quien": "oficinista", "archivo": "03_oficinista.mp3", "texto": "¿Fría? No le hace, nomás apúrele.", "textoVoz": "[impatient] ¿Fría? No le hace, nomás apúrele.", "nota": "tamborilea en el mostrador" },
+    { "id": "04", "quien": "chago", "archivo": "04_chago.mp3", "texto": "Brayan, pásame la salsa roja.", "textoVoz": "[calm] Brayan, pásame la salsa roja." },
+    { "id": "05", "quien": "brayan", "archivo": "05_brayan.mp3", "texto": "Se acabó, jefe. Y la verde… también.", "textoVoz": "[sheepish] Se acabó, jefe. Y la verde… también.", "nota": "voltea la botella; cae una gota" },
+    { "id": "06", "quien": "oficinista", "archivo": "06_oficinista.mp3", "texto": "Pasa en tres minutos, así sin salsa, no hay problema.", "textoVoz": "[anxious] Pasa en tres minutos, así sin salsa, no hay problema.", "nota": "ve el reloj" },
+    { "id": "07", "quien": "chago", "archivo": "07_chago.mp3", "texto": "Ahí le van, calientitos… bueno, tibiecitos.", "textoVoz": "[proud] Ahí le van, calientitos… [awkward] bueno, tibiecitos.", "nota": "pone la charola en el mostrador" },
+    { "id": "08", "quien": "oficinista", "archivo": "08_oficinista.mp3", "texto": "Cóbrame, te doy de quinientos.", "textoVoz": "[hurried] Cóbrame, te doy de quinientos.", "nota": "saca el billete y se lo da a Brayan" },
+    { "id": "09", "quien": "brayan", "archivo": "09_brayan.mp3", "texto": "Son sesenta… entonces le doy… cuatrocientos… ¿y cuánto me dio?", "textoVoz": "[thinking] Son sesenta… entonces le doy… cuatrocientos… [confused] ¿y cuánto me dio?", "nota": "cuenta con los dedos, ve el billete y se le olvida" },
+    { "id": "10", "quien": "oficinista", "archivo": "10_oficinista.mp3", "texto": "¡Quinientos! ¡Ya viene llegando el camión!", "textoVoz": "[frustrated] ¡Quinientos! [panicked] ¡Ya viene llegando el camión!", "nota": "contesta y voltea a la calle: el camión se ve a lo lejos" },
+    { "id": "11", "quien": "brayan", "archivo": "11_brayan.mp3", "texto": "Ah, pues entonces… cuatrocientos treinta y… ¿cinco?", "textoVoz": "[slowly] Ah, pues entonces… cuatrocientos treinta y… ¿cinco?", "nota": "cuenta las monedas una por una, muy despacio" },
+    { "id": "12", "quien": "chago", "archivo": "12_chago.mp3", "texto": "Cuarenta, Brayan, son cuatrocientos cuarenta.", "textoVoz": "[firm] Cuarenta, Brayan, son cuatrocientos cuarenta.", "pausaDespues": 1.0, "nota": "le quita el cambio y se lo da al oficinista en un solo movimiento" },
+    { "id": "13", "quien": "oficinista", "archivo": "13_oficinista.mp3", "texto": "…Ya se fue.", "textoVoz": "[deadpan] …Ya se fue.", "pausaAntes": 2.5, "nota": "agarra la charola y voltea; el camión pasa por la calle sin detenerse. Lo dice sin expresión, con la charola en la mano" },
+    { "id": "14", "quien": "chago", "archivo": "14_chago.mp3", "texto": "Al rato pasa otro, joven… ¿le sirvo otra orden?", "textoVoz": "[cheerful] Al rato pasa otro, joven… [upbeat] ¿le sirvo otra orden?", "pausaDespues": 6.0, "nota": "Remate: el oficinista se sienta en la mesa, se quita el reloj y lo guarda en la bolsa; detrás, la vaporera por fin echa una nube enorme de vapor" }
+  ]
+}
