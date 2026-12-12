@@ -1,0 +1,22 @@
+{
+  "titulo": "Doraditos",
+  "inicio": 2.4,
+  "colaFinal": 2.4,
+  "musicaDesde": 155,
+  "atuendos": { "chago": ["tortillas"] },
+  "notas": "Escena única: la esquina de mañana. Chago deja a Brayan cuidando la plancha («nomás doraditos») y se va por tortillas; en la tele chica empieza una telenovela y Brayan se queda hipnotizado mientras los tacos se queman. Llega el trailero y también se queda viendo la tele. Chago regresa, levanta un taco carbonizado que se le desmorona en la mano… y también se queda viendo. Sin Claude. Sin moraleja. Puesta en escena: dentro del carrito nunca hay más de dos personas. Brayan está adentro, junto a la plancha. Chago sale y, al regresar, se queda en la entrada lateral con el paquete de tortillas, sin meterse al fondo. El trailero NUNCA entra al carrito: está afuera, frente al mostrador, y ve la tele por encima del hombro de Brayan. La telenovela no tiene diálogo con palabras: música dramática y voces ininteligibles, todo genérico. Plano clave: desde afuera, a la espalda del trailero, viendo la tele al fondo, a Brayan de frente hipnotizado y el humo de la plancha. Música del radio: el fragmento de 155 s (fondo neutro), distinto al de uno-de-todo (0 s).",
+  "escenas": [
+    { "desde": "01", "lugar": "esquina", "hora": "dia" }
+  ],
+  "lineas": [
+    { "id": "01", "quien": "chago", "archivo": "01_chago.mp3", "texto": "Brayan, voy por más tortillas. Cuídame la plancha, mijo… nomás doraditos, ¿eh?", "textoVoz": "[friendly] Brayan, voy por más tortillas. Cuídame la plancha, mijo… nomás doraditos, ¿eh?" },
+    { "id": "02", "quien": "brayan", "archivo": "02_brayan.mp3", "texto": "Sí, jefe, doraditos.", "textoVoz": "[casual] Sí, jefe, doraditos.", "pausaDespues": 4.0, "nota": "Chago sale de cuadro; en la tele empieza la telenovela con música dramática; Brayan se queda hipnotizado; los tacos pasan de dorados a tostados y empieza el humo" },
+    { "id": "03", "quien": "trailero", "archivo": "03_trailero.mp3", "texto": "¿Qué pasó, joven? Me da cuatro de deshebrada.", "textoVoz": "[friendly] ¿Qué pasó, joven? Me da cuatro de deshebrada." },
+    { "id": "04", "quien": "brayan", "archivo": "04_brayan.mp3", "texto": "Ahorita… se están dorando.", "textoVoz": "[distracted] Ahorita… se están dorando." },
+    { "id": "05", "quien": "trailero", "archivo": "05_trailero.mp3", "texto": "¿Seguro? Huele a llanta quemada.", "textoVoz": "[suspicious] ¿Seguro? Huele a llanta quemada.", "pausaDespues": 1.8, "nota": "el humo crece" },
+    { "id": "06", "quien": "brayan", "archivo": "06_brayan.mp3", "texto": "Shhh… ya le va a decir que es su papá.", "textoVoz": "[whispers] Shhh… ya le va a decir que es su papá.", "pausaDespues": 3.0, "nota": "el trailero voltea a la tele y también se queda hipnotizado; los dos viendo la tele, el humo sube detrás" },
+    { "id": "07", "quien": "chago", "archivo": "07_chago.mp3", "texto": "¡Brayan! ¿Qué les hiciste a los tacos?", "textoVoz": "[shouting] ¡Brayan! ¿Qué les hiciste a los tacos?" },
+    { "id": "08", "quien": "brayan", "archivo": "08_brayan.mp3", "texto": "Doraditos, jefe… como dijo.", "textoVoz": "[innocent] Doraditos, jefe… como dijo.", "pausaDespues": 2.8, "nota": "Chago levanta un taco carbonizado que cruje y se le desmorona en la mano" },
+    { "id": "09", "quien": "trailero", "archivo": "09_trailero.mp3", "texto": "Shhh… ya le va a decir que es su papá.", "textoVoz": "[whispers] Shhh… ya le va a decir que es su papá.", "pausaDespues": 4.0, "nota": "remate: Chago voltea a la tele con el taco hecho polvo y también se queda viendo. Los tres hipnotizados, humo, música dramática al tope. Corte" }
+  ]
+}
