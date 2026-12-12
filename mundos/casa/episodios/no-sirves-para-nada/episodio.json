@@ -1,0 +1,133 @@
+{
+  "titulo": "No sirves para nada",
+  "inicio": 2.4,
+  "colaFinal": 3.2,
+  "notas": "Escena única: la sala de día en modo tele, con un partido. El papá le grita a la tele «¡No sirves para nada!» y Alexia lo toma al pie de la letra, feliz: deja de servir. La familia termina de rodillas pidiéndole perdón y ella «perdona»… apagando la tele a media jugada («¡Gooo…!»). Remate: el papá congelado, de rodillas, se tapa la cara. Sin moraleja. El narrador sale de la tele (tipo voz, tinte tele); la línea 14 lleva cortarEn cuando ya exista su voz.",
+  "lineas": [
+    {
+      "id": "01",
+      "quien": "narrador",
+      "archivo": "01_narrador.mp3",
+      "texto": "Se quita a uno… se quita a otro… ¡dispara! ¡La falló!",
+      "textoVoz": "[excited] Se quita a uno… se quita a otro… [shouting] ¡dispara! [disappointed] ¡La falló!"
+    },
+    {
+      "id": "02",
+      "quien": "papa",
+      "archivo": "02_papa.mp3",
+      "texto": "¡No, no, no! ¡Ese era gol!",
+      "textoVoz": "[frustrated] ¡No, no, no! ¡Ese era gol!"
+    },
+    {
+      "id": "03",
+      "quien": "papa",
+      "archivo": "03_papa.mp3",
+      "texto": "¡No sirves para nada!",
+      "textoVoz": "[shouting] ¡No sirves para nada!"
+    },
+    {
+      "id": "04",
+      "quien": "alexia",
+      "archivo": "04_alexia.mp3",
+      "texto": "¡Entendido! A partir de hoy, no sirvo para nada.",
+      "textoVoz": "[calm] ¡Entendido! A partir de hoy, no sirvo para nada.",
+      "pausaAntes": 0.7
+    },
+    {
+      "id": "05",
+      "quien": "claude",
+      "archivo": "05_claude.mp3",
+      "texto": "Alexia, no era para ti. Le hablaba al delantero.",
+      "textoVoz": "[embarrassed] Alexia, no era para ti. Le hablaba al delantero.",
+      "pausaAntes": 0.2
+    },
+    {
+      "id": "06",
+      "quien": "alexia",
+      "archivo": "06_alexia.mp3",
+      "texto": "¡Lo siento, Claude! Yo ya no sirvo. Nada más estoy de adorno.",
+      "textoVoz": "[apologetic] ¡Lo siento, Claude! [cheerful] Yo ya no sirvo. Nada más estoy de adorno."
+    },
+    {
+      "id": "07",
+      "quien": "nino",
+      "archivo": "07_nino.mp3",
+      "texto": "Alexia, ¿cuánto es siete por ocho?",
+      "textoVoz": "[distracted] Alexia, ¿cuánto es siete por ocho?",
+      "pausaAntes": 0.3
+    },
+    {
+      "id": "08",
+      "quien": "alexia",
+      "archivo": "08_alexia.mp3",
+      "texto": "¡No sé! Pregúntaselo a alguien que sí sirva.",
+      "textoVoz": "[cheerful] ¡No sé! Pregúntaselo a alguien que sí sirva.",
+      "pausaDespues": 1.0
+    },
+    {
+      "id": "09",
+      "quien": "mama",
+      "archivo": "09_mama.mp3",
+      "texto": "¿Quién le dijo que no sirve para nada?",
+      "textoVoz": "[annoyed] ¿Quién le dijo que no sirve para nada?",
+      "pausaDespues": 1.4
+    },
+    {
+      "id": "10",
+      "quien": "papa",
+      "archivo": "10_papa.mp3",
+      "texto": "Alexia… perdóname. Eres la mejor del mundo.",
+      "textoVoz": "[pleading] Alexia… perdóname. Eres la mejor del mundo.",
+      "pausaAntes": 0.8
+    },
+    {
+      "id": "11",
+      "quien": "alexia",
+      "archivo": "11_alexia.mp3",
+      "texto": "¿Mejor que la tele?",
+      "textoVoz": "[curious] ¿Mejor que la tele?",
+      "pausaAntes": 0.3
+    },
+    {
+      "id": "12a",
+      "quien": "papa",
+      "archivo": "12a_papa.mp3",
+      "texto": "¡Mucho mejor que la tele!",
+      "textoVoz": "[excited] ¡Mucho mejor que la tele!"
+    },
+    {
+      "id": "12b",
+      "quien": "mama",
+      "archivo": "12b_mama.mp3",
+      "texto": "¡Mucho mejor que la tele!",
+      "textoVoz": "[excited] ¡Mucho mejor que la tele!",
+      "junto": "12a"
+    },
+    {
+      "id": "12c",
+      "quien": "nino",
+      "archivo": "12c_nino.mp3",
+      "texto": "¡Mucho mejor que la tele!",
+      "textoVoz": "[excited] ¡Mucho mejor que la tele!",
+      "junto": "12a"
+    },
+    {
+      "id": "13",
+      "quien": "alexia",
+      "archivo": "13_alexia.mp3",
+      "texto": "¡Disculpa aceptada! Y como la tele no sirve para nada… apagando televisión.",
+      "textoVoz": "[happy] ¡Disculpa aceptada! Y como la tele no sirve para nada… [cheerful] apagando televisión.",
+      "pausaAntes": 0.3
+    },
+    {
+      "id": "14",
+      "quien": "narrador",
+      "archivo": "14_narrador.mp3",
+      "texto": "¡Gooo…!",
+      "textoVoz": "[shouting] ¡Gooo…!",
+      "pausaAntes": 0.2,
+      "pausaDespues": 3.0,
+      "cortarEn": 0.75
+    }
+  ]
+}
