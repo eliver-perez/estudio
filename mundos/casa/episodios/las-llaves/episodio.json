@@ -1,0 +1,77 @@
+{
+  "titulo": "¿Dónde dejé las llaves?",
+  "inicio": 2.4,
+  "colaFinal": 3.2,
+  "notas": "Sala de día. El papá, apurado, trae las llaves en la mano derecha desde el primer plano y nunca las suelta: el público las ve, él no (tintineo cada vez que mueve esa mano). Antes de la 01 busca entre los cojines del sillón. Después de la 08: baja la mano despacio, close-up de las llaves y voltea a ver a Alexia. Remate después de la 09, en silencio: el papá la mira, se da la vuelta y sale por la puerta de entrada sin decir nada; la puerta se cierra; corte a Alexia sonriendo (barra en sonrisa) y la niña se encoge de hombros. La niña puede entrar abrazando un peluche (opcional). Sin Claude y sin moraleja.",
+  "lineas": [
+    {
+      "id": "01",
+      "quien": "papa",
+      "archivo": "01_papa.mp3",
+      "texto": "Alexia, recuérdame dónde dejé las llaves.",
+      "textoVoz": "[rushed] Alexia, recuérdame dónde dejé las llaves.",
+      "pausaAntes": 1.6
+    },
+    {
+      "id": "02",
+      "quien": "alexia",
+      "archivo": "02_alexia.mp3",
+      "texto": "¡Claro que sí! ¿Cuándo quieres que te lo recuerde?",
+      "textoVoz": "[cheerful] ¡Claro que sí! ¿Cuándo quieres que te lo recuerde?"
+    },
+    {
+      "id": "03",
+      "quien": "papa",
+      "archivo": "03_papa.mp3",
+      "texto": "¡Ahorita! ¡Ya voy tarde!",
+      "textoVoz": "[frustrated] ¡Ahorita! ¡Ya voy tarde!"
+    },
+    {
+      "id": "04",
+      "quien": "alexia",
+      "archivo": "04_alexia.mp3",
+      "texto": "Recordatorio: «¿Dónde dejé las llaves?».",
+      "textoVoz": "[proud] Recordatorio: «¿Dónde dejé las llaves?».",
+      "pausaAntes": 0.6
+    },
+    {
+      "id": "05",
+      "quien": "papa",
+      "archivo": "05_papa.mp3",
+      "texto": "¡Eso ya lo sé! ¡Dime dónde están!",
+      "textoVoz": "[annoyed] ¡Eso ya lo sé! ¡Dime dónde están!",
+      "pausaAntes": 0.7
+    },
+    {
+      "id": "06",
+      "quien": "alexia",
+      "archivo": "06_alexia.mp3",
+      "texto": "No tengo esa información. ¿Quieres que te lo recuerde otra vez?",
+      "textoVoz": "No tengo esa información. [happy] ¿Quieres que te lo recuerde otra vez?"
+    },
+    {
+      "id": "07",
+      "quien": "papa",
+      "archivo": "07_papa.mp3",
+      "texto": "¡No!",
+      "textoVoz": "[shouting] ¡No!"
+    },
+    {
+      "id": "08",
+      "quien": "nina",
+      "archivo": "08_nina.mp3",
+      "texto": "Papi… ¿qué traes en la mano?",
+      "textoVoz": "[curious] Papi… ¿qué traes en la mano?",
+      "pausaAntes": 0.8,
+      "pausaDespues": 2.2
+    },
+    {
+      "id": "09",
+      "quien": "alexia",
+      "archivo": "09_alexia.mp3",
+      "texto": "¿Te lo recuerdo mañana también?",
+      "textoVoz": "[cheerful] ¿Te lo recuerdo mañana también?",
+      "pausaDespues": 3.5
+    }
+  ]
+}
