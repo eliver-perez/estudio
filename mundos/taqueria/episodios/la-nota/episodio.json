@@ -1,0 +1,142 @@
+{
+  "titulo": "La nota",
+  "inicio": 2.4,
+  "colaFinal": 3.2,
+  "musicaDesde": 155,
+  "atuendos": {
+    "trailero": [
+      "celular"
+    ],
+    "hijo": [
+      "celular"
+    ]
+  },
+  "notas": "Escena única: la esquina de día. Llega un pedido de la aplicación con una nota larguísima (diez tacos de los cuatro guisos, cebolla doradita, doraditos pero no tan doraditos, tres salsas, tortilla volteada, repollo de ladito, «no toquen el de en medio»). A media orden llega un mensaje nuevo: «Le echaste poquita cebolla. Échale más», y Chago, sin buscar a nadie, le echa otro puñado. Llega el repartidor 1 en moto y la dirección es «Tacos Nene… mesa dos»: el trailero estaba sentado ahí todo el tiempo. IMPORTANTE: la cámara no muestra las mesas (ni al trailero ni al niño) hasta la pausa después de la línea 10; el trailero aparece por primera vez en la 11. Diez tacos = dos charolas; el repartidor las lleva las dos y camina unos tres metros a la mesa. Remate (sin diálogo): suena la tablet naranja, Brayan la lee y apunta a la mesa uno, donde el niño (hijo, sin voz) saluda con su celular; Chago se lleva las dos manos a la cabeza. Con Brayan, sin Claude. Sin moraleja. Música del radio: fragmento de 155 s (neutro), distinto al del episodio anterior.",
+  "escenas": [
+    {
+      "desde": "01",
+      "lugar": "esquina",
+      "hora": "dia"
+    }
+  ],
+  "lineas": [
+    {
+      "id": "01",
+      "quien": "brayan",
+      "archivo": "01_brayan.mp3",
+      "texto": "Jefe, pedido de la aplicación. Y trae nota.",
+      "textoVoz": "[casual] Jefe, pedido de la aplicación. [curious] Y trae nota.",
+      "pausaAntes": 0.9,
+      "nota": "suena la tablet morada; la toma de la repisa"
+    },
+    {
+      "id": "02",
+      "quien": "chago",
+      "archivo": "02_chago.mp3",
+      "texto": "A ver, léela, mijo. ¿Qué quiere el patrón?",
+      "textoVoz": "[cheerful] A ver, léela, mijo. ¿Qué quiere el patrón?",
+      "nota": "agarra una charola"
+    },
+    {
+      "id": "03",
+      "quien": "brayan",
+      "archivo": "03_brayan.mp3",
+      "texto": "«Tres de deshebrada, tres de chicharrón, dos con papa y dos de frijol».",
+      "textoVoz": "[reading slowly] Tres de deshebrada, tres de chicharrón, dos con papa y dos de frijol.",
+      "nota": "lee en voz de dictado; Chago empieza a servir en dos charolas"
+    },
+    {
+      "id": "04",
+      "quien": "brayan",
+      "archivo": "04_brayan.mp3",
+      "texto": "«Con cebolla doradita… doraditos, pero no tan doraditos… y salsa de la que no pica, de la que pica poquito y de la que pica mucho».",
+      "textoVoz": "[reading slowly] Con cebolla doradita… doraditos, pero no tan doraditos… [confused] y salsa de la que no pica, de la que pica poquito y de la que pica mucho.",
+      "nota": "desliza el dedo en la tablet; la nota no se acaba. En pantalla, partir el subtítulo en dos"
+    },
+    {
+      "id": "05",
+      "quien": "chago",
+      "archivo": "05_chago.mp3",
+      "texto": "¿Doraditos, pero no tan doraditos?",
+      "textoVoz": "[confused] ¿Doraditos, pero no tan doraditos?",
+      "nota": "voltea a ver la plancha"
+    },
+    {
+      "id": "06",
+      "quien": "brayan",
+      "archivo": "06_brayan.mp3",
+      "texto": "«La tortilla volteada. El repollo de ladito. Y no toquen el de en medio».",
+      "textoVoz": "[reading slowly] La tortilla volteada. El repollo de ladito. Y no toquen el de en medio."
+    },
+    {
+      "id": "07",
+      "quien": "chago",
+      "archivo": "07_chago.mp3",
+      "texto": "¿Y cuál es el de en medio, si son diez?",
+      "textoVoz": "[frustrated] ¿Y cuál es el de en medio, si son diez?",
+      "nota": "con las pinzas en el aire, desesperado"
+    },
+    {
+      "id": "08",
+      "quien": "brayan",
+      "archivo": "08_brayan.mp3",
+      "texto": "Jefe… le llegó otro mensaje: «Le echaste poquita cebolla. Échale más».",
+      "textoVoz": "[nervous] Jefe… le llegó otro mensaje: [reading slowly] Le echaste poquita cebolla. Échale más.",
+      "pausaAntes": 0.9,
+      "pausaDespues": 2.0,
+      "nota": "antes: Chago echa cebolla y suena otra vez la tablet (tono de mensaje). Brayan lee y levanta la vista hacia Chago. Después: Chago se congela con la cebolla en la mano y, sin buscar a nadie, le echa otro puñado grande, serio"
+    },
+    {
+      "id": "09",
+      "quien": "repartidor1",
+      "archivo": "09_repartidor1.mp3",
+      "texto": "Vengo por el de la nota. ¿A dónde lo llevo?",
+      "textoVoz": "[serious] Vengo por el de la nota. ¿A dónde lo llevo?",
+      "pausaAntes": 2.6,
+      "nota": "llega la moto verde azulado, se estaciona y se baja; viendo su celular",
+      "subtituloConVoz": true
+    },
+    {
+      "id": "10",
+      "quien": "brayan",
+      "archivo": "10_brayan.mp3",
+      "texto": "Dice… «Entregar en: Tacos Nene… mesa dos».",
+      "textoVoz": "[reading slowly] Dice… Entregar en: Tacos Nene… [confused] mesa dos.",
+      "pausaDespues": 2.0,
+      "nota": "se le va apagando la voz. Después: los tres voltean despacio; primera vez que se ve la mesa"
+    },
+    {
+      "id": "11",
+      "quien": "trailero",
+      "archivo": "11_trailero.mp3",
+      "texto": "¡Aquí, compa!",
+      "textoVoz": "[cheerful] ¡Aquí, compa!",
+      "pausaDespues": 3.2,
+      "nota": "levanta la mano con el celular, sonriente. Después: el repartidor toma las dos charolas, camina unos tres metros y las deja en la mesa"
+    },
+    {
+      "id": "12",
+      "quien": "repartidor1",
+      "archivo": "12_repartidor1.mp3",
+      "texto": "Buen provecho.",
+      "textoVoz": "[deadpan] Buen provecho."
+    },
+    {
+      "id": "13",
+      "quien": "chago",
+      "archivo": "13_chago.mp3",
+      "texto": "¿Y por qué no me lo pediste a mí, compa? ¡Estás a dos metros!",
+      "textoVoz": "[confused] ¿Y por qué no me lo pediste a mí, compa? [frustrated] ¡Estás a dos metros!",
+      "nota": "sale del puesto con los brazos abiertos"
+    },
+    {
+      "id": "14",
+      "quien": "trailero",
+      "archivo": "14_trailero.mp3",
+      "texto": "Es que en la aplicación me sale con descuento.",
+      "textoVoz": "[casual] Es que en la aplicación me sale con descuento.",
+      "pausaDespues": 4.0,
+      "nota": "se encoge de hombros, ya comiendo. Después (remate): suena la tablet naranja, Brayan la lee y apunta a la mesa uno; el niño saluda con su celular; Chago se lleva las dos manos a la cabeza"
+    }
+  ]
+}
